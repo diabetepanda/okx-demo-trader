@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1795852800000,
+    "4H": 1795867200000,
     "1Dutc": 1795737600000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -173.79890642000004
+      "realized_pnl": -174.56961242000003
     },
     "S3": {
       "allocation": 0.1,
@@ -160,26 +160,6 @@
       "fee": 0.037235
     },
     {
-      "id": "S2_ZETA-USDT-SWAP_1795651200000",
-      "strategy": "S2",
-      "inst_id": "ZETA-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 18.0,
-      "entry_price": 0.02837,
-      "entry_ts": 1795668956492,
-      "entry_bar_ts": 1795651200000,
-      "stop_loss": 0.02603,
-      "initial_stop_loss": 0.02603,
-      "planned_risk": 4.699977,
-      "notional": 51.066,
-      "ct_val": 100.0,
-      "ord_id": "4132783844510724102",
-      "cl_ord_id": "S2ZETA1795651200000",
-      "algo_id": "4132783844510724107",
-      "algo_cl_ord_id": "SLS2ZETA1795651200000",
-      "fee": 0.025533
-    },
-    {
       "id": "S2_IWM-USDT-SWAP_1795737600000",
       "strategy": "S2",
       "inst_id": "IWM-USDT-SWAP",
@@ -278,6 +258,46 @@
       "algo_id": "4137511116002095130",
       "algo_cl_ord_id": "SLS2ACT1795795200000",
       "fee": 0.38805795
+    },
+    {
+      "id": "S2_IRYS-USDT-SWAP_1795867200000",
+      "strategy": "S2",
+      "inst_id": "IRYS-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 316.0,
+      "entry_price": 0.0145914398734178,
+      "entry_ts": 1795881840156,
+      "entry_bar_ts": 1795867200000,
+      "stop_loss": 0.01659,
+      "initial_stop_loss": 0.01659,
+      "planned_risk": 63.280509,
+      "notional": 461.0895,
+      "ct_val": 100.0,
+      "ord_id": "4139927034938322945",
+      "cl_ord_id": "S2IRYS1795867200000",
+      "algo_id": "4139927034938322953",
+      "algo_cl_ord_id": "SLS2IRYS1795867200000",
+      "fee": 0.23054475
+    },
+    {
+      "id": "S2_KAITO-USDT-SWAP_1795867200000",
+      "strategy": "S2",
+      "inst_id": "KAITO-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 5285.0,
+      "entry_price": 0.1446,
+      "entry_ts": 1795881841123,
+      "entry_bar_ts": 1795867200000,
+      "stop_loss": 0.1568,
+      "initial_stop_loss": 0.1568,
+      "planned_risk": 63.466897,
+      "notional": 764.211,
+      "ct_val": 1.0,
+      "ord_id": "4139927067385458689",
+      "cl_ord_id": "S2KAITO1795867200000",
+      "algo_id": "4139927067419013124",
+      "algo_cl_ord_id": "SLS2KAITO1795867200000",
+      "fee": 0.3821055
     }
   ],
   "closed_trades": [
@@ -448,6 +468,20 @@
       "r_multiple": -1.045,
       "fee": 0.853854,
       "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "ZETA-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 18.0,
+      "entry_price": 0.02837,
+      "exit_price": 0.02797,
+      "entry_ts": 1795668956492,
+      "exit_ts": 1795881839408,
+      "pnl_usdt": -0.770706,
+      "r_multiple": -0.164,
+      "fee": 0.050706,
+      "exit_reason": "收盤 0.02796 跌破前 10 根最低點 0.02824，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -475,7 +509,9 @@
     "S2XTZ1795737600000",
     "S2LINK1795752000000",
     "S2ETHFI1795780800000",
-    "S2ACT1795795200000"
+    "S2ACT1795795200000",
+    "S2IRYS1795867200000",
+    "S2KAITO1795867200000"
   ],
   "equity_history": [
     {
@@ -1489,6 +1525,10 @@
     {
       "ts": 1795880898314,
       "equity": 63483.467
+    },
+    {
+      "ts": 1795881796777,
+      "equity": 63476.0936
     }
   ],
   "dry_run_orders": [
@@ -1687,6 +1727,13 @@
       "inst_id": "HMSTR-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795881796777,
+      "strategy": "S2",
+      "inst_id": "SUSHI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -1699,14 +1746,16 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1795880898314,
-    "equity": 63483.466976,
-    "realized_pnl": -173.798906,
-    "unrealized_pnl": 4.693405
+    "ts": 1795881796777,
+    "equity": 63476.093578,
+    "realized_pnl": -174.569612,
+    "unrealized_pnl": -0.759475
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
     "ETHFI-USDT-SWAP": 0,
-    "ACT-USDT-SWAP": 0
+    "ACT-USDT-SWAP": 0,
+    "IRYS-USDT-SWAP": 0,
+    "KAITO-USDT-SWAP": 0
   }
 }
