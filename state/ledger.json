@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1795867200000,
+    "4H": 1795881600000,
     "1Dutc": 1795737600000
   },
   "subaccounts": {
@@ -1593,6 +1593,10 @@
     {
       "ts": 1795895299267,
       "equity": 63474.392
+    },
+    {
+      "ts": 1795896200087,
+      "equity": 63476.243
     }
   ],
   "dry_run_orders": [
@@ -1798,6 +1802,13 @@
       "inst_id": "SUSHI-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795896200087,
+      "strategy": "S2",
+      "inst_id": "ICP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -1810,10 +1821,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1795895299267,
-    "equity": 63474.392025,
+    "ts": 1795896200087,
+    "equity": 63476.243043,
     "realized_pnl": -174.569612,
-    "unrealized_pnl": -1.085125
+    "unrealized_pnl": 2.822395
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
