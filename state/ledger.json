@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1795924800000,
+    "4H": 1795939200000,
     "1Dutc": 1795824000000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -195.43187992000105
+      "realized_pnl": -197.02858842000106
     },
     "S3": {
       "allocation": 0.1,
@@ -138,26 +138,6 @@
       "algo_id": "4132783726701113351",
       "algo_cl_ord_id": "SLS2BZ1795651200000",
       "fee": 0.063888
-    },
-    {
-      "id": "S2_LTC-USDT-SWAP_1795651200000",
-      "strategy": "S2",
-      "inst_id": "LTC-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 1.7,
-      "entry_price": 43.805882352941175,
-      "entry_ts": 1795668953693,
-      "entry_bar_ts": 1795651200000,
-      "stop_loss": 41.0664,
-      "initial_stop_loss": 41.0664,
-      "planned_risk": 4.702332,
-      "notional": 74.47,
-      "ct_val": 1.0,
-      "ord_id": "4132783750591868929",
-      "cl_ord_id": "S2LTC1795651200000",
-      "algo_id": "4132783750625423363",
-      "algo_cl_ord_id": "SLS2LTC1795651200000",
-      "fee": 0.037235
     },
     {
       "id": "S2_IWM-USDT-SWAP_1795737600000",
@@ -318,6 +298,26 @@
       "algo_id": "4141859662109143048",
       "algo_cl_ord_id": "SLS2SUSHI1795924800000",
       "fee": 0.5021479
+    },
+    {
+      "id": "S2_1INCH-USDT-SWAP_1795939200000",
+      "strategy": "S2",
+      "inst_id": "1INCH-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 20068.6,
+      "entry_price": 0.0539,
+      "entry_ts": 1795953838152,
+      "entry_bar_ts": 1795939200000,
+      "stop_loss": 0.0572,
+      "initial_stop_loss": 0.0572,
+      "planned_risk": 63.521923,
+      "notional": 1081.69754,
+      "ct_val": 1.0,
+      "ord_id": "4142342886765686785",
+      "cl_ord_id": "S21INCH1795939200000",
+      "algo_id": "4142342886799241220",
+      "algo_cl_ord_id": "SLS21INCH1795939200000",
+      "fee": 0.54084877
     }
   ],
   "closed_trades": [
@@ -516,6 +516,20 @@
       "r_multiple": -0.3275,
       "fee": 1.082868,
       "exit_reason": "收盤 0.2172 跌破前 10 根最低點 0.2191，移動出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "LTC-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 1.7,
+      "entry_price": 43.805882352941175,
+      "exit_price": 42.91,
+      "entry_ts": 1795668953693,
+      "exit_ts": 1795953837394,
+      "pnl_usdt": -1.596709,
+      "r_multiple": -0.3396,
+      "fee": 0.073708,
+      "exit_reason": "收盤 42.93 跌破前 10 根最低點 43.34，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -548,7 +562,8 @@
     "S2KAITO1795867200000",
     "L1JUP1795824000000",
     "L1MET1795824000000",
-    "S2SUSHI1795924800000"
+    "S2SUSHI1795924800000",
+    "S21INCH1795939200000"
   ],
   "equity_history": [
     {
@@ -1894,6 +1909,10 @@
     {
       "ts": 1795952898020,
       "equity": 63533.9656
+    },
+    {
+      "ts": 1795953796969,
+      "equity": 63522.1289
     }
   ],
   "dry_run_orders": [
@@ -2162,6 +2181,27 @@
       "inst_id": "SPK-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795953796969,
+      "strategy": "S2",
+      "inst_id": "ATOM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795953796969,
+      "strategy": "S2",
+      "inst_id": "GRASS-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795953796969,
+      "strategy": "S2",
+      "inst_id": "MASK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -2174,10 +2214,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1795952898020,
-    "equity": 63533.965636,
-    "realized_pnl": -195.43188,
-    "unrealized_pnl": 85.340255
+    "ts": 1795953796969,
+    "equity": 63522.128862,
+    "realized_pnl": -197.028588,
+    "unrealized_pnl": 74.66209
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -2187,6 +2227,7 @@
     "KAITO-USDT-SWAP": 0,
     "JUP-USDT-SWAP": 1,
     "MET-USDT-SWAP": 0,
-    "SUSHI-USDT-SWAP": 0
+    "SUSHI-USDT-SWAP": 0,
+    "1INCH-USDT-SWAP": 0
   }
 }
