@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "XTZ-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-27 12:04",
+    "exit_time_tpe": "2026-11-29 16:03",
+    "entry_price": 0.22143,
+    "exit_price": 0.217422,
+    "pnl_usdt": -20.86,
+    "r_multiple": -0.33,
+    "exit_reason": "收盤 0.2172 跌破前 10 根最低點 0.2191，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ZETA-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-11-26 12:55",
