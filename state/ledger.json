@@ -3,8 +3,8 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1795881600000,
-    "1Dutc": 1795737600000
+    "4H": 1795896000000,
+    "1Dutc": 1795824000000
   },
   "subaccounts": {
     "S2": {
@@ -298,6 +298,26 @@
       "algo_id": "4139927067419013124",
       "algo_cl_ord_id": "SLS2KAITO1795867200000",
       "fee": 0.3821055
+    },
+    {
+      "id": "L1_MET-USDT-SWAP_1795824000000",
+      "strategy": "L1",
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 27.0,
+      "entry_price": 0.1727444444444445,
+      "entry_ts": 1795910644957,
+      "entry_bar_ts": 1795824000000,
+      "stop_loss": 0.2655,
+      "initial_stop_loss": 0.2655,
+      "planned_risk": 24.975545,
+      "notional": 46.641,
+      "ct_val": 10.0,
+      "ord_id": "4140893563674750977",
+      "cl_ord_id": "L1MET1795824000000",
+      "algo_id": "4140893563708305411",
+      "algo_cl_ord_id": "SLL1MET1795824000000",
+      "fee": 0.0233205
     }
   ],
   "closed_trades": [
@@ -511,7 +531,9 @@
     "S2ETHFI1795780800000",
     "S2ACT1795795200000",
     "S2IRYS1795867200000",
-    "S2KAITO1795867200000"
+    "S2KAITO1795867200000",
+    "L1JUP1795824000000",
+    "L1MET1795824000000"
   ],
   "equity_history": [
     {
@@ -1657,6 +1679,10 @@
     {
       "ts": 1795909709248,
       "equity": 63467.1995
+    },
+    {
+      "ts": 1795910595675,
+      "equity": 63466.9257
     }
   ],
   "dry_run_orders": [
@@ -1869,6 +1895,34 @@
       "inst_id": "ICP-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795910595675,
+      "strategy": "S2",
+      "inst_id": "1INCH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795910595675,
+      "strategy": "S2",
+      "inst_id": "ATOM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795910595675,
+      "strategy": "S2",
+      "inst_id": "ICP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795910644448,
+      "strategy": "L1",
+      "inst_id": "JUP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "模擬盤流動性不足，市價單未成交"
     }
   ],
   "cash_flows": [
@@ -1881,16 +1935,18 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1795909709248,
-    "equity": 63467.199533,
+    "ts": 1795910595675,
+    "equity": 63466.925684,
     "realized_pnl": -174.569612,
-    "unrealized_pnl": -6.20452
+    "unrealized_pnl": -4.78202
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
     "ETHFI-USDT-SWAP": 0,
     "ACT-USDT-SWAP": 0,
     "IRYS-USDT-SWAP": 0,
-    "KAITO-USDT-SWAP": 0
+    "KAITO-USDT-SWAP": 0,
+    "JUP-USDT-SWAP": 1,
+    "MET-USDT-SWAP": 0
   }
 }
