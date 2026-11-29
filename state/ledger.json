@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1795953600000,
+    "4H": 1795968000000,
     "1Dutc": 1795824000000
   },
   "subaccounts": {
@@ -2041,6 +2041,10 @@
     {
       "ts": 1795981698230,
       "equity": 63483.6182
+    },
+    {
+      "ts": 1795982596789,
+      "equity": 63453.9282
     }
   ],
   "dry_run_orders": [
@@ -2351,6 +2355,34 @@
       "inst_id": "XQQQ-USDT-SWAP",
       "pos_side": "long",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795982596789,
+      "strategy": "S2",
+      "inst_id": "ANTHROPIC-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795982596789,
+      "strategy": "S2",
+      "inst_id": "CSCO-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795982596789,
+      "strategy": "S2",
+      "inst_id": "MRVL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1795982596789,
+      "strategy": "S2",
+      "inst_id": "MU-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -2363,10 +2395,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1795981698230,
-    "equity": 63483.618234,
+    "ts": 1795982596789,
+    "equity": 63453.92819,
     "realized_pnl": -197.028588,
-    "unrealized_pnl": 39.65694
+    "unrealized_pnl": 12.3785
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
