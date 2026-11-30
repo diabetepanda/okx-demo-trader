@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "IWM-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-27 12:04",
+    "exit_time_tpe": "2026-12-01 00:03",
+    "entry_price": 138.955055,
+    "exit_price": 139.890036,
+    "pnl_usdt": 10.94,
+    "r_multiple": 0.17,
+    "exit_reason": "收盤 140.3 跌破前 10 根最低點 141.4，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ACT-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-11-28 04:04",
