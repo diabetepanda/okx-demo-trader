@@ -1,5 +1,17 @@
 [
   {
+    "strategy": "S2",
+    "inst_id": "KAITO-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-29 00:04",
+    "exit_time_tpe": "2026-11-30 16:03",
+    "entry_price": 0.1446,
+    "exit_price": 0.1522,
+    "pnl_usdt": -40.95,
+    "r_multiple": -0.65,
+    "exit_reason": "收盤 0.1514 突破前 10 根最高點 0.1503，移動出場"
+  },
+  {
     "strategy": "L3",
     "inst_id": "CAT-USDT-SWAP",
     "pos_side": "long",
