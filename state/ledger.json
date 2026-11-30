@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796040000000,
+    "4H": 1796054400000,
     "1Dutc": 1795910400000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -289.215591495034
+      "realized_pnl": -273.981271495034
     },
     "S3": {
       "allocation": 0.1,
@@ -78,26 +78,6 @@
       "algo_id": "4130329844414738434",
       "algo_cl_ord_id": "SLL1H1795478400000",
       "fee": 0.000104232
-    },
-    {
-      "id": "S2_MET-USDT-SWAP_1795608000000",
-      "strategy": "S2",
-      "inst_id": "MET-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 35.0,
-      "entry_price": 0.2095142857142858,
-      "entry_ts": 1795631867737,
-      "entry_bar_ts": 1795608000000,
-      "stop_loss": 0.2236,
-      "initial_stop_loss": 0.2236,
-      "planned_risk": 4.796025,
-      "notional": 73.33,
-      "ct_val": 10.0,
-      "ord_id": "4131539352403111937",
-      "cl_ord_id": "S2MET1795608000000",
-      "algo_id": "4131539352436666373",
-      "algo_cl_ord_id": "SLS2MET1795608000000",
-      "fee": 0.036665
     },
     {
       "id": "S2_BZ-USDT-SWAP_1795651200000",
@@ -278,6 +258,46 @@
       "algo_id": "4145725289878056966",
       "algo_cl_ord_id": "SLS2CRWV1796040000000",
       "fee": 0.4425993
+    },
+    {
+      "id": "S2_CRO-USDT-SWAP_1796054400000",
+      "strategy": "S2",
+      "inst_id": "CRO-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 3870.0,
+      "entry_price": 0.0380670594315247,
+      "entry_ts": 1796069028624,
+      "entry_bar_ts": 1796054400000,
+      "stop_loss": 0.03969,
+      "initial_stop_loss": 0.03969,
+      "planned_risk": 63.306299,
+      "notional": 1473.1952,
+      "ct_val": 10.0,
+      "ord_id": "4146208037625458689",
+      "cl_ord_id": "S2CRO1796054400000",
+      "algo_id": "4146208037659013129",
+      "algo_cl_ord_id": "SLS2CRO1796054400000",
+      "fee": 0.7365976
+    },
+    {
+      "id": "S2_OPENAI-USDT-SWAP_1796054400000",
+      "strategy": "S2",
+      "inst_id": "OPENAI-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 8.75,
+      "entry_price": 128.76782857142857,
+      "entry_ts": 1796069029262,
+      "entry_bar_ts": 1796054400000,
+      "stop_loss": 121.24,
+      "initial_stop_loss": 121.24,
+      "planned_risk": 63.301861,
+      "notional": 1126.7185,
+      "ct_val": 1.0,
+      "ord_id": "4146208059066740737",
+      "cl_ord_id": "S2OPENAI1796054400000",
+      "algo_id": "4146208059066740764",
+      "algo_cl_ord_id": "SLS2OPENAI1796054400000",
+      "fee": 0.56335925
     }
   ],
   "closed_trades": [
@@ -560,6 +580,20 @@
       "r_multiple": 0.1717,
       "fee": 1.91706,
       "exit_reason": "收盤 140.3 跌破前 10 根最低點 141.4，移動出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 35.0,
+      "entry_price": 0.2095142857142858,
+      "exit_price": 0.1658,
+      "entry_ts": 1795631867737,
+      "exit_ts": 1796069028092,
+      "pnl_usdt": 15.23432,
+      "r_multiple": 3.1764,
+      "fee": 0.06568,
+      "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -597,7 +631,9 @@
     "S2ANTHROPIC1796011200000",
     "S2HIMS1796025600000",
     "S2ACT1796040000000",
-    "S2CRWV1796040000000"
+    "S2CRWV1796040000000",
+    "S2CRO1796054400000",
+    "S2OPENAI1796054400000"
   ],
   "equity_history": [
     {
@@ -2471,6 +2507,10 @@
     {
       "ts": 1796068098889,
       "equity": 63320.9155
+    },
+    {
+      "ts": 1796068999962,
+      "equity": 63320.9398
     }
   ],
   "dry_run_orders": [
@@ -2912,10 +2952,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796068098889,
-    "equity": 63320.915506,
-    "realized_pnl": -289.285545,
-    "unrealized_pnl": 26.29851
+    "ts": 1796068999962,
+    "equity": 63320.939839,
+    "realized_pnl": -274.051225,
+    "unrealized_pnl": 27.05446
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -2929,6 +2969,8 @@
     "1INCH-USDT-SWAP": 0,
     "ANTHROPIC-USDT-SWAP": 0,
     "HIMS-USDT-SWAP": 1,
-    "CRWV-USDT-SWAP": 0
+    "CRWV-USDT-SWAP": 0,
+    "CRO-USDT-SWAP": 0,
+    "OPENAI-USDT-SWAP": 0
   }
 }

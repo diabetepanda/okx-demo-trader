@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "MET-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-26 02:37",
+    "exit_time_tpe": "2026-12-01 04:03",
+    "entry_price": 0.209514,
+    "exit_price": 0.1658,
+    "pnl_usdt": 15.23,
+    "r_multiple": 3.18,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "IWM-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-11-27 12:04",
