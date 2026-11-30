@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "ACT-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-28 04:04",
+    "exit_time_tpe": "2026-11-30 21:46",
+    "entry_price": 0.00950889,
+    "exit_price": 0.008705,
+    "pnl_usdt": -66.21,
+    "r_multiple": -1.04,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ANTHROPIC-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-11-30 16:03",
