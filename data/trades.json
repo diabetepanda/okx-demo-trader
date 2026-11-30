@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "ANTHROPIC-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-30 16:03",
+    "exit_time_tpe": "2026-11-30 19:32",
+    "entry_price": 95.19,
+    "exit_price": 96.76,
+    "pnl_usdt": 4.04,
+    "r_multiple": 0.06,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "KAITO-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-11-29 00:04",
