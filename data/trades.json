@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "BZ-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-26 12:55",
+    "exit_time_tpe": "2026-12-01 16:19",
+    "entry_price": 91.268571,
+    "exit_price": 92.03,
+    "pnl_usdt": 0.94,
+    "r_multiple": 0.21,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "SUSHI-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-11-29 16:03",
