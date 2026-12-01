@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796068800000,
+    "4H": 1796083200000,
     "1Dutc": 1795996800000
   },
   "subaccounts": {
@@ -258,6 +258,46 @@
       "algo_id": "4146691483607035908",
       "algo_cl_ord_id": "SLS2CSOPSKHYNIX2L1796068800000",
       "fee": 0.26429
+    },
+    {
+      "id": "S2_BOME-USDT-SWAP_1796083200000",
+      "strategy": "S2",
+      "inst_id": "BOME-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 1726.0,
+      "entry_price": 0.0004933574739283,
+      "entry_ts": 1796097836553,
+      "entry_bar_ts": 1796083200000,
+      "stop_loss": 0.000456,
+      "initial_stop_loss": 0.000456,
+      "planned_risk": 63.149494,
+      "notional": 851.535,
+      "ct_val": 1000.0,
+      "ord_id": "4147174671353704449",
+      "cl_ord_id": "S2BOME1796083200000",
+      "algo_id": "4147174671353704457",
+      "algo_cl_ord_id": "SLS2BOME1796083200000",
+      "fee": 0.4257675
+    },
+    {
+      "id": "S2_DOGE-USDT-SWAP_1796083200000",
+      "strategy": "S2",
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 17.76,
+      "entry_price": 0.0604176778716222,
+      "entry_ts": 1796097837503,
+      "entry_bar_ts": 1796083200000,
+      "stop_loss": 0.0568772,
+      "initial_stop_loss": 0.0568772,
+      "planned_risk": 63.139583,
+      "notional": 1073.017959,
+      "ct_val": 1000.0,
+      "ord_id": "4147174703196860417",
+      "cl_ord_id": "S2DOGE1796083200000",
+      "algo_id": "4147174703230414871",
+      "algo_cl_ord_id": "SLS2DOGE1796083200000",
+      "fee": 0.5365089795
     }
   ],
   "closed_trades": [
@@ -636,7 +676,9 @@
     "S2CRWV1796040000000",
     "S2CRO1796054400000",
     "S2OPENAI1796054400000",
-    "S2CSOPSKHYNIX2L1796068800000"
+    "S2CSOPSKHYNIX2L1796068800000",
+    "S2BOME1796083200000",
+    "S2DOGE1796083200000"
   ],
   "equity_history": [
     {
@@ -2638,6 +2680,10 @@
     {
       "ts": 1796096897521,
       "equity": 63158.7358
+    },
+    {
+      "ts": 1796097797366,
+      "equity": 63173.2804
     }
   ],
   "dry_run_orders": [
@@ -3067,6 +3113,55 @@
       "inst_id": "HIMS-USDT-SWAP",
       "pos_side": "long",
       "reason": "模擬盤流動性不足，市價單未成交"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "GOOGL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "MRVL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "NEAR-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "PEPE-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "SHIB-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "TRX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796097797366,
+      "strategy": "S2",
+      "inst_id": "TSM-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -3079,10 +3174,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796096897521,
-    "equity": 63158.735837,
+    "ts": 1796097797366,
+    "equity": 63173.280403,
     "realized_pnl": -378.600555,
-    "unrealized_pnl": -40.003574
+    "unrealized_pnl": -25.476389
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -3099,6 +3194,8 @@
     "CRWV-USDT-SWAP": 0,
     "CRO-USDT-SWAP": 0,
     "OPENAI-USDT-SWAP": 0,
-    "CSOPSKHYNIX2L-USDT-SWAP": 0
+    "CSOPSKHYNIX2L-USDT-SWAP": 0,
+    "BOME-USDT-SWAP": 0,
+    "DOGE-USDT-SWAP": 0
   }
 }
