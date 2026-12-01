@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -377.5929100050337
+      "realized_pnl": -439.33101085503364
     },
     "S3": {
       "allocation": 0.1,
@@ -278,26 +278,6 @@
       "algo_id": "4147174703230414871",
       "algo_cl_ord_id": "SLS2DOGE1796083200000",
       "fee": 0.5365089795
-    },
-    {
-      "id": "S2_CRCL-USDT-SWAP_1796112000000",
-      "strategy": "S2",
-      "inst_id": "CRCL-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 20.44,
-      "entry_price": 52.0,
-      "entry_ts": 1796126644903,
-      "entry_bar_ts": 1796112000000,
-      "stop_loss": 49.04,
-      "initial_stop_loss": 49.04,
-      "planned_risk": 62.643161,
-      "notional": 1062.88,
-      "ct_val": 1.0,
-      "ord_id": "4148141319174811649",
-      "cl_ord_id": "S2CRCL1796112000000",
-      "algo_id": "4148141319174811654",
-      "algo_cl_ord_id": "SLS2CRCL1796112000000",
-      "fee": 0.53144
     }
   ],
   "closed_trades": [
@@ -650,6 +630,20 @@
       "r_multiple": 0.2069,
       "fee": 0.128309,
       "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "CRCL-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 20.44,
+      "entry_price": 52.0,
+      "exit_price": 49.03,
+      "entry_ts": 1796126644903,
+      "exit_ts": 1796164900249,
+      "pnl_usdt": -61.738101,
+      "r_multiple": -0.9856,
+      "fee": 1.031301,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
   "processed_cl_ord_ids": [
@@ -2991,6 +2985,10 @@
     {
       "ts": 1796164399924,
       "equity": 63240.4394
+    },
+    {
+      "ts": 1796165299498,
+      "equity": 63209.1867
     }
   ],
   "dry_run_orders": [
@@ -3586,10 +3584,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796164399924,
-    "equity": 63240.439357,
-    "realized_pnl": -377.662864,
-    "unrealized_pnl": 43.078333
+    "ts": 1796165299498,
+    "equity": 63209.186694,
+    "realized_pnl": -439.400965,
+    "unrealized_pnl": 73.033556
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
