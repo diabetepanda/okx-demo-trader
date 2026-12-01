@@ -1,6 +1,42 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "SUSHI-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-29 16:03",
+    "exit_time_tpe": "2026-12-01 08:03",
+    "entry_price": 0.1405,
+    "exit_price": 0.1484,
+    "pnl_usdt": -57.5,
+    "r_multiple": -0.91,
+    "exit_reason": "收盤 0.1487 突破前 10 根最高點 0.1466，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ETHFI-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-28 00:03",
+    "exit_time_tpe": "2026-12-01 08:03",
+    "entry_price": 0.4257,
+    "exit_price": 0.430999,
+    "pnl_usdt": -7.82,
+    "r_multiple": -0.12,
+    "exit_reason": "收盤 0.4301 突破前 10 根最高點 0.4279，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "1INCH-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-29 20:03",
+    "exit_time_tpe": "2026-12-01 08:03",
+    "entry_price": 0.0539,
+    "exit_price": 0.0558,
+    "pnl_usdt": -39.23,
+    "r_multiple": -0.62,
+    "exit_reason": "收盤 0.0559 突破前 10 根最高點 0.0555，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "MET-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-11-26 02:37",
