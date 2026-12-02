@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796155200000,
+    "4H": 1796169600000,
     "1Dutc": 1796083200000
   },
   "subaccounts": {
@@ -3094,6 +3094,10 @@
     {
       "ts": 1796183301066,
       "equity": 63201.1536
+    },
+    {
+      "ts": 1796184206921,
+      "equity": 63225.058
     }
   ],
   "dry_run_orders": [
@@ -3689,10 +3693,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796183301066,
-    "equity": 63201.153603,
+    "ts": 1796184206921,
+    "equity": 63225.058041,
     "realized_pnl": -439.400965,
-    "unrealized_pnl": 66.164182
+    "unrealized_pnl": 90.065519
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
