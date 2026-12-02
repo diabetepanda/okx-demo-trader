@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "PLTR-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-27 12:04",
+    "exit_time_tpe": "2026-12-02 16:03",
+    "entry_price": 169.336352,
+    "exit_price": 179.633728,
+    "pnl_usdt": 63.27,
+    "r_multiple": 0.99,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CRCL-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-01 20:04",
