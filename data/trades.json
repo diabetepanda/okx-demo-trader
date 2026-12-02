@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "OPENAI-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-01 04:03",
+    "exit_time_tpe": "2026-12-03 07:29",
+    "entry_price": 128.767829,
+    "exit_price": 119.67,
+    "pnl_usdt": -80.38,
+    "r_multiple": -1.27,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "PLTR-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-11-27 12:04",
