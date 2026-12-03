@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "IRYS-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-11-29 00:04",
+    "exit_time_tpe": "2026-12-04 04:03",
+    "entry_price": 0.0145914,
+    "exit_price": 0.0129147,
+    "pnl_usdt": 52.55,
+    "r_multiple": 0.83,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ALGO-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-04 00:03",

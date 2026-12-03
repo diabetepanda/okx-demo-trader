@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796299200000,
+    "4H": 1796313600000,
     "1Dutc": 1796169600000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -814.5360351002778
+      "realized_pnl": -761.9843314502784
     },
     "S3": {
       "allocation": 0.1,
@@ -78,26 +78,6 @@
       "algo_id": "4130329844414738434",
       "algo_cl_ord_id": "SLL1H1795478400000",
       "fee": 0.000104232
-    },
-    {
-      "id": "S2_IRYS-USDT-SWAP_1795867200000",
-      "strategy": "S2",
-      "inst_id": "IRYS-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 316.0,
-      "entry_price": 0.0145914398734178,
-      "entry_ts": 1795881840156,
-      "entry_bar_ts": 1795867200000,
-      "stop_loss": 0.01659,
-      "initial_stop_loss": 0.01659,
-      "planned_risk": 63.280509,
-      "notional": 461.0895,
-      "ct_val": 100.0,
-      "ord_id": "4139927034938322945",
-      "cl_ord_id": "S2IRYS1795867200000",
-      "algo_id": "4139927034938322953",
-      "algo_cl_ord_id": "SLS2IRYS1795867200000",
-      "fee": 0.23054475
     },
     {
       "id": "L1_MET-USDT-SWAP_1795824000000",
@@ -278,6 +258,26 @@
       "algo_id": "4154422786053959689",
       "algo_cl_ord_id": "SLS2DELL1796299200000",
       "fee": 0.3247985
+    },
+    {
+      "id": "S2_XRP-USDT-SWAP_1796313600000",
+      "strategy": "S2",
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 10.21,
+      "entry_price": 0.8444,
+      "entry_ts": 1796328238752,
+      "entry_bar_ts": 1796313600000,
+      "stop_loss": 0.9069,
+      "initial_stop_loss": 0.9069,
+      "planned_risk": 63.233779,
+      "notional": 862.1324,
+      "ct_val": 100.0,
+      "ord_id": "4154905686272700417",
+      "cl_ord_id": "S2XRP1796313600000",
+      "algo_id": "4154905686272700422",
+      "algo_cl_ord_id": "SLS2XRP1796313600000",
+      "fee": 0.4310662
     }
   ],
   "closed_trades": [
@@ -742,6 +742,20 @@
       "r_multiple": -1.0776,
       "fee": 0.307497,
       "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "IRYS-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 316.0,
+      "entry_price": 0.0145914398734178,
+      "exit_price": 0.0129146582278482,
+      "entry_ts": 1795881840156,
+      "exit_ts": 1796328237367,
+      "pnl_usdt": 52.551704,
+      "r_multiple": 0.8305,
+      "fee": 0.434596,
+      "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -793,7 +807,8 @@
     "S21INCH1796284800000",
     "S2ALGO1796299200000",
     "S2AMD1796299200000",
-    "S2DELL1796299200000"
+    "S2DELL1796299200000",
+    "S2XRP1796313600000"
   ],
   "equity_history": [
     {
@@ -3823,6 +3838,10 @@
     {
       "ts": 1796327300951,
       "equity": 63226.9657
+    },
+    {
+      "ts": 1796328197976,
+      "equity": 63247.5005
     }
   ],
   "dry_run_orders": [
@@ -4635,10 +4654,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796327300951,
-    "equity": 63226.965657,
-    "realized_pnl": -814.605989,
-    "unrealized_pnl": 476.227181
+    "ts": 1796328197976,
+    "equity": 63247.500465,
+    "realized_pnl": -762.054285,
+    "unrealized_pnl": 494.510041
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -4664,6 +4683,7 @@
     "LTC-USDT-SWAP": 0,
     "ALGO-USDT-SWAP": 0,
     "AMD-USDT-SWAP": 1,
-    "DELL-USDT-SWAP": 0
+    "DELL-USDT-SWAP": 0,
+    "XRP-USDT-SWAP": 0
   }
 }
