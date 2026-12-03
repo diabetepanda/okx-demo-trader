@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "DOGE-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-01 12:03",
+    "exit_time_tpe": "2026-12-03 08:03",
+    "entry_price": 0.0604177,
+    "exit_price": 0.0577679,
+    "pnl_usdt": -48.11,
+    "r_multiple": -0.76,
+    "exit_reason": "收盤 0.0577125 跌破前 10 根最低點 0.0578733，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "OPENAI-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-01 04:03",
