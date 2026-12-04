@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "BTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-04 16:03",
+    "exit_time_tpe": "2026-12-05 06:40",
+    "entry_price": 50321.68661,
+    "exit_price": 47269.39,
+    "pnl_usdt": 35.72,
+    "r_multiple": 0.57,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "AAOI-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-05 00:03",
