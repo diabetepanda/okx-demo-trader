@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CRWV-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-01 00:04",
+    "exit_time_tpe": "2026-12-05 00:03",
+    "entry_price": 47.06,
+    "exit_price": 48.048666,
+    "pnl_usdt": 17.7,
+    "r_multiple": 0.28,
+    "exit_reason": "收盤 48.12 跌破前 10 根最低點 48.79，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CSOPSKHYNIX2L-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-01 08:03",
