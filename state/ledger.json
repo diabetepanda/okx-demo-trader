@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -795.5813691002822
+      "realized_pnl": -870.6586945002822
     },
     "S3": {
       "allocation": 0.1,
@@ -298,26 +298,6 @@
       "algo_id": "4156838398000689158",
       "algo_cl_ord_id": "SLS2CRV1796371200000",
       "fee": 0.2791262
-    },
-    {
-      "id": "S2_AAOI-USDT-SWAP_1796385600000",
-      "strategy": "S2",
-      "inst_id": "AAOI-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 11.0,
-      "entry_price": 38.36,
-      "entry_ts": 1796400239081,
-      "entry_bar_ts": 1796385600000,
-      "stop_loss": 43.962,
-      "initial_stop_loss": 43.962,
-      "planned_risk": 62.229576,
-      "notional": 421.96,
-      "ct_val": 1.0,
-      "ord_id": "4157321616416108545",
-      "cl_ord_id": "S2AAOI1796385600000",
-      "algo_id": "4157321616416108550",
-      "algo_cl_ord_id": "SLS2AAOI1796385600000",
-      "fee": 0.21098
     }
   ],
   "closed_trades": [
@@ -852,6 +832,20 @@
       "r_multiple": 0.2798,
       "fee": 0.894497,
       "exit_reason": "收盤 48.12 跌破前 10 根最低點 48.79，移動出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "AAOI-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 11.0,
+      "entry_price": 38.36,
+      "exit_price": 45.157,
+      "entry_ts": 1796400239081,
+      "exit_ts": 1796420771549,
+      "pnl_usdt": -75.077325,
+      "r_multiple": -1.2065,
+      "fee": 0.310325,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
   "processed_cl_ord_ids": [
@@ -4365,6 +4359,10 @@
     {
       "ts": 1796420458634,
       "equity": 63099.7275
+    },
+    {
+      "ts": 1796420899725,
+      "equity": 63061.9592
     }
   ],
   "dry_run_orders": [
@@ -5177,10 +5175,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796420458634,
-    "equity": 63099.727507,
-    "realized_pnl": -789.117812,
-    "unrealized_pnl": 478.734257
+    "ts": 1796420899725,
+    "equity": 63061.959228,
+    "realized_pnl": -864.195137,
+    "unrealized_pnl": 515.832323
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
