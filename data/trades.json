@@ -1,6 +1,42 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CSOPSKHYNIX2L-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-01 08:03",
+    "exit_time_tpe": "2026-12-04 16:03",
+    "entry_price": 2.14,
+    "exit_price": 2.06,
+    "pnl_usdt": -20.28,
+    "r_multiple": -0.32,
+    "exit_reason": "收盤 2.07 跌破前 10 根最低點 2.15，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ACT-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-01 00:04",
+    "exit_time_tpe": "2026-12-04 16:03",
+    "entry_price": 0.00697,
+    "exit_price": 0.00774837,
+    "pnl_usdt": -31.02,
+    "r_multiple": -0.49,
+    "exit_reason": "收盤 0.007795 突破前 10 根最高點 0.007145，移動出場"
+  },
+  {
+    "strategy": "L1",
+    "inst_id": "BTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-04 08:03",
+    "exit_time_tpe": "2026-12-04 15:55",
+    "entry_price": 52927.6,
+    "exit_price": 50178.84,
+    "pnl_usdt": 6.53,
+    "r_multiple": 0.27,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "IRYS-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-11-29 00:04",
