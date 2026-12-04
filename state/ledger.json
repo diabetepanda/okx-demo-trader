@@ -3,8 +3,8 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796313600000,
-    "1Dutc": 1796169600000
+    "4H": 1796328000000,
+    "1Dutc": 1796256000000
   },
   "subaccounts": {
     "S2": {
@@ -278,6 +278,46 @@
       "algo_id": "4154905686272700422",
       "algo_cl_ord_id": "SLS2XRP1796313600000",
       "fee": 0.4310662
+    },
+    {
+      "id": "L1_BTC-USDT-SWAP_1796256000000",
+      "strategy": "L1",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.24,
+      "entry_price": 52927.6,
+      "entry_ts": 1796342632345,
+      "entry_bar_ts": 1796256000000,
+      "stop_loss": 62927.25,
+      "initial_stop_loss": 62927.25,
+      "planned_risk": 24.337587,
+      "notional": 127.02624,
+      "ct_val": 0.01,
+      "ord_id": "4155388655076700161",
+      "cl_ord_id": "L1BTC1796256000000",
+      "algo_id": "4155388655110254596",
+      "algo_cl_ord_id": "SLL1BTC1796256000000",
+      "fee": 0.06351312
+    },
+    {
+      "id": "L1_CRO-USDT-SWAP_1796256000000",
+      "strategy": "L1",
+      "inst_id": "CRO-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 309.0,
+      "entry_price": 0.03564,
+      "entry_ts": 1796342633020,
+      "entry_bar_ts": 1796256000000,
+      "stop_loss": 0.04366,
+      "initial_stop_loss": 0.04366,
+      "planned_risk": 25.170367,
+      "notional": 110.1276,
+      "ct_val": 10.0,
+      "ord_id": "4155388677759496193",
+      "cl_ord_id": "L1CRO1796256000000",
+      "algo_id": "4155388677759496196",
+      "algo_cl_ord_id": "SLL1CRO1796256000000",
+      "fee": 0.0550638
     }
   ],
   "closed_trades": [
@@ -808,7 +848,9 @@
     "S2ALGO1796299200000",
     "S2AMD1796299200000",
     "S2DELL1796299200000",
-    "S2XRP1796313600000"
+    "S2XRP1796313600000",
+    "L1BTC1796256000000",
+    "L1CRO1796256000000"
   ],
   "equity_history": [
     {
@@ -3902,6 +3944,10 @@
     {
       "ts": 1796341700983,
       "equity": 63123.3551
+    },
+    {
+      "ts": 1796342602325,
+      "equity": 63117.5176
     }
   ],
   "dry_run_orders": [
@@ -4714,10 +4760,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796341700983,
-    "equity": 63123.355099,
+    "ts": 1796342602325,
+    "equity": 63117.51757,
     "realized_pnl": -762.054285,
-    "unrealized_pnl": 318.017711
+    "unrealized_pnl": 311.170911
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -4744,6 +4790,7 @@
     "ALGO-USDT-SWAP": 0,
     "AMD-USDT-SWAP": 1,
     "DELL-USDT-SWAP": 0,
-    "XRP-USDT-SWAP": 0
+    "XRP-USDT-SWAP": 0,
+    "BTC-USDT-SWAP": 0
   }
 }
