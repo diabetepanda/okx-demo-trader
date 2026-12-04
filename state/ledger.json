@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -834.9384924512822
+      "realized_pnl": -900.1084509512822
     },
     "S3": {
       "allocation": 0.1,
@@ -178,26 +178,6 @@
       "algo_id": "4153939283063402507",
       "algo_cl_ord_id": "SLS21INCH1796284800000",
       "fee": 0.0
-    },
-    {
-      "id": "S2_DELL-USDT-SWAP_1796299200000",
-      "strategy": "S2",
-      "inst_id": "DELL-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 170.0,
-      "entry_price": 382.1158823529412,
-      "entry_ts": 1796313847204,
-      "entry_bar_ts": 1796299200000,
-      "stop_loss": 345.4,
-      "initial_stop_loss": 345.4,
-      "planned_risk": 62.397329,
-      "notional": 649.597,
-      "ct_val": 0.01,
-      "ord_id": "4154422786053959681",
-      "cl_ord_id": "S2DELL1796299200000",
-      "algo_id": "4154422786053959689",
-      "algo_cl_ord_id": "SLS2DELL1796299200000",
-      "fee": 0.3247985
     },
     {
       "id": "S2_XRP-USDT-SWAP_1796313600000",
@@ -839,6 +819,20 @@
       "pnl_usdt": 35.720202,
       "r_multiple": 0.5698,
       "fee": 0.296898,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "DELL-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 170.0,
+      "entry_price": 382.1158823529412,
+      "exit_price": 344.0,
+      "entry_ts": 1796313847204,
+      "exit_ts": 1796425378279,
+      "pnl_usdt": -65.169959,
+      "r_multiple": -1.0444,
+      "fee": 0.372958,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -4373,6 +4367,10 @@
     {
       "ts": 1796424496629,
       "equity": 63454.7023
+    },
+    {
+      "ts": 1796425396714,
+      "equity": 63496.6797
     }
   ],
   "dry_run_orders": [
@@ -5185,10 +5183,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796424496629,
-    "equity": 63454.702307,
-    "realized_pnl": -828.474935,
-    "unrealized_pnl": 872.561211
+    "ts": 1796425396714,
+    "equity": 63496.679689,
+    "realized_pnl": -893.644894,
+    "unrealized_pnl": 978.849661
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
