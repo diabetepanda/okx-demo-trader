@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796472000000,
+    "4H": 1796486400000,
     "1Dutc": 1796342400000
   },
   "subaccounts": {
@@ -5098,6 +5098,10 @@
     {
       "ts": 1796500104281,
       "equity": 63790.0691
+    },
+    {
+      "ts": 1796501001963,
+      "equity": 63717.8685
     }
   ],
   "dry_run_orders": [
@@ -5199,13 +5203,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "CAT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796414600910,
       "strategy": "S2",
@@ -5898,6 +5895,13 @@
       "inst_id": "ZBCN-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796501001963,
+      "strategy": "S2",
+      "inst_id": "BOME-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -5910,10 +5914,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796500104281,
-    "equity": 63790.069112,
+    "ts": 1796501001963,
+    "equity": 63717.868463,
     "realized_pnl": -880.779165,
-    "unrealized_pnl": 1241.075927
+    "unrealized_pnl": 1168.669021
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
