@@ -20,12 +20,12 @@
     "L1": {
       "allocation": 0.2,
       "initial_equity": 1000.0,
-      "realized_pnl": 6.533510880000005
+      "realized_pnl": 12.978454145000004
     },
     "L2": {
       "allocation": 0.2,
       "initial_equity": 1000.0,
-      "realized_pnl": 0.0
+      "realized_pnl": 6.42078535
     },
     "L3": {
       "allocation": 0.2,
@@ -380,26 +380,6 @@
       "fee": 0.051504
     },
     {
-      "id": "L1_BTC-USDT-SWAP_1796342400000",
-      "strategy": "L1",
-      "inst_id": "BTC-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 0.2,
-      "entry_price": 45226.735,
-      "entry_ts": 1796429044706,
-      "entry_bar_ts": 1796342400000,
-      "stop_loss": 57381.69,
-      "initial_stop_loss": 57381.69,
-      "planned_risk": 24.351995,
-      "notional": 90.45347,
-      "ct_val": 0.01,
-      "ord_id": "4158288172801388548",
-      "cl_ord_id": "L1BTC1796342400000",
-      "algo_id": "4158288172834942983",
-      "algo_cl_ord_id": "SLL1BTC1796342400000",
-      "fee": 0.045226735
-    },
-    {
       "id": "L1_COMP-USDT-SWAP_1796342400000",
       "strategy": "L1",
       "inst_id": "COMP-USDT-SWAP",
@@ -498,26 +478,6 @@
       "algo_id": "4158288329869684745",
       "algo_cl_ord_id": "SLL2BNB1796342400000",
       "fee": 0.0514845
-    },
-    {
-      "id": "L2_BTC-USDT-SWAP_1796342400000",
-      "strategy": "L2",
-      "inst_id": "BTC-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 0.2,
-      "entry_price": 45214.65,
-      "entry_ts": 1796429050337,
-      "entry_bar_ts": 1796342400000,
-      "stop_loss": 57381.69,
-      "initial_stop_loss": 57381.69,
-      "planned_risk": 24.351995,
-      "notional": 90.4293,
-      "ct_val": 0.01,
-      "ord_id": "4158288361746395137",
-      "cl_ord_id": "L2BTC1796342400000",
-      "algo_id": "4158288361746395145",
-      "algo_cl_ord_id": "SLL2BTC1796342400000",
-      "fee": 0.04521465
     },
     {
       "id": "L2_DOGE-USDT-SWAP_1796342400000",
@@ -1213,6 +1173,34 @@
       "pnl_usdt": -65.169959,
       "r_multiple": -1.0444,
       "fee": 0.372958,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "L1",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.2,
+      "entry_price": 45226.735,
+      "exit_price": 41981.65,
+      "entry_ts": 1796429044706,
+      "exit_ts": 1796475150517,
+      "pnl_usdt": 6.444943,
+      "r_multiple": 0.2647,
+      "fee": 0.045227,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "L2",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.2,
+      "entry_price": 45214.65,
+      "exit_price": 41981.65,
+      "entry_ts": 1796429050337,
+      "exit_ts": 1796475150517,
+      "pnl_usdt": 6.420785,
+      "r_multiple": 0.2637,
+      "fee": 0.045215,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -4998,6 +4986,10 @@
     {
       "ts": 1796474897972,
       "equity": 63840.7332
+    },
+    {
+      "ts": 1796475799473,
+      "equity": 63979.3932
     }
   ],
   "dry_run_orders": [
@@ -5810,10 +5802,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796474897972,
-    "equity": 63840.733231,
-    "realized_pnl": -893.644894,
-    "unrealized_pnl": 1312.938201
+    "ts": 1796475799473,
+    "equity": 63979.393208,
+    "realized_pnl": -880.779165,
+    "unrealized_pnl": 1438.959219
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,

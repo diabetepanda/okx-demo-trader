@@ -1,5 +1,29 @@
 [
   {
+    "strategy": "L2",
+    "inst_id": "BTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:04",
+    "exit_time_tpe": "2026-12-05 20:52",
+    "entry_price": 45214.65,
+    "exit_price": 41981.65,
+    "pnl_usdt": 6.42,
+    "r_multiple": 0.26,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "L1",
+    "inst_id": "BTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:04",
+    "exit_time_tpe": "2026-12-05 20:52",
+    "entry_price": 45226.735,
+    "exit_price": 41981.65,
+    "pnl_usdt": 6.44,
+    "r_multiple": 0.26,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
     "strategy": "S2",
     "inst_id": "DELL-USDT-SWAP",
     "pos_side": "long",
