@@ -3,8 +3,8 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796400000000,
-    "1Dutc": 1796256000000
+    "4H": 1796414400000,
+    "1Dutc": 1796342400000
   },
   "subaccounts": {
     "S2": {
@@ -258,6 +258,386 @@
       "algo_id": "4156838398000689158",
       "algo_cl_ord_id": "SLS2CRV1796371200000",
       "fee": 0.2791262
+    },
+    {
+      "id": "S2_AAVE-USDT-SWAP_1796414400000",
+      "strategy": "S2",
+      "inst_id": "AAVE-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 72.7,
+      "entry_price": 78.9219257221458,
+      "entry_ts": 1796429039052,
+      "entry_bar_ts": 1796414400000,
+      "stop_loss": 88.02,
+      "initial_stop_loss": 88.02,
+      "planned_risk": 63.433585,
+      "notional": 573.7624,
+      "ct_val": 0.1,
+      "ord_id": "4158287983051075585",
+      "cl_ord_id": "S2AAVE1796414400000",
+      "algo_id": "4158287983084630026",
+      "algo_cl_ord_id": "SLS2AAVE1796414400000",
+      "fee": 0.2868812
+    },
+    {
+      "id": "S2_ADA-USDT-SWAP_1796414400000",
+      "strategy": "S2",
+      "inst_id": "ADA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 37.61,
+      "entry_price": 0.12,
+      "entry_ts": 1796429039982,
+      "entry_bar_ts": 1796414400000,
+      "stop_loss": 0.1364,
+      "initial_stop_loss": 0.1364,
+      "planned_risk": 63.489143,
+      "notional": 451.32,
+      "ct_val": 100.0,
+      "ord_id": "4158288014290251777",
+      "cl_ord_id": "S2ADA1796414400000",
+      "algo_id": "4158288014290251782",
+      "algo_cl_ord_id": "SLS2ADA1796414400000",
+      "fee": 0.22566
+    },
+    {
+      "id": "S2_ATOM-USDT-SWAP_1796414400000",
+      "strategy": "S2",
+      "inst_id": "ATOM-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 697.0,
+      "entry_price": 1.009,
+      "entry_ts": 1796429040949,
+      "entry_bar_ts": 1796414400000,
+      "stop_loss": 1.105,
+      "initial_stop_loss": 1.105,
+      "planned_risk": 63.439387,
+      "notional": 703.273,
+      "ct_val": 1.0,
+      "ord_id": "4158288046737387521",
+      "cl_ord_id": "S2ATOM1796414400000",
+      "algo_id": "4158288046737387526",
+      "algo_cl_ord_id": "SLS2ATOM1796414400000",
+      "fee": 0.3516365
+    },
+    {
+      "id": "L1_ADA-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "ADA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 7.15,
+      "entry_price": 0.12,
+      "entry_ts": 1796429041879,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.155,
+      "initial_stop_loss": 0.155,
+      "planned_risk": 25.392373,
+      "notional": 85.8,
+      "ct_val": 100.0,
+      "ord_id": "4158288077943009281",
+      "cl_ord_id": "L1ADA1796342400000",
+      "algo_id": "4158288077943009284",
+      "algo_cl_ord_id": "SLL1ADA1796342400000",
+      "fee": 0.0429
+    },
+    {
+      "id": "L1_BCH-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "BCH-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 5.58,
+      "entry_price": 172.1,
+      "entry_ts": 1796429042819,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 217.5,
+      "initial_stop_loss": 217.5,
+      "planned_risk": 25.376392,
+      "notional": 96.0318,
+      "ct_val": 0.1,
+      "ord_id": "4158288109450620929",
+      "cl_ord_id": "L1BCH1796342400000",
+      "algo_id": "4158288109484175365",
+      "algo_cl_ord_id": "SLL1BCH1796342400000",
+      "fee": 0.0480159
+    },
+    {
+      "id": "L1_BNB-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "BNB-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 24.0,
+      "entry_price": 429.2,
+      "entry_ts": 1796429043755,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 530.4,
+      "initial_stop_loss": 530.4,
+      "planned_risk": 24.495781,
+      "notional": 103.008,
+      "ct_val": 0.01,
+      "ord_id": "4158288140891123713",
+      "cl_ord_id": "L1BNB1796342400000",
+      "algo_id": "4158288140891123720",
+      "algo_cl_ord_id": "SLL1BNB1796342400000",
+      "fee": 0.051504
+    },
+    {
+      "id": "L1_BTC-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.2,
+      "entry_price": 45226.735,
+      "entry_ts": 1796429044706,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 57381.69,
+      "initial_stop_loss": 57381.69,
+      "planned_risk": 24.351995,
+      "notional": 90.45347,
+      "ct_val": 0.01,
+      "ord_id": "4158288172801388548",
+      "cl_ord_id": "L1BTC1796342400000",
+      "algo_id": "4158288172834942983",
+      "algo_cl_ord_id": "SLL1BTC1796342400000",
+      "fee": 0.045226735
+    },
+    {
+      "id": "L1_COMP-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "COMP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 67.7,
+      "entry_price": 14.67,
+      "entry_ts": 1796429045634,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 18.42,
+      "initial_stop_loss": 18.42,
+      "planned_risk": 25.38018,
+      "notional": 99.3159,
+      "ct_val": 0.1,
+      "ord_id": "4158288203939901441",
+      "cl_ord_id": "L1COMP1796342400000",
+      "algo_id": "4158288203939901446",
+      "algo_cl_ord_id": "SLL1COMP1796342400000",
+      "fee": 0.04965795
+    },
+    {
+      "id": "L1_CRV-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "CRV-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 374.0,
+      "entry_price": 0.1275957219251339,
+      "entry_ts": 1796429046574,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.1955,
+      "initial_stop_loss": 0.1955,
+      "planned_risk": 25.347226,
+      "notional": 47.7208,
+      "ct_val": 1.0,
+      "ord_id": "4158288235481067521",
+      "cl_ord_id": "L1CRV1796342400000",
+      "algo_id": "4158288235514621959",
+      "algo_cl_ord_id": "SLL1CRV1796342400000",
+      "fee": 0.0238604
+    },
+    {
+      "id": "L1_DOGE-USDT-SWAP_1796342400000",
+      "strategy": "L1",
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.78,
+      "entry_price": 0.0465451443820225,
+      "entry_ts": 1796429047509,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.0605066,
+      "initial_stop_loss": 0.0605066,
+      "planned_risk": 25.333295,
+      "notional": 82.850357,
+      "ct_val": 1000.0,
+      "ord_id": "4158288266820907009",
+      "cl_ord_id": "L1DOGE1796342400000",
+      "algo_id": "4158288266854461448",
+      "algo_cl_ord_id": "SLL1DOGE1796342400000",
+      "fee": 0.0414251785
+    },
+    {
+      "id": "L2_ADA-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "ADA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 7.15,
+      "entry_price": 0.1198,
+      "entry_ts": 1796429048434,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.155,
+      "initial_stop_loss": 0.155,
+      "planned_risk": 25.392373,
+      "notional": 85.657,
+      "ct_val": 100.0,
+      "ord_id": "4158288297892311041",
+      "cl_ord_id": "L2ADA1796342400000",
+      "algo_id": "4158288297925865474",
+      "algo_cl_ord_id": "SLL2ADA1796342400000",
+      "fee": 0.0428285
+    },
+    {
+      "id": "L2_BNB-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "BNB-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 24.0,
+      "entry_price": 429.0375,
+      "entry_ts": 1796429049387,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 530.4,
+      "initial_stop_loss": 530.4,
+      "planned_risk": 24.495781,
+      "notional": 102.969,
+      "ct_val": 0.01,
+      "ord_id": "4158288329869684737",
+      "cl_ord_id": "L2BNB1796342400000",
+      "algo_id": "4158288329869684745",
+      "algo_cl_ord_id": "SLL2BNB1796342400000",
+      "fee": 0.0514845
+    },
+    {
+      "id": "L2_BTC-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.2,
+      "entry_price": 45214.65,
+      "entry_ts": 1796429050337,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 57381.69,
+      "initial_stop_loss": 57381.69,
+      "planned_risk": 24.351995,
+      "notional": 90.4293,
+      "ct_val": 0.01,
+      "ord_id": "4158288361746395137",
+      "cl_ord_id": "L2BTC1796342400000",
+      "algo_id": "4158288361746395145",
+      "algo_cl_ord_id": "SLL2BTC1796342400000",
+      "fee": 0.04521465
+    },
+    {
+      "id": "L2_DOGE-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.78,
+      "entry_price": 0.0465201724719102,
+      "entry_ts": 1796429051272,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.0605066,
+      "initial_stop_loss": 0.0605066,
+      "planned_risk": 25.333295,
+      "notional": 82.805907,
+      "ct_val": 1000.0,
+      "ord_id": "4158288393119789057",
+      "cl_ord_id": "L2DOGE1796342400000",
+      "algo_id": "4158288393119789064",
+      "algo_cl_ord_id": "SLL2DOGE1796342400000",
+      "fee": 0.0414029535
+    },
+    {
+      "id": "L2_ETH-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "ETH-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.66,
+      "entry_price": 1413.55,
+      "entry_ts": 1796429052197,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 1795.85,
+      "initial_stop_loss": 1795.85,
+      "planned_risk": 25.302831,
+      "notional": 93.2943,
+      "ct_val": 0.1,
+      "ord_id": "4158288424157638657",
+      "cl_ord_id": "L2ETH1796342400000",
+      "algo_id": "4158288424191193092",
+      "algo_cl_ord_id": "SLL2ETH1796342400000",
+      "fee": 0.04664715
+    },
+    {
+      "id": "L2_LINK-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 12.42,
+      "entry_price": 7.507,
+      "entry_ts": 1796429053146,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 9.543,
+      "initial_stop_loss": 9.543,
+      "planned_risk": 25.380233,
+      "notional": 93.23694,
+      "ct_val": 1.0,
+      "ord_id": "4158288456000794625",
+      "cl_ord_id": "L2LINK1796342400000",
+      "algo_id": "4158288456000794628",
+      "algo_cl_ord_id": "SLL2LINK1796342400000",
+      "fee": 0.04661847
+    },
+    {
+      "id": "L2_LTC-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "LTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 2.6,
+      "entry_price": 33.32682307692308,
+      "entry_ts": 1796429054091,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 42.8678,
+      "initial_stop_loss": 42.8678,
+      "planned_risk": 24.979935,
+      "notional": 86.64974,
+      "ct_val": 1.0,
+      "ord_id": "4158288487709732865",
+      "cl_ord_id": "L2LTC1796342400000",
+      "algo_id": "4158288487709732873",
+      "algo_cl_ord_id": "SLL2LTC1796342400000",
+      "fee": 0.04332487
+    },
+    {
+      "id": "L2_SOL-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "SOL-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.49,
+      "entry_price": 57.09214765100671,
+      "entry_ts": 1796429055034,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 73.95,
+      "initial_stop_loss": 73.95,
+      "planned_risk": 25.392852,
+      "notional": 85.0673,
+      "ct_val": 1.0,
+      "ord_id": "4158288519351562241",
+      "cl_ord_id": "L2SOL1796342400000",
+      "algo_id": "4158288519351562247",
+      "algo_cl_ord_id": "SLL2SOL1796342400000",
+      "fee": 0.04253365
+    },
+    {
+      "id": "L2_XRP-USDT-SWAP_1796342400000",
+      "strategy": "L2",
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.18,
+      "entry_price": 0.7308,
+      "entry_ts": 1796429055984,
+      "entry_bar_ts": 1796342400000,
+      "stop_loss": 0.9435,
+      "initial_stop_loss": 0.9435,
+      "planned_risk": 25.380488,
+      "notional": 86.2344,
+      "ct_val": 100.0,
+      "ord_id": "4158288551228272641",
+      "cl_ord_id": "L2XRP1796342400000",
+      "algo_id": "4158288551228272644",
+      "algo_cl_ord_id": "SLL2XRP1796342400000",
+      "fee": 0.0431172
     }
   ],
   "closed_trades": [
@@ -893,7 +1273,26 @@
     "S2BTC1796356800000",
     "S2ORCL1796356800000",
     "S2CRV1796371200000",
-    "S2AAOI1796385600000"
+    "S2AAOI1796385600000",
+    "S2AAVE1796414400000",
+    "S2ADA1796414400000",
+    "S2ATOM1796414400000",
+    "L1ADA1796342400000",
+    "L1BCH1796342400000",
+    "L1BNB1796342400000",
+    "L1BTC1796342400000",
+    "L1COMP1796342400000",
+    "L1CRV1796342400000",
+    "L1DOGE1796342400000",
+    "L2ADA1796342400000",
+    "L2BNB1796342400000",
+    "L2BTC1796342400000",
+    "L2DOGE1796342400000",
+    "L2ETH1796342400000",
+    "L2LINK1796342400000",
+    "L2LTC1796342400000",
+    "L2SOL1796342400000",
+    "L2XRP1796342400000"
   ],
   "equity_history": [
     {
@@ -4383,6 +4782,10 @@
     {
       "ts": 1796428097972,
       "equity": 63461.9444
+    },
+    {
+      "ts": 1796428996612,
+      "equity": 63491.1522
     }
   ],
   "dry_run_orders": [
@@ -4484,461 +4887,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796198597269,
-      "strategy": "S2",
-      "inst_id": "BZ-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796212998448,
-      "strategy": "S2",
-      "inst_id": "BZ-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796212998448,
-      "strategy": "S2",
-      "inst_id": "SLX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796227399679,
-      "strategy": "S2",
-      "inst_id": "ETC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796241803594,
-      "strategy": "S2",
-      "inst_id": "DELL-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796241803594,
-      "strategy": "S2",
-      "inst_id": "ETHFI-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796256201376,
-      "strategy": "S2",
-      "inst_id": "ZETA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796270603230,
-      "strategy": "S2",
-      "inst_id": "HOOD-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796270603230,
-      "strategy": "S2",
-      "inst_id": "MRVL-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796270603230,
-      "strategy": "S2",
-      "inst_id": "XAG-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "1INCH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "ALGO-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "AMD-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "ATOM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "AVAX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "BCH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "BNB-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "BTC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "CFX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "CRCL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "CRV-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "ETC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "ETH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "GRASS-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "HBAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "MASK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "NOT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "PEPE-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "SLX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "SOL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "XLM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "XRP-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796284996388,
-      "strategy": "S2",
-      "inst_id": "YFI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "AAPL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "AAVE-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ADA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ALGO-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ASTER-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ATOM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "AVAX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "BCH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "BNB-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "BTC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "CFX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "CRCL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "CRV-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "CSCO-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "DOGE-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "DOT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ENA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ETC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ETH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "GRAM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "GRASS-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "ICP-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "IMX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "MASK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "NOT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "PEPE-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "SHIB-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "SLX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "SOL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "SUI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "TRX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796299400499,
-      "strategy": "S2",
-      "inst_id": "XLM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796299400499,
       "strategy": "S2",
@@ -5183,6 +5131,461 @@
       "inst_id": "TRX-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "AUCTION-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "AVAX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "BCH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "BNB-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "BOME-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "BTC-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "CFX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "COMP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "DOT-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "ENA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "ETC-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "ETH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "ETHFI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "FIL-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "GRAM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "GRASS-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "HBAR-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "HMSTR-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "ICP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "IMX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "IOTA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "IRYS-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "KAITO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "KSM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "LINEA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "LPT-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "MASK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "MINA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "NEO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "NOT-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "OP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "PEPE-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SAND-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SHIB-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SLX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SOL-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SUI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "SUSHI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "THETA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "TRX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "USDC-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "XLM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "XTZ-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "S2",
+      "inst_id": "YFI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "DOT-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "ENA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "ETC-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "ETH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "HBAR-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "HMSTR-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "ICP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "IOTA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "KAITO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "LTC-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "MINA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "NEO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "OP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "PEPE-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "SAND-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "SHIB-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "SOL-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796428996612,
+      "strategy": "L1",
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -5195,10 +5598,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796428097972,
-    "equity": 63461.944409,
+    "ts": 1796428996612,
+    "equity": 63491.152159,
     "realized_pnl": -893.644894,
-    "unrealized_pnl": 944.114381
+    "unrealized_pnl": 982.223921
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -5228,6 +5631,14 @@
     "XRP-USDT-SWAP": 0,
     "BTC-USDT-SWAP": 0,
     "ORCL-USDT-SWAP": 0,
-    "CRV-USDT-SWAP": 0
+    "CRV-USDT-SWAP": 0,
+    "AAVE-USDT-SWAP": 0,
+    "ADA-USDT-SWAP": 0,
+    "ATOM-USDT-SWAP": 0,
+    "BCH-USDT-SWAP": 0,
+    "BNB-USDT-SWAP": 0,
+    "COMP-USDT-SWAP": 0,
+    "ETH-USDT-SWAP": 0,
+    "SOL-USDT-SWAP": 0
   }
 }
