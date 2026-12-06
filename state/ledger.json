@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -667.8314294512792
+      "realized_pnl": -735.0175344512795
     },
     "S3": {
       "allocation": 0.1,
@@ -578,26 +578,6 @@
       "algo_id": "4158288551228272644",
       "algo_cl_ord_id": "SLL2XRP1796342400000",
       "fee": 0.0431172
-    },
-    {
-      "id": "S2_ALGO-USDT-SWAP_1796500800000",
-      "strategy": "S2",
-      "inst_id": "ALGO-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 193.0,
-      "entry_price": 0.1290305699481867,
-      "entry_ts": 1796515442157,
-      "entry_bar_ts": 1796500800000,
-      "stop_loss": 0.0948,
-      "initial_stop_loss": 0.0948,
-      "planned_risk": 63.405399,
-      "notional": 249.029,
-      "ct_val": 10.0,
-      "ord_id": "4161187190195941377",
-      "cl_ord_id": "S2ALGO1796500800000",
-      "algo_id": "4161187190229495815",
-      "algo_cl_ord_id": "SLS2ALGO1796500800000",
-      "fee": 0.1245145
     },
     {
       "id": "L1_ETHW-USDT-SWAP_1796428800000",
@@ -1236,6 +1216,20 @@
       "r_multiple": 3.6691,
       "fee": 1.356378,
       "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 193.0,
+      "entry_price": 0.1290305699481867,
+      "exit_price": 0.0943,
+      "entry_ts": 1796515442157,
+      "exit_ts": 1796556410330,
+      "pnl_usdt": -67.186105,
+      "r_multiple": -1.0596,
+      "fee": 0.156105,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
   "processed_cl_ord_ids": [
@@ -5394,6 +5388,10 @@
     {
       "ts": 1796555900667,
       "equity": 63468.6121
+    },
+    {
+      "ts": 1796556795111,
+      "equity": 63425.8733
     }
   ],
   "dry_run_orders": [
@@ -6206,10 +6204,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796555900667,
-    "equity": 63468.61208,
-    "realized_pnl": -648.502144,
-    "unrealized_pnl": 672.420887
+    "ts": 1796556795111,
+    "equity": 63425.873251,
+    "realized_pnl": -715.688249,
+    "unrealized_pnl": 696.619565
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
