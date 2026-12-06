@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796558400000,
+    "4H": 1796572800000,
     "1Dutc": 1796428800000
   },
   "subaccounts": {
@@ -5549,6 +5549,10 @@
     {
       "ts": 1796586500435,
       "equity": 63249.5868
+    },
+    {
+      "ts": 1796587398248,
+      "equity": 63231.3656
     }
   ],
   "dry_run_orders": [
@@ -5650,13 +5654,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "DOT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796414600910,
       "strategy": "S2",
@@ -6349,6 +6346,13 @@
       "inst_id": "QQQ-USDT-SWAP",
       "pos_side": "long",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796587398248,
+      "strategy": "S2",
+      "inst_id": "ZETA-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -6361,10 +6365,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796586500435,
-    "equity": 63249.586762,
+    "ts": 1796587398248,
+    "equity": 63231.365647,
     "realized_pnl": -715.688249,
-    "unrealized_pnl": 508.608381
+    "unrealized_pnl": 490.238375
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
