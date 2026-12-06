@@ -1,5 +1,17 @@
 [
   {
+    "strategy": "S2",
+    "inst_id": "CRO-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-01 04:03",
+    "exit_time_tpe": "2026-12-06 08:04",
+    "entry_price": 0.0380671,
+    "exit_price": 0.03203,
+    "pnl_usdt": 232.28,
+    "r_multiple": 3.67,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
     "strategy": "L2",
     "inst_id": "BTC-USDT-SWAP",
     "pos_side": "short",
