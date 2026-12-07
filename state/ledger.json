@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796572800000,
-    "1Dutc": 1796428800000
+    "4H": 1796587200000,
+    "1Dutc": 1796515200000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -735.0175344512795
+      "realized_pnl": -536.3144478512795
     },
     "S3": {
       "allocation": 0.1,
@@ -118,26 +118,6 @@
       "algo_id": "4149590598175223814",
       "algo_cl_ord_id": "SLS2LINK1796155200000",
       "fee": 0.507960625
-    },
-    {
-      "id": "S2_LTC-USDT-SWAP_1796241600000",
-      "strategy": "S2",
-      "inst_id": "LTC-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 29.5,
-      "entry_price": 41.56027118644068,
-      "entry_ts": 1796256234813,
-      "entry_bar_ts": 1796241600000,
-      "stop_loss": 43.6478,
-      "initial_stop_loss": 43.6478,
-      "planned_risk": 63.065377,
-      "notional": 1226.028,
-      "ct_val": 1.0,
-      "ord_id": "4152489634997792769",
-      "cl_ord_id": "S2LTC1796241600000",
-      "algo_id": "4152489635031347205",
-      "algo_cl_ord_id": "SLS2LTC1796241600000",
-      "fee": 0.613014
     },
     {
       "id": "S2_1INCH-USDT-SWAP_1796284800000",
@@ -618,6 +598,46 @@
       "algo_id": "4162636564524494859",
       "algo_cl_ord_id": "SLS2USDC1796544000000",
       "fee": 7.1126912
+    },
+    {
+      "id": "S2_XAG-USDT-SWAP_1796587200000",
+      "strategy": "S2",
+      "inst_id": "XAG-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 4094.6,
+      "entry_price": 47.12,
+      "entry_ts": 1796601835183,
+      "entry_bar_ts": 1796587200000,
+      "stop_loss": 45.63,
+      "initial_stop_loss": 45.63,
+      "planned_risk": 63.242444,
+      "notional": 1929.37552,
+      "ct_val": 0.01,
+      "ord_id": "4164086059112132609",
+      "cl_ord_id": "S2XAG1796587200000",
+      "algo_id": "4164086059112132614",
+      "algo_cl_ord_id": "SLS2XAG1796587200000",
+      "fee": 0.96468776
+    },
+    {
+      "id": "L3_ALGO-USDT-SWAP_1796515200000",
+      "strategy": "L3",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 48.0,
+      "entry_price": 0.0996,
+      "entry_ts": 1796601835811,
+      "entry_bar_ts": 1796515200000,
+      "stop_loss": 0.0472,
+      "initial_stop_loss": 0.0472,
+      "planned_risk": 25.132808,
+      "notional": 47.808,
+      "ct_val": 10.0,
+      "ord_id": "4164086080184315905",
+      "cl_ord_id": "L3ALGO1796515200000",
+      "algo_id": "4164086080184315910",
+      "algo_cl_ord_id": "SLL3ALGO1796515200000",
+      "fee": 0.023904
     }
   ],
   "closed_trades": [
@@ -1250,6 +1270,20 @@
       "r_multiple": -1.0596,
       "fee": 0.156105,
       "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "LTC-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 29.5,
+      "entry_price": 41.56027118644068,
+      "exit_price": 34.7864,
+      "entry_ts": 1796256234813,
+      "exit_ts": 1796601834587,
+      "pnl_usdt": 198.703087,
+      "r_multiple": 3.1507,
+      "fee": 1.126113,
+      "exit_reason": "收盤 34.675 突破前 10 根最高點 34.62，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -1331,7 +1365,9 @@
     "L2XRP1796342400000",
     "S2ALGO1796500800000",
     "L1ETHW1796428800000",
-    "S2USDC1796544000000"
+    "S2USDC1796544000000",
+    "S2XAG1796587200000",
+    "L3ALGO1796515200000"
   ],
   "equity_history": [
     {
@@ -5613,6 +5649,10 @@
     {
       "ts": 1796600902256,
       "equity": 63224.0659
+    },
+    {
+      "ts": 1796601805198,
+      "equity": 63243.5231
     }
   ],
   "dry_run_orders": [
@@ -6425,10 +6465,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796600902256,
-    "equity": 63224.065911,
-    "realized_pnl": -715.688249,
-    "unrealized_pnl": 482.946863
+    "ts": 1796601805198,
+    "equity": 63243.523094,
+    "realized_pnl": -516.985162,
+    "unrealized_pnl": 484.595029
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -6468,6 +6508,7 @@
     "ETH-USDT-SWAP": 0,
     "SOL-USDT-SWAP": 0,
     "ETHW-USDT-SWAP": 0,
-    "USDC-USDT-SWAP": 0
+    "USDC-USDT-SWAP": 0,
+    "XAG-USDT-SWAP": 0
   }
 }

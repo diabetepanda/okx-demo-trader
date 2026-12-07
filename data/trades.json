@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "LTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-03 08:03",
+    "exit_time_tpe": "2026-12-07 08:03",
+    "entry_price": 41.560271,
+    "exit_price": 34.7864,
+    "pnl_usdt": 198.7,
+    "r_multiple": 3.15,
+    "exit_reason": "收盤 34.675 突破前 10 根最高點 34.62，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ALGO-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-06 08:04",
