@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "XAG-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-07 08:03",
+    "exit_time_tpe": "2026-12-07 13:44",
+    "entry_price": 47.12,
+    "exit_price": 45.62,
+    "pnl_usdt": -63.32,
+    "r_multiple": -1.0,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "LINK-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-02 08:03",
