@@ -1,6 +1,42 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "LINK-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-02 08:03",
+    "exit_time_tpe": "2026-12-07 12:04",
+    "entry_price": 8.875,
+    "exit_price": 7.624,
+    "pnl_usdt": 142.26,
+    "r_multiple": 2.25,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ATOM-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:04",
+    "exit_time_tpe": "2026-12-07 12:04",
+    "entry_price": 1.009,
+    "exit_price": 1.057993,
+    "pnl_usdt": -34.87,
+    "r_multiple": -0.55,
+    "exit_reason": "收盤 1.06 突破前 10 根最高點 1.042，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "AAVE-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:03",
+    "exit_time_tpe": "2026-12-07 12:04",
+    "entry_price": 78.921926,
+    "exit_price": 86.45,
+    "pnl_usdt": -55.33,
+    "r_multiple": -0.87,
+    "exit_reason": "收盤 86.38 突破前 10 根最高點 86.21，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "LTC-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-03 08:03",
