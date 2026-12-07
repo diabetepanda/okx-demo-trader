@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "XRP-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-04 04:03",
+    "exit_time_tpe": "2026-12-07 16:03",
+    "entry_price": 0.8444,
+    "exit_price": 0.789871,
+    "pnl_usdt": 54.84,
+    "r_multiple": 0.87,
+    "exit_reason": "收盤 0.7887 突破前 10 根最高點 0.788，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "XAG-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-07 08:03",

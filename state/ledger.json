@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796601600000,
+    "4H": 1796616000000,
     "1Dutc": 1796515200000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -547.5730380862796
+      "realized_pnl": -492.73333348627955
     },
     "S3": {
       "allocation": 0.1,
@@ -118,26 +118,6 @@
       "algo_id": "4153939283063402507",
       "algo_cl_ord_id": "SLS21INCH1796284800000",
       "fee": 0.0
-    },
-    {
-      "id": "S2_XRP-USDT-SWAP_1796313600000",
-      "strategy": "S2",
-      "inst_id": "XRP-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 10.21,
-      "entry_price": 0.8444,
-      "entry_ts": 1796328238752,
-      "entry_bar_ts": 1796313600000,
-      "stop_loss": 0.9069,
-      "initial_stop_loss": 0.9069,
-      "planned_risk": 63.233779,
-      "notional": 862.1324,
-      "ct_val": 100.0,
-      "ord_id": "4154905686272700417",
-      "cl_ord_id": "S2XRP1796313600000",
-      "algo_id": "4154905686272700422",
-      "algo_cl_ord_id": "SLS2XRP1796313600000",
-      "fee": 0.4310662
     },
     {
       "id": "L1_CRO-USDT-SWAP_1796256000000",
@@ -1280,6 +1260,20 @@
       "r_multiple": -1.0012,
       "fee": 1.898666,
       "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 10.21,
+      "entry_price": 0.8444,
+      "exit_price": 0.7898711067580804,
+      "entry_ts": 1796328238752,
+      "exit_ts": 1796630629125,
+      "pnl_usdt": 54.839705,
+      "r_multiple": 0.8673,
+      "fee": 0.834295,
+      "exit_reason": "收盤 0.7887 突破前 10 根最高點 0.788，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -5778,6 +5772,10 @@
     {
       "ts": 1796629698241,
       "equity": 63060.1732
+    },
+    {
+      "ts": 1796630599637,
+      "equity": 63073.081
     }
   ],
   "dry_run_orders": [
@@ -6590,10 +6588,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796629698241,
-    "equity": 63060.173185,
-    "realized_pnl": -528.243752,
-    "unrealized_pnl": 165.408311
+    "ts": 1796630599637,
+    "equity": 63073.08104,
+    "realized_pnl": -473.404048,
+    "unrealized_pnl": 164.385205
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
