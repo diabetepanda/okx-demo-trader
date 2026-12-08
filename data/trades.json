@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "1INCH-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-03 20:03",
+    "exit_time_tpe": "2026-12-09 00:04",
+    "entry_price": 0.0507,
+    "exit_price": 0.0473904,
+    "pnl_usdt": 57.66,
+    "r_multiple": 0.91,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CRV-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-04 20:03",
