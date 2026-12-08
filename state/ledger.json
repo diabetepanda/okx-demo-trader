@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796688000000,
+    "4H": 1796702400000,
     "1Dutc": 1796601600000
   },
   "subaccounts": {
@@ -6248,6 +6248,10 @@
     {
       "ts": 1796716438493,
       "equity": 63373.8237
+    },
+    {
+      "ts": 1796716996583,
+      "equity": 63351.6346
     }
   ],
   "dry_run_orders": [
@@ -6349,13 +6353,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "GRASS-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796414600910,
       "strategy": "S2",
@@ -7048,6 +7045,13 @@
       "inst_id": "INJ-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796716996583,
+      "strategy": "S2",
+      "inst_id": "ACT-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -7060,10 +7064,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796716438493,
-    "equity": 63373.823686,
+    "ts": 1796716996583,
+    "equity": 63351.634585,
     "realized_pnl": -473.404048,
-    "unrealized_pnl": 413.433605
+    "unrealized_pnl": 386.611617
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
