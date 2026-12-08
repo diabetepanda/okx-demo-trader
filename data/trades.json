@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CRV-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-04 20:03",
+    "exit_time_tpe": "2026-12-08 20:03",
+    "entry_price": 0.151617,
+    "exit_price": 0.134277,
+    "pnl_usdt": 63.32,
+    "r_multiple": 1.03,
+    "exit_reason": "收盤 0.1342 突破前 10 根最高點 0.1338，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "XRP-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-04 04:03",
