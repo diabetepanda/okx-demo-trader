@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CAP-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-10 00:04",
+    "exit_time_tpe": "2026-12-10 02:39",
+    "entry_price": 0.106603,
+    "exit_price": 0.09311,
+    "pnl_usdt": -66.54,
+    "r_multiple": -1.06,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "DELL-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-08 00:03",
