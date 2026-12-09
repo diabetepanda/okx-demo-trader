@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "USDC-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-06 20:03",
+    "exit_time_tpe": "2026-12-10 04:03",
+    "entry_price": 0.998973,
+    "exit_price": 0.99857,
+    "pnl_usdt": -19.97,
+    "r_multiple": -0.31,
+    "exit_reason": "收盤 0.99857 跌破前 10 根最低點 0.999，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CAP-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-10 00:04",
