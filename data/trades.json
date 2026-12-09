@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "ZETA-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-07 12:04",
+    "exit_time_tpe": "2026-12-09 20:04",
+    "entry_price": 0.03521,
+    "exit_price": 0.03349,
+    "pnl_usdt": -12.68,
+    "r_multiple": -0.2,
+    "exit_reason": "收盤 0.03357 跌破前 10 根最低點 0.03804，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ORCL-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-04 16:03",
+    "exit_time_tpe": "2026-12-09 20:04",
+    "entry_price": 102.217298,
+    "exit_price": 95.387445,
+    "pnl_usdt": 64.28,
+    "r_multiple": 1.02,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "1INCH-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-03 20:03",
