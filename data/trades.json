@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "DELL-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-08 00:03",
+    "exit_time_tpe": "2026-12-10 00:04",
+    "entry_price": 331.926316,
+    "exit_price": 353.888995,
+    "pnl_usdt": -46.62,
+    "r_multiple": -0.74,
+    "exit_reason": "收盤 352.9 突破前 10 根最高點 348.9，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ADA-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:03",
+    "exit_time_tpe": "2026-12-10 00:03",
+    "entry_price": 0.12,
+    "exit_price": 0.132,
+    "pnl_usdt": -45.61,
+    "r_multiple": -0.72,
+    "exit_reason": "收盤 0.1318 突破前 10 根最高點 0.1316，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ZETA-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-07 12:04",
