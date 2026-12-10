@@ -1,20 +1,20 @@
 {
-  "total_equity_usdt": 62709.09,
+  "total_equity_usdt": 62657.38,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
   "realized_pnl_usdt": -570.11,
-  "unrealized_pnl_usdt": -164.46,
-  "total_pnl_usdt": -734.57,
-  "total_return_pct": -1.84,
-  "max_drawdown_pct": 2.04,
+  "unrealized_pnl_usdt": -212.93,
+  "total_pnl_usdt": -783.04,
+  "total_return_pct": -1.92,
+  "max_drawdown_pct": 2.12,
   "mode": "模擬盤實單",
   "dry_run": false,
   "paused": false,
   "close_all": false,
   "open_positions_count": 30,
   "closed_trades_count": 61,
-  "last_updated_ts": 1796866400381,
-  "last_updated_tpe": "2026-12-10 09:33:20 (台北時間)",
+  "last_updated_ts": 1796867300868,
+  "last_updated_tpe": "2026-12-10 09:48:20 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -377,7 +377,7 @@
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-10 09:33:20 (台北時間)",
+    "time_tpe": "2026-12-10 09:48:20 (台北時間)",
     "new_4h_closed": false,
     "new_1d_closed": false,
     "reconciled_closed": 0,
