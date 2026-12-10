@@ -1,11 +1,11 @@
 {
-  "total_equity_usdt": 62697.65,
+  "total_equity_usdt": 62687.68,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
   "realized_pnl_usdt": -570.11,
-  "unrealized_pnl_usdt": -174.97,
-  "total_pnl_usdt": -745.08,
-  "total_return_pct": -1.86,
+  "unrealized_pnl_usdt": -180.47,
+  "total_pnl_usdt": -750.58,
+  "total_return_pct": -1.88,
   "max_drawdown_pct": 2.12,
   "mode": "模擬盤實單",
   "dry_run": false,
@@ -13,8 +13,8 @@
   "close_all": false,
   "open_positions_count": 30,
   "closed_trades_count": 61,
-  "last_updated_ts": 1796874499509,
-  "last_updated_tpe": "2026-12-10 11:48:19 (台北時間)",
+  "last_updated_ts": 1796875398726,
+  "last_updated_tpe": "2026-12-10 12:03:18 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -25,6 +25,27 @@
     }
   ],
   "rejected_signals": [
+    {
+      "time_tpe": "2026-12-10 12:03",
+      "strategy": "S2",
+      "inst_id": "KIOXIA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-10 12:03",
+      "strategy": "S2",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-10 12:03",
+      "strategy": "S2",
+      "inst_id": "AAVE-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
     {
       "time_tpe": "2026-12-10 08:03",
       "strategy": "S2",
@@ -353,40 +374,19 @@
       "inst_id": "ICP-USDT-SWAP",
       "pos_side": "short",
       "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-05 08:03",
-      "strategy": "L1",
-      "inst_id": "HMSTR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-05 08:03",
-      "strategy": "L1",
-      "inst_id": "HBAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-05 08:03",
-      "strategy": "L1",
-      "inst_id": "ETH-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-10 11:48:19 (台北時間)",
-    "new_4h_closed": false,
+    "time_tpe": "2026-12-10 12:03:18 (台北時間)",
+    "new_4h_closed": true,
     "new_1d_closed": false,
     "reconciled_closed": 0,
     "signals": {
       "S2": {
-        "enter": 0,
+        "enter": 3,
         "exit": 0,
         "update_sl": 0,
-        "rejected": 0
+        "rejected": 3
       },
       "S3": {
         "enter": 0,

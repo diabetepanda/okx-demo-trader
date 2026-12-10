@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796846400000,
+    "4H": 1796860800000,
     "1Dutc": 1796774400000
   },
   "subaccounts": {
@@ -7114,6 +7114,10 @@
     {
       "ts": 1796874499509,
       "equity": 62697.6501
+    },
+    {
+      "ts": 1796875398726,
+      "equity": 62687.6783
     }
   ],
   "dry_run_orders": [
@@ -7215,27 +7219,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "TRX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "AUCTION-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "AVAX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796428996612,
       "strategy": "S2",
@@ -7914,6 +7897,27 @@
       "inst_id": "ZAMA-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796875398726,
+      "strategy": "S2",
+      "inst_id": "AAVE-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796875398726,
+      "strategy": "S2",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796875398726,
+      "strategy": "S2",
+      "inst_id": "KIOXIA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -7926,10 +7930,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796874499509,
-    "equity": 62697.650062,
+    "ts": 1796875398726,
+    "equity": 62687.678326,
     "realized_pnl": -570.105974,
-    "unrealized_pnl": -161.381153
+    "unrealized_pnl": -160.482223
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
