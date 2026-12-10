@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -718.2447944562856
+      "realized_pnl": -778.8759944562856
     },
     "S3": {
       "allocation": 0.1,
@@ -558,26 +558,6 @@
       "algo_id": "4172783896133955597",
       "algo_cl_ord_id": "SLS2DELL1796846400000",
       "fee": 0.3957845
-    },
-    {
-      "id": "S2_HOOD-USDT-SWAP_1796846400000",
-      "strategy": "S2",
-      "inst_id": "HOOD-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 12.0,
-      "entry_price": 75.09,
-      "entry_ts": 1796861051946,
-      "entry_bar_ts": 1796846400000,
-      "stop_loss": 70.13,
-      "initial_stop_loss": 70.13,
-      "planned_risk": 60.632154,
-      "notional": 901.08,
-      "ct_val": 1.0,
-      "ord_id": "4172783930359476225",
-      "cl_ord_id": "S2HOOD1796846400000",
-      "algo_id": "4172783930359476230",
-      "algo_cl_ord_id": "SLS2HOOD1796846400000",
-      "fee": 0.45054
     },
     {
       "id": "S2_MET-USDT-SWAP_1796846400000",
@@ -1521,6 +1501,20 @@
       "pnl_usdt": -70.126972,
       "r_multiple": -1.1156,
       "fee": 0.506972,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "HOOD-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 12.0,
+      "entry_price": 75.09,
+      "exit_price": 70.11,
+      "entry_ts": 1796861051946,
+      "exit_ts": 1796925717922,
+      "pnl_usdt": -60.6312,
+      "r_multiple": -1.0,
+      "fee": 0.8712,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -7364,6 +7358,10 @@
     {
       "ts": 1796924901171,
       "equity": 62535.7011
+    },
+    {
+      "ts": 1796925801852,
+      "equity": 62528.3087
     }
   ],
   "dry_run_orders": [
@@ -8176,10 +8174,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796924901171,
-    "equity": 62535.701055,
-    "realized_pnl": -698.915509,
-    "unrealized_pnl": -159.837811
+    "ts": 1796925801852,
+    "equity": 62528.308681,
+    "realized_pnl": -759.546709,
+    "unrealized_pnl": -107.222461
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
