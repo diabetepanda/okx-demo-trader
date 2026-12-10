@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CRCL-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-10 00:04",
+    "exit_time_tpe": "2026-12-10 23:33",
+    "entry_price": 50.45,
+    "exit_price": 45.73,
+    "pnl_usdt": -70.13,
+    "r_multiple": -1.12,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ADBE-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-10 08:04",
