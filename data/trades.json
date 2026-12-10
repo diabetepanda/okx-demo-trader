@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "ADBE-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-10 08:04",
+    "exit_time_tpe": "2026-12-10 22:34",
+    "entry_price": 200.0,
+    "exit_price": 209.4,
+    "pnl_usdt": -58.68,
+    "r_multiple": -0.94,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "IWM-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-08 08:03",
