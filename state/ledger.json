@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796832000000,
-    "1Dutc": 1796688000000
+    "4H": 1796846400000,
+    "1Dutc": 1796774400000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -498.88725920628514
+      "realized_pnl": -589.4352602062854
     },
     "S3": {
       "allocation": 0.1,
@@ -440,26 +440,6 @@
       "fee": 0.023904
     },
     {
-      "id": "S2_AAOI-USDT-SWAP_1796644800000",
-      "strategy": "S2",
-      "inst_id": "AAOI-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 15.0,
-      "entry_price": 36.02,
-      "entry_ts": 1796659432751,
-      "entry_bar_ts": 1796644800000,
-      "stop_loss": 40.186,
-      "initial_stop_loss": 40.186,
-      "planned_risk": 63.127153,
-      "notional": 540.3,
-      "ct_val": 1.0,
-      "ord_id": "4166018712790953985",
-      "cl_ord_id": "S2AAOI1796644800000",
-      "algo_id": "4166018712790953990",
-      "algo_cl_ord_id": "SLS2AAOI1796644800000",
-      "fee": 0.27015
-    },
-    {
       "id": "S2_BZ-USDT-SWAP_1796659200000",
       "strategy": "S2",
       "inst_id": "BZ-USDT-SWAP",
@@ -478,26 +458,6 @@
       "algo_id": "4166502392646922244",
       "algo_cl_ord_id": "SLS2BZ1796659200000",
       "fee": 1.007056
-    },
-    {
-      "id": "S2_IWM-USDT-SWAP_1796673600000",
-      "strategy": "S2",
-      "inst_id": "IWM-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 2366.0,
-      "entry_price": 137.80004226542687,
-      "entry_ts": 1796688230602,
-      "entry_bar_ts": 1796673600000,
-      "stop_loss": 140.6,
-      "initial_stop_loss": 140.6,
-      "planned_risk": 63.195677,
-      "notional": 3260.349,
-      "ct_val": 0.01,
-      "ord_id": "4166985008324079617",
-      "cl_ord_id": "S2IWM1796673600000",
-      "algo_id": "4166985008324079625",
-      "algo_cl_ord_id": "SLS2IWM1796673600000",
-      "fee": 1.6301745
     },
     {
       "id": "S2_ACT-USDT-SWAP_1796716800000",
@@ -578,6 +538,106 @@
       "algo_id": "4171817262070165519",
       "algo_cl_ord_id": "SLS2OPENAI1796817600000",
       "fee": 0.304042
+    },
+    {
+      "id": "S2_ADBE-USDT-SWAP_1796846400000",
+      "strategy": "S2",
+      "inst_id": "ADBE-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 6.15,
+      "entry_price": 200.0,
+      "entry_ts": 1796861048888,
+      "entry_bar_ts": 1796846400000,
+      "stop_loss": 209.2,
+      "initial_stop_loss": 209.2,
+      "planned_risk": 62.704666,
+      "notional": 1230.0,
+      "ct_val": 1.0,
+      "ord_id": "4172783827750023169",
+      "cl_ord_id": "S2ADBE1796846400000",
+      "algo_id": "4172783827783577604",
+      "algo_cl_ord_id": "SLS2ADBE1796846400000",
+      "fee": 0.615
+    },
+    {
+      "id": "S2_CRO-USDT-SWAP_1796846400000",
+      "strategy": "S2",
+      "inst_id": "CRO-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 2650.0,
+      "entry_price": 0.036282045283019,
+      "entry_ts": 1796861049918,
+      "entry_bar_ts": 1796846400000,
+      "stop_loss": 0.03397,
+      "initial_stop_loss": 0.03397,
+      "planned_risk": 62.765068,
+      "notional": 961.4742,
+      "ct_val": 10.0,
+      "ord_id": "4172783862311088129",
+      "cl_ord_id": "S2CRO1796846400000",
+      "algo_id": "4172783862311088136",
+      "algo_cl_ord_id": "SLS2CRO1796846400000",
+      "fee": 0.4807371
+    },
+    {
+      "id": "S2_DELL-USDT-SWAP_1796846400000",
+      "strategy": "S2",
+      "inst_id": "DELL-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 219.0,
+      "entry_price": 361.4470319634703,
+      "entry_ts": 1796861050926,
+      "entry_bar_ts": 1796846400000,
+      "stop_loss": 332.4,
+      "initial_stop_loss": 332.4,
+      "planned_risk": 62.767813,
+      "notional": 791.569,
+      "ct_val": 0.01,
+      "ord_id": "4172783896133955585",
+      "cl_ord_id": "S2DELL1796846400000",
+      "algo_id": "4172783896133955597",
+      "algo_cl_ord_id": "SLS2DELL1796846400000",
+      "fee": 0.3957845
+    },
+    {
+      "id": "S2_HOOD-USDT-SWAP_1796846400000",
+      "strategy": "S2",
+      "inst_id": "HOOD-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 12.0,
+      "entry_price": 75.09,
+      "entry_ts": 1796861051946,
+      "entry_bar_ts": 1796846400000,
+      "stop_loss": 70.13,
+      "initial_stop_loss": 70.13,
+      "planned_risk": 60.632154,
+      "notional": 901.08,
+      "ct_val": 1.0,
+      "ord_id": "4172783930359476225",
+      "cl_ord_id": "S2HOOD1796846400000",
+      "algo_id": "4172783930359476230",
+      "algo_cl_ord_id": "SLS2HOOD1796846400000",
+      "fee": 0.45054
+    },
+    {
+      "id": "S2_MET-USDT-SWAP_1796846400000",
+      "strategy": "S2",
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 425.0,
+      "entry_price": 0.1726995294117648,
+      "entry_ts": 1796861052961,
+      "entry_bar_ts": 1796846400000,
+      "stop_loss": 0.1579,
+      "initial_stop_loss": 0.1579,
+      "planned_risk": 62.739237,
+      "notional": 733.973,
+      "ct_val": 10.0,
+      "ord_id": "4172783964383670273",
+      "cl_ord_id": "S2MET1796846400000",
+      "algo_id": "4172783964417224710",
+      "algo_cl_ord_id": "SLS2MET1796846400000",
+      "fee": 0.3669865
     }
   ],
   "closed_trades": [
@@ -1406,6 +1466,34 @@
       "r_multiple": -0.3148,
       "fee": 14.22251,
       "exit_reason": "收盤 0.99857 跌破前 10 根最低點 0.999，移動出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "AAOI-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 15.0,
+      "entry_price": 36.02,
+      "exit_price": 38.42,
+      "entry_ts": 1796659432751,
+      "exit_ts": 1796861047454,
+      "pnl_usdt": -36.5583,
+      "r_multiple": -0.5791,
+      "fee": 0.5583,
+      "exit_reason": "收盤 38.47 突破前 10 根最高點 37.44，移動出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "IWM-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 2366.0,
+      "entry_price": 137.80004226542687,
+      "exit_price": 139.94306846999154,
+      "entry_ts": 1796688230602,
+      "exit_ts": 1796861048067,
+      "pnl_usdt": -53.989701,
+      "r_multiple": -0.8543,
+      "fee": 3.285701,
+      "exit_reason": "收盤 139.7 突破前 10 根最高點 139.5，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -1499,7 +1587,12 @@
     "S2LINEA1796731200000",
     "S2CAP1796817600000",
     "S2CRCL1796817600000",
-    "S2OPENAI1796817600000"
+    "S2OPENAI1796817600000",
+    "S2ADBE1796846400000",
+    "S2CRO1796846400000",
+    "S2DELL1796846400000",
+    "S2HOOD1796846400000",
+    "S2MET1796846400000"
   ],
   "equity_history": [
     {
@@ -6957,6 +7050,10 @@
     {
       "ts": 1796860102012,
       "equity": 62775.3813
+    },
+    {
+      "ts": 1796861001843,
+      "equity": 62780.3259
     }
   ],
   "dry_run_orders": [
@@ -7058,27 +7155,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "SHIB-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "SLX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796414600910,
-      "strategy": "S2",
-      "inst_id": "SOL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796414600910,
       "strategy": "S2",
@@ -7757,6 +7833,27 @@
       "inst_id": "ASTER-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796861001843,
+      "strategy": "S2",
+      "inst_id": "MRVL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796861001843,
+      "strategy": "S2",
+      "inst_id": "ORCL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796861001843,
+      "strategy": "S2",
+      "inst_id": "ZAMA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -7769,10 +7866,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796860102012,
-    "equity": 62775.381254,
-    "realized_pnl": -479.557973,
-    "unrealized_pnl": -175.805431
+    "ts": 1796861001843,
+    "equity": 62780.325898,
+    "realized_pnl": -570.105974,
+    "unrealized_pnl": -166.523187
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -7818,6 +7915,8 @@
     "BZ-USDT-SWAP": 0,
     "IWM-USDT-SWAP": 0,
     "LINEA-USDT-SWAP": 0,
-    "CAP-USDT-SWAP": 0
+    "CAP-USDT-SWAP": 0,
+    "ADBE-USDT-SWAP": 0,
+    "HOOD-USDT-SWAP": 0
   }
 }

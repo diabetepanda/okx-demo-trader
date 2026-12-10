@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "IWM-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-08 08:03",
+    "exit_time_tpe": "2026-12-10 08:04",
+    "entry_price": 137.800042,
+    "exit_price": 139.943068,
+    "pnl_usdt": -53.99,
+    "r_multiple": -0.85,
+    "exit_reason": "收盤 139.7 突破前 10 根最高點 139.5，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "AAOI-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-08 00:03",
+    "exit_time_tpe": "2026-12-10 08:04",
+    "entry_price": 36.02,
+    "exit_price": 38.42,
+    "pnl_usdt": -36.56,
+    "r_multiple": -0.58,
+    "exit_reason": "收盤 38.47 突破前 10 根最高點 37.44，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "USDC-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-06 20:03",
