@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -967.4112357562891
+      "realized_pnl": -1085.344242006289
     },
     "S3": {
       "allocation": 0.1,
@@ -598,26 +598,6 @@
       "algo_id": "4175199499020988422",
       "algo_cl_ord_id": "SLS2SPY1796918400000",
       "fee": 0.88325
-    },
-    {
-      "id": "S2_KIOXIA-USDT-SWAP_1796947200000",
-      "strategy": "S2",
-      "inst_id": "KIOXIA-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 14.19,
-      "entry_price": 55.07821000704722,
-      "entry_ts": 1796961844897,
-      "entry_bar_ts": 1796947200000,
-      "stop_loss": 59.31,
-      "initial_stop_loss": 59.31,
-      "planned_risk": 62.504273,
-      "notional": 781.5598,
-      "ct_val": 1.0,
-      "ord_id": "4176165980579885057",
-      "cl_ord_id": "S2KIOXIA1796947200000",
-      "algo_id": "4176165980579885066",
-      "algo_cl_ord_id": "SLS2KIOXIA1796947200000",
-      "fee": 0.3907799
     }
   ],
   "closed_trades": [
@@ -1557,6 +1537,20 @@
       "pnl_usdt": -65.328098,
       "r_multiple": -1.0408,
       "fee": 0.613897,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "KIOXIA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 14.19,
+      "entry_price": 55.07821000704722,
+      "exit_price": 63.33,
+      "entry_ts": 1796961844897,
+      "exit_ts": 1797001246963,
+      "pnl_usdt": -117.933006,
+      "r_multiple": -1.8868,
+      "fee": 0.840106,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -7743,6 +7737,10 @@
     {
       "ts": 1797000500074,
       "equity": 62569.9427
+    },
+    {
+      "ts": 1797001396569,
+      "equity": 62583.0226
     }
   ],
   "dry_run_orders": [
@@ -8555,10 +8553,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797000500074,
-    "equity": 62569.942741,
-    "realized_pnl": -948.08195,
-    "unrealized_pnl": 180.085239
+    "ts": 1797001396569,
+    "equity": 62583.022596,
+    "realized_pnl": -1066.014956,
+    "unrealized_pnl": 310.709781
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,

@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "KIOXIA-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-11 12:04",
+    "exit_time_tpe": "2026-12-11 23:00",
+    "entry_price": 55.07821,
+    "exit_price": 63.33,
+    "pnl_usdt": -117.93,
+    "r_multiple": -1.89,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CRO-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-10 08:04",
