@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "CRO-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-10 08:04",
+    "exit_time_tpe": "2026-12-11 16:03",
+    "entry_price": 0.036282,
+    "exit_price": 0.03384,
+    "pnl_usdt": -65.33,
+    "r_multiple": -1.04,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "LINEA-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-09 00:04",

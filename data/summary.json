@@ -1,20 +1,20 @@
 {
-  "total_equity_usdt": 62441.77,
+  "total_equity_usdt": 62449.44,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
-  "realized_pnl_usdt": -882.75,
-  "unrealized_pnl_usdt": 107.24,
-  "total_pnl_usdt": -775.51,
-  "total_return_pct": -2.26,
+  "realized_pnl_usdt": -948.08,
+  "unrealized_pnl_usdt": 173.05,
+  "total_pnl_usdt": -775.03,
+  "total_return_pct": -2.25,
   "max_drawdown_pct": 2.46,
   "mode": "模擬盤實單",
   "dry_run": false,
   "paused": false,
   "close_all": false,
-  "open_positions_count": 30,
-  "closed_trades_count": 66,
-  "last_updated_ts": 1796976199641,
-  "last_updated_tpe": "2026-12-11 16:03:19 (台北時間)",
+  "open_positions_count": 29,
+  "closed_trades_count": 67,
+  "last_updated_ts": 1796977098301,
+  "last_updated_tpe": "2026-12-11 16:18:18 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -377,16 +377,16 @@
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-11 16:03:19 (台北時間)",
-    "new_4h_closed": true,
+    "time_tpe": "2026-12-11 16:18:18 (台北時間)",
+    "new_4h_closed": false,
     "new_1d_closed": false,
-    "reconciled_closed": 0,
+    "reconciled_closed": 1,
     "signals": {
       "S2": {
-        "enter": 7,
+        "enter": 0,
         "exit": 0,
         "update_sl": 0,
-        "rejected": 7
+        "rejected": 0
       },
       "S3": {
         "enter": 0,
