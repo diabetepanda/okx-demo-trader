@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "LINEA-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-09 00:04",
+    "exit_time_tpe": "2026-12-11 12:04",
+    "entry_price": 0.001891,
+    "exit_price": 0.001692,
+    "pnl_usdt": -52.97,
+    "r_multiple": -0.83,
+    "exit_reason": "收盤 0.001693 跌破前 10 根最低點 0.001705，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "DELL-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-10 08:04",

@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1796932800000,
+    "4H": 1796947200000,
     "1Dutc": 1796860800000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -849.1143405562855
+      "realized_pnl": -902.0831382562856
     },
     "S3": {
       "allocation": 0.1,
@@ -480,26 +480,6 @@
       "fee": 0.184102125
     },
     {
-      "id": "S2_LINEA-USDT-SWAP_1796731200000",
-      "strategy": "S2",
-      "inst_id": "LINEA-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 2638.0,
-      "entry_price": 0.001891,
-      "entry_ts": 1796745842356,
-      "entry_bar_ts": 1796731200000,
-      "stop_loss": 0.001655,
-      "initial_stop_loss": 0.001655,
-      "planned_risk": 63.44026,
-      "notional": 498.8458,
-      "ct_val": 100.0,
-      "ord_id": "4168918138006073345",
-      "cl_ord_id": "S2LINEA1796731200000",
-      "algo_id": "4168918138006073350",
-      "algo_cl_ord_id": "SLS2LINEA1796731200000",
-      "fee": 0.2494229
-    },
-    {
       "id": "S2_OPENAI-USDT-SWAP_1796817600000",
       "strategy": "S2",
       "inst_id": "OPENAI-USDT-SWAP",
@@ -638,6 +618,26 @@
       "algo_id": "4175199499020988422",
       "algo_cl_ord_id": "SLS2SPY1796918400000",
       "fee": 0.88325
+    },
+    {
+      "id": "S2_KIOXIA-USDT-SWAP_1796947200000",
+      "strategy": "S2",
+      "inst_id": "KIOXIA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 14.19,
+      "entry_price": 55.07821000704722,
+      "entry_ts": 1796961844897,
+      "entry_bar_ts": 1796947200000,
+      "stop_loss": 59.31,
+      "initial_stop_loss": 59.31,
+      "planned_risk": 62.504273,
+      "notional": 781.5598,
+      "ct_val": 1.0,
+      "ord_id": "4176165980579885057",
+      "cl_ord_id": "S2KIOXIA1796947200000",
+      "algo_id": "4176165980579885066",
+      "algo_cl_ord_id": "SLS2KIOXIA1796947200000",
+      "fee": 0.3907799
     }
   ],
   "closed_trades": [
@@ -1550,6 +1550,20 @@
       "r_multiple": -1.119,
       "fee": 0.493346,
       "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "LINEA-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 2638.0,
+      "entry_price": 0.001891,
+      "exit_price": 0.001692,
+      "entry_ts": 1796745842356,
+      "exit_ts": 1796961844008,
+      "pnl_usdt": -52.968798,
+      "r_multiple": -0.8349,
+      "fee": 0.472598,
+      "exit_reason": "收盤 0.001693 跌破前 10 根最低點 0.001705，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -1652,7 +1666,8 @@
     "S2GOOGL1796904000000",
     "S2IWM1796904000000",
     "S2GRASS1796918400000",
-    "S2SPY1796918400000"
+    "S2SPY1796918400000",
+    "S2KIOXIA1796947200000"
   ],
   "equity_history": [
     {
@@ -7558,6 +7573,10 @@
     {
       "ts": 1796960900330,
       "equity": 62552.4746
+    },
+    {
+      "ts": 1796961802401,
+      "equity": 62536.3571
     }
   ],
   "dry_run_orders": [
@@ -7659,34 +7678,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "HBAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "HMSTR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "ICP-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1796428996612,
-      "strategy": "S2",
-      "inst_id": "IMX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1796428996612,
       "strategy": "S2",
@@ -8358,6 +8349,34 @@
       "inst_id": "XAU-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796961802401,
+      "strategy": "S2",
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796961802401,
+      "strategy": "S2",
+      "inst_id": "QQQ-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796961802401,
+      "strategy": "S2",
+      "inst_id": "XAG-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1796961802401,
+      "strategy": "S2",
+      "inst_id": "XAU-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -8370,10 +8389,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1796960900330,
-    "equity": 62552.474597,
-    "realized_pnl": -829.785055,
-    "unrealized_pnl": 4.595507
+    "ts": 1796961802401,
+    "equity": 62536.357096,
+    "realized_pnl": -882.753853,
+    "unrealized_pnl": 3.170187
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -8424,6 +8443,7 @@
     "HOOD-USDT-SWAP": 0,
     "GOOGL-USDT-SWAP": 0,
     "GRASS-USDT-SWAP": 0,
-    "SPY-USDT-SWAP": 0
+    "SPY-USDT-SWAP": 0,
+    "KIOXIA-USDT-SWAP": 0
   }
 }
