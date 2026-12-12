@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "MET-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-10 08:04",
+    "exit_time_tpe": "2026-12-12 20:03",
+    "entry_price": 0.1727,
+    "exit_price": 0.160503,
+    "pnl_usdt": -52.54,
+    "r_multiple": -0.84,
+    "exit_reason": "收盤 0.1603 跌破前 10 根最低點 0.1626，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "KIOXIA-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-11 12:04",
