@@ -3,14 +3,14 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1797120000000,
+    "4H": 1797134400000,
     "1Dutc": 1797033600000
   },
   "subaccounts": {
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -1004.6718275062892
+      "realized_pnl": -1040.515834981297
     },
     "S3": {
       "allocation": 0.1,
@@ -440,26 +440,6 @@
       "fee": 0.023904
     },
     {
-      "id": "S2_ACT-USDT-SWAP_1796716800000",
-      "strategy": "S2",
-      "inst_id": "ACT-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 3170.0,
-      "entry_price": 0.0116152760252369,
-      "entry_ts": 1796731439076,
-      "entry_bar_ts": 1796716800000,
-      "stop_loss": 0.009665,
-      "initial_stop_loss": 0.009665,
-      "planned_risk": 63.220616,
-      "notional": 368.20425,
-      "ct_val": 10.0,
-      "ord_id": "4168434844126736385",
-      "cl_ord_id": "S2ACT1796716800000",
-      "algo_id": "4168434844160290833",
-      "algo_cl_ord_id": "SLS2ACT1796716800000",
-      "fee": 0.184102125
-    },
-    {
       "id": "S2_OPENAI-USDT-SWAP_1796817600000",
       "strategy": "S2",
       "inst_id": "OPENAI-USDT-SWAP",
@@ -638,6 +618,26 @@
       "algo_id": "4181480941170520073",
       "algo_cl_ord_id": "SLS2MINA1797105600000",
       "fee": 0.328500315
+    },
+    {
+      "id": "S2_ETC-USDT-SWAP_1797134400000",
+      "strategy": "S2",
+      "inst_id": "ETC-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 16.017,
+      "entry_price": 5.088750265343073,
+      "entry_ts": 1797149028086,
+      "entry_bar_ts": 1797134400000,
+      "stop_loss": 4.718,
+      "initial_stop_loss": 4.718,
+      "planned_risk": 62.26953,
+      "notional": 815.06513,
+      "ct_val": 10.0,
+      "ord_id": "4182446806133174273",
+      "cl_ord_id": "S2ETC1797134400000",
+      "algo_id": "4182446806166728709",
+      "algo_cl_ord_id": "SLS2ETC1797134400000",
+      "fee": 0.407532565
     }
   ],
   "closed_trades": [
@@ -1620,6 +1620,20 @@
       "r_multiple": 2.1104,
       "fee": 1.94653,
       "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "ACT-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 3170.0,
+      "entry_price": 0.0116152760252369,
+      "exit_price": 0.0104956056782335,
+      "entry_ts": 1796731439076,
+      "exit_ts": 1797149027535,
+      "pnl_usdt": -35.844007,
+      "r_multiple": -0.567,
+      "fee": 0.350457,
+      "exit_reason": "收盤 0.010505 跌破前 10 根最低點 0.01195，移動出場"
     }
   ],
   "processed_cl_ord_ids": [
@@ -1728,7 +1742,8 @@
     "S2CRWV1796990400000",
     "S2AMD1797062400000",
     "S2CFX1797062400000",
-    "S2MINA1797105600000"
+    "S2MINA1797105600000",
+    "S2ETC1797134400000"
   ],
   "equity_history": [
     {
@@ -8466,6 +8481,10 @@
     {
       "ts": 1797148098096,
       "equity": 62360.0652
+    },
+    {
+      "ts": 1797148997405,
+      "equity": 62271.6537
     }
   ],
   "dry_run_orders": [
@@ -9278,10 +9297,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797148098096,
-    "equity": 62360.065152,
-    "realized_pnl": -985.342542,
-    "unrealized_pnl": 45.240163
+    "ts": 1797148997405,
+    "equity": 62271.653702,
+    "realized_pnl": -1021.186549,
+    "unrealized_pnl": -42.784785
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -9335,7 +9354,8 @@
     "SPY-USDT-SWAP": 0,
     "KIOXIA-USDT-SWAP": 0,
     "CFX-USDT-SWAP": 0,
-    "MINA-USDT-SWAP": 0
+    "MINA-USDT-SWAP": 0,
+    "ETC-USDT-SWAP": 0
   },
   "suspended_until": {
     "AMD-USDT-SWAP": 1797681843663

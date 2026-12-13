@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "ACT-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-08 20:03",
+    "exit_time_tpe": "2026-12-13 16:03",
+    "entry_price": 0.0116153,
+    "exit_price": 0.0104956,
+    "pnl_usdt": -35.84,
+    "r_multiple": -0.57,
+    "exit_reason": "收盤 0.010505 跌破前 10 根最低點 0.01195，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "BZ-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-08 04:04",
