@@ -8354,6 +8354,10 @@
     {
       "ts": 1797122899583,
       "equity": 62422.2743
+    },
+    {
+      "ts": 1797123798343,
+      "equity": 62424.8834
     }
   ],
   "dry_run_orders": [
@@ -9166,10 +9170,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797122899583,
-    "equity": 62422.274256,
+    "ts": 1797123798343,
+    "equity": 62424.88343,
     "realized_pnl": -985.342542,
-    "unrealized_pnl": 106.647391
+    "unrealized_pnl": 109.257181
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
