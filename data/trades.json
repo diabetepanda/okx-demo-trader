@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "GRASS-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-11 04:04",
+    "exit_time_tpe": "2026-12-13 20:03",
+    "entry_price": 0.3038,
+    "exit_price": 0.3119,
+    "pnl_usdt": 15.19,
+    "r_multiple": 0.24,
+    "exit_reason": "收盤 0.3128 跌破前 10 根最低點 0.3162，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "CFX-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-12 20:04",
+    "exit_time_tpe": "2026-12-13 19:50",
+    "entry_price": 0.02646,
+    "exit_price": 0.02896,
+    "pnl_usdt": -89.52,
+    "r_multiple": -1.43,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ACT-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-08 20:03",
