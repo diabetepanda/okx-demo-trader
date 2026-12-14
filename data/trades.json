@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "OPENAI-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-10 00:04",
+    "exit_time_tpe": "2026-12-14 16:03",
+    "entry_price": 127.480922,
+    "exit_price": 131.085136,
+    "pnl_usdt": 16.58,
+    "r_multiple": 0.26,
+    "exit_reason": "收盤 131.27 跌破前 10 根最低點 132.73，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "ACT-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-13 20:03",
