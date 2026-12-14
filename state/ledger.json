@@ -10,7 +10,7 @@
     "S2": {
       "allocation": 0.1,
       "initial_equity": 500.0,
-      "realized_pnl": -1231.827434251297
+      "realized_pnl": -1301.9985751013032
     },
     "S3": {
       "allocation": 0.1,
@@ -538,26 +538,6 @@
       "algo_id": "4182930199132303370",
       "algo_cl_ord_id": "SLS2MET1797148800000",
       "fee": 0.420333
-    },
-    {
-      "id": "S2_CRO-USDT-SWAP_1797220800000",
-      "strategy": "S2",
-      "inst_id": "CRO-USDT-SWAP",
-      "pos_side": "long",
-      "sz": 4655.0,
-      "entry_price": 0.0369212502685286,
-      "entry_ts": 1797235430675,
-      "entry_bar_ts": 1797220800000,
-      "stop_loss": 0.03549,
-      "initial_stop_loss": 0.03549,
-      "planned_risk": 62.050663,
-      "notional": 1718.6842,
-      "ct_val": 10.0,
-      "ord_id": "4185345995963940864",
-      "cl_ord_id": "S2CRO1797220800000",
-      "algo_id": "4185345995976314880",
-      "algo_cl_ord_id": "SLS2CRO1797220800000",
-      "fee": 0.8593421
     },
     {
       "id": "S2_INJ-USDT-SWAP_1797220800000",
@@ -1671,6 +1651,20 @@
       "pnl_usdt": -63.304636,
       "r_multiple": -1.0166,
       "fee": 0.557996,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "S2",
+      "inst_id": "CRO-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 4655.0,
+      "entry_price": 0.0369212502685286,
+      "exit_price": 0.03545,
+      "entry_ts": 1797235430675,
+      "exit_ts": 1797238755598,
+      "pnl_usdt": -70.171141,
+      "r_multiple": -1.1309,
+      "fee": 1.684441,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -8931,6 +8925,10 @@
     {
       "ts": 1797238097095,
       "equity": 62015.5817
+    },
+    {
+      "ts": 1797238995975,
+      "equity": 62012.0687
     }
   ],
   "dry_run_orders": [
@@ -9743,10 +9741,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797238097095,
-    "equity": 62015.581667,
-    "realized_pnl": -1215.733915,
-    "unrealized_pnl": -72.614103
+    "ts": 1797238995975,
+    "equity": 62012.068665,
+    "realized_pnl": -1285.905056,
+    "unrealized_pnl": -6.813415
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
