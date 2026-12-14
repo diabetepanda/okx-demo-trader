@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "GOOGL-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-11 00:19",
+    "exit_time_tpe": "2026-12-15 02:04",
+    "entry_price": 275.290851,
+    "exit_price": 269.52,
+    "pnl_usdt": 23.83,
+    "r_multiple": 0.38,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "CRWV-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-12 00:03",
