@@ -1,5 +1,29 @@
 [
   {
+    "strategy": "L3",
+    "inst_id": "ALGO-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-07 08:03",
+    "exit_time_tpe": "2026-12-14 08:03",
+    "entry_price": 0.0996,
+    "exit_price": 0.0927,
+    "pnl_usdt": -3.36,
+    "r_multiple": -0.13,
+    "exit_reason": "週再平衡未入選前 3 名正動能，出場"
+  },
+  {
+    "strategy": "L3",
+    "inst_id": "ACT-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-11-25 16:33",
+    "exit_time_tpe": "2026-12-14 08:03",
+    "entry_price": 0.00888,
+    "exit_price": 0.0091,
+    "pnl_usdt": 0.12,
+    "r_multiple": 0.06,
+    "exit_reason": "週再平衡未入選前 3 名正動能，出場"
+  },
+  {
     "strategy": "S2",
     "inst_id": "GRASS-USDT-SWAP",
     "pos_side": "long",
