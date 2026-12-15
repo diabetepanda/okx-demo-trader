@@ -18988,5 +18988,15 @@
     "twr_pct": -2.6463,
     "cash_flow": 0.0,
     "cash_flow_time_tpe": ""
+  },
+  {
+    "ts": 1797339800599,
+    "time_tpe": "2026-12-15 21:03",
+    "time_short_tpe": "12/15 21:03",
+    "equity": 62211.9241,
+    "adjusted_equity": 4868.9912,
+    "twr_pct": -2.6202,
+    "cash_flow": 0.0,
+    "cash_flow_time_tpe": ""
   }
 ]
