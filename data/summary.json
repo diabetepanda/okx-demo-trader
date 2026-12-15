@@ -1,11 +1,11 @@
 {
-  "total_equity_usdt": 62332.58,
+  "total_equity_usdt": 62308.74,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
   "realized_pnl_usdt": -1268.09,
-  "unrealized_pnl_usdt": 280.32,
-  "total_pnl_usdt": -987.77,
-  "total_return_pct": -2.43,
+  "unrealized_pnl_usdt": 262.95,
+  "total_pnl_usdt": -1005.14,
+  "total_return_pct": -2.47,
   "max_drawdown_pct": 3.27,
   "mode": "模擬盤實單",
   "dry_run": false,
@@ -13,8 +13,8 @@
   "close_all": false,
   "open_positions_count": 28,
   "closed_trades_count": 81,
-  "last_updated_ts": 1797292096900,
-  "last_updated_tpe": "2026-12-15 07:48:16 (台北時間)",
+  "last_updated_ts": 1797292996444,
+  "last_updated_tpe": "2026-12-15 08:03:16 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -25,6 +25,174 @@
     }
   ],
   "rejected_signals": [
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "L1",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "L1 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "YFI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "XTZ-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "THETA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "SUI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "SOL-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "SLX-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "SHIB-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "NOT-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "NEAR-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "MASK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "LINEA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "KSM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "ICP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "ETHFI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "ETH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "CRV-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "CRCL-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "ATOM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-15 08:03",
+      "strategy": "S2",
+      "inst_id": "1INCH-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
     {
       "time_tpe": "2026-12-15 04:03",
       "strategy": "S2",
@@ -206,187 +374,19 @@
       "inst_id": "ATOM-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-13 12:03",
-      "strategy": "S2",
-      "inst_id": "ZETA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-13 08:03",
-      "strategy": "S2",
-      "inst_id": "NEAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-13 04:03",
-      "strategy": "S2",
-      "inst_id": "ASML-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-13 00:03",
-      "strategy": "S2",
-      "inst_id": "HIMS-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 20:03",
-      "strategy": "S2",
-      "inst_id": "TSM-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 20:04",
-      "strategy": "S2",
-      "inst_id": "AMD-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "連續 2 次因流動性不足未成交，暫停 AMD-USDT-SWAP 進場 7 天"
-    },
-    {
-      "time_tpe": "2026-12-12 20:04",
-      "strategy": "S2",
-      "inst_id": "AMD-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "模擬盤流動性不足，市價單未成交"
-    },
-    {
-      "time_tpe": "2026-12-12 16:03",
-      "strategy": "S2",
-      "inst_id": "AI16Z-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 12:03",
-      "strategy": "S2",
-      "inst_id": "THETA-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 12:03",
-      "strategy": "S2",
-      "inst_id": "CRWD-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 08:03",
-      "strategy": "S2",
-      "inst_id": "COMP-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 08:03",
-      "strategy": "S2",
-      "inst_id": "BIO-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 04:03",
-      "strategy": "S2",
-      "inst_id": "LTC-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 00:03",
-      "strategy": "S2",
-      "inst_id": "ZAMA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 00:03",
-      "strategy": "S2",
-      "inst_id": "USDC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 00:03",
-      "strategy": "S2",
-      "inst_id": "LTC-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-12 00:03",
-      "strategy": "S2",
-      "inst_id": "ICP-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "ZAMA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "SOL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "NEAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "MSFT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "LINK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "INJ-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-11 16:03",
-      "strategy": "S2",
-      "inst_id": "ETHFI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-15 07:48:16 (台北時間)",
-    "new_4h_closed": false,
-    "new_1d_closed": false,
+    "time_tpe": "2026-12-15 08:03:16 (台北時間)",
+    "new_4h_closed": true,
+    "new_1d_closed": true,
     "reconciled_closed": 0,
     "signals": {
       "S2": {
-        "enter": 0,
+        "enter": 23,
         "exit": 0,
         "update_sl": 0,
-        "rejected": 0
+        "rejected": 23
       },
       "S3": {
         "enter": 0,
@@ -395,10 +395,10 @@
         "rejected": 0
       },
       "L1": {
-        "enter": 0,
+        "enter": 1,
         "exit": 0,
         "update_sl": 0,
-        "rejected": 0
+        "rejected": 1
       },
       "L2": {
         "enter": 0,
