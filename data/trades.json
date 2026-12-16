@@ -1,5 +1,17 @@
 [
   {
+    "strategy": "L2",
+    "inst_id": "LTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-05 08:04",
+    "exit_time_tpe": "2026-12-16 13:17",
+    "entry_price": 33.326823,
+    "exit_price": 42.976,
+    "pnl_usdt": -25.16,
+    "r_multiple": -1.01,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
     "strategy": "S2",
     "inst_id": "SPY-USDT-SWAP",
     "pos_side": "short",
