@@ -1,10 +1,10 @@
 {
-  "total_equity_usdt": 62409.18,
+  "total_equity_usdt": 62411.56,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
-  "realized_pnl_usdt": -1163.42,
-  "unrealized_pnl_usdt": 273.72,
-  "total_pnl_usdt": -889.7,
+  "realized_pnl_usdt": -1126.65,
+  "unrealized_pnl_usdt": 242.84,
+  "total_pnl_usdt": -883.81,
   "total_return_pct": -2.31,
   "max_drawdown_pct": 3.27,
   "mode": "模擬盤實單",
@@ -12,9 +12,9 @@
   "paused": false,
   "close_all": false,
   "open_positions_count": 28,
-  "closed_trades_count": 82,
-  "last_updated_ts": 1797378499277,
-  "last_updated_tpe": "2026-12-16 07:48:19 (台北時間)",
+  "closed_trades_count": 83,
+  "last_updated_ts": 1797379396914,
+  "last_updated_tpe": "2026-12-16 08:03:16 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -25,6 +25,34 @@
     }
   ],
   "rejected_signals": [
+    {
+      "time_tpe": "2026-12-16 08:03",
+      "strategy": "S2",
+      "inst_id": "SUI-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-16 08:03",
+      "strategy": "S2",
+      "inst_id": "KIOXIA-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-16 08:03",
+      "strategy": "S2",
+      "inst_id": "IWM-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-16 08:03",
+      "strategy": "S2",
+      "inst_id": "HOOD-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
     {
       "time_tpe": "2026-12-16 04:03",
       "strategy": "S2",
@@ -346,47 +374,19 @@
       "inst_id": "NOT-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-15 08:03",
-      "strategy": "S2",
-      "inst_id": "NEAR-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-15 08:03",
-      "strategy": "S2",
-      "inst_id": "MASK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-15 08:03",
-      "strategy": "S2",
-      "inst_id": "LINK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-15 08:03",
-      "strategy": "S2",
-      "inst_id": "LINEA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-16 07:48:19 (台北時間)",
-    "new_4h_closed": false,
-    "new_1d_closed": false,
+    "time_tpe": "2026-12-16 08:03:16 (台北時間)",
+    "new_4h_closed": true,
+    "new_1d_closed": true,
     "reconciled_closed": 0,
     "signals": {
       "S2": {
-        "enter": 0,
-        "exit": 0,
+        "enter": 5,
+        "exit": 1,
         "update_sl": 0,
-        "rejected": 0
+        "rejected": 4
       },
       "S3": {
         "enter": 0,

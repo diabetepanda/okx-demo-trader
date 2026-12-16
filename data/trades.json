@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "SPY-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-11 04:04",
+    "exit_time_tpe": "2026-12-16 08:03",
+    "entry_price": 706.6,
+    "exit_price": 691.19216,
+    "pnl_usdt": 36.77,
+    "r_multiple": 0.6,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "IWM-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-11 00:19",
