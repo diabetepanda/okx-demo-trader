@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "BCH-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-17 04:03",
+    "exit_time_tpe": "2026-12-17 04:03",
+    "entry_price": 174.5,
+    "exit_price": 174.6,
+    "pnl_usdt": -0.38,
+    "r_multiple": -0.01,
+    "exit_reason": "部分成交後止損驗證失敗，觸發緊急市價平倉"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "CAP-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-12 00:03",
+    "exit_time_tpe": "2026-12-17 04:03",
+    "entry_price": 0.13174,
+    "exit_price": 0.120332,
+    "pnl_usdt": -34.6,
+    "r_multiple": -0.56,
+    "exit_reason": "持有達 30 根 4H K 線（上限 30 根），時間出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "BZ-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-16 04:03",
