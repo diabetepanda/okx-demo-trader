@@ -1,5 +1,17 @@
 [
   {
+    "strategy": "S2",
+    "inst_id": "BZ-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-16 04:03",
+    "exit_time_tpe": "2026-12-16 21:01",
+    "entry_price": 81.989152,
+    "exit_price": 83.8,
+    "pnl_usdt": -64.56,
+    "r_multiple": -1.04,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
     "strategy": "L2",
     "inst_id": "LTC-USDT-SWAP",
     "pos_side": "short",
