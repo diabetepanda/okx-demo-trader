@@ -1,6 +1,30 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "MET-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-13 20:03",
+    "exit_time_tpe": "2026-12-18 00:04",
+    "entry_price": 0.155104,
+    "exit_price": 0.151899,
+    "pnl_usdt": 16.54,
+    "r_multiple": 0.27,
+    "exit_reason": "收盤 0.1518 突破前 10 根最高點 0.1515，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "CAT-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-14 20:03",
+    "exit_time_tpe": "2026-12-18 00:04",
+    "entry_price": 1.13501e-06,
+    "exit_price": 1.12599e-06,
+    "pnl_usdt": 7.8,
+    "r_multiple": 0.13,
+    "exit_reason": "收盤 1.122e-06 突破前 10 根最高點 1.116e-06，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "INJ-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-14 16:03",
