@@ -20,7 +20,7 @@
     "L1": {
       "allocation": 0.2,
       "initial_equity": 1000.0,
-      "realized_pnl": 12.978454145000004
+      "realized_pnl": 6.631713844999994
     },
     "L2": {
       "allocation": 0.2,
@@ -118,26 +118,6 @@
       "algo_id": "4158288077943009284",
       "algo_cl_ord_id": "SLL1ADA1796342400000",
       "fee": 0.0429
-    },
-    {
-      "id": "L1_BCH-USDT-SWAP_1796342400000",
-      "strategy": "L1",
-      "inst_id": "BCH-USDT-SWAP",
-      "pos_side": "short",
-      "sz": 5.58,
-      "entry_price": 172.1,
-      "entry_ts": 1796429042819,
-      "entry_bar_ts": 1796342400000,
-      "stop_loss": 217.5,
-      "initial_stop_loss": 217.5,
-      "planned_risk": 25.376392,
-      "notional": 96.0318,
-      "ct_val": 0.1,
-      "ord_id": "4158288109450620929",
-      "cl_ord_id": "L1BCH1796342400000",
-      "algo_id": "4158288109484175365",
-      "algo_cl_ord_id": "SLL1BCH1796342400000",
-      "fee": 0.0480159
     },
     {
       "id": "L1_BNB-USDT-SWAP_1796342400000",
@@ -1799,6 +1779,20 @@
       "pnl_usdt": -68.919124,
       "r_multiple": -1.106,
       "fee": 1.437424,
+      "exit_reason": "交易所止損觸發（對帳平倉）"
+    },
+    {
+      "strategy": "L1",
+      "inst_id": "BCH-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 5.58,
+      "entry_price": 172.1,
+      "exit_price": 183.3,
+      "entry_ts": 1796429042819,
+      "exit_ts": 1797491946859,
+      "pnl_usdt": -6.34674,
+      "r_multiple": -0.2501,
+      "fee": 0.09714,
       "exit_reason": "交易所止損觸發（對帳平倉）"
     }
   ],
@@ -10221,6 +10215,10 @@
     {
       "ts": 1797491902676,
       "equity": 61964.4274
+    },
+    {
+      "ts": 1797492797650,
+      "equity": 61953.904
     }
   ],
   "dry_run_orders": [
@@ -11033,10 +11031,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797491902676,
-    "equity": 61964.427418,
-    "realized_pnl": -1405.489268,
-    "unrealized_pnl": 131.305311
+    "ts": 1797492797650,
+    "equity": 61953.904011,
+    "realized_pnl": -1411.836008,
+    "unrealized_pnl": 126.07705
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
