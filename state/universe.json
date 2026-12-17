@@ -1,107 +1,107 @@
 {
-  "date": "2026-12-16",
-  "updated_at": "2026-12-16T00:03:16.914446+00:00",
+  "date": "2026-12-17",
+  "updated_at": "2026-12-17T00:03:31.261149+00:00",
   "top_100": [
     "ADBE-USDT-SWAP",
-    "BTC-USDT-SWAP",
     "ETH-USDT-SWAP",
+    "BTC-USDT-SWAP",
     "PEPE-USDT-SWAP",
     "AAPL-USDT-SWAP",
-    "NEAR-USDT-SWAP",
+    "AAVE-USDT-SWAP",
+    "SOL-USDT-SWAP",
     "SHIB-USDT-SWAP",
     "HOOD-USDT-SWAP",
-    "SOL-USDT-SWAP",
-    "MU-USDT-SWAP",
-    "AAOI-USDT-SWAP",
-    "XAU-USDT-SWAP",
-    "XRP-USDT-SWAP",
-    "ZBCN-USDT-SWAP",
-    "BZ-USDT-SWAP",
-    "DOGE-USDT-SWAP",
-    "XAG-USDT-SWAP",
-    "BCH-USDT-SWAP",
-    "CRO-USDT-SWAP",
-    "HBAR-USDT-SWAP",
-    "AVAX-USDT-SWAP",
-    "CAP-USDT-SWAP",
-    "BNB-USDT-SWAP",
-    "NEO-USDT-SWAP",
-    "ETC-USDT-SWAP",
-    "INJ-USDT-SWAP",
-    "AI16Z-USDT-SWAP",
-    "LIT-USDT-SWAP",
-    "CRCL-USDT-SWAP",
-    "SUI-USDT-SWAP",
-    "NVDA-USDT-SWAP",
-    "AAVE-USDT-SWAP",
-    "LTC-USDT-SWAP",
     "GOOGL-USDT-SWAP",
-    "COAI-USDT-SWAP",
+    "BCH-USDT-SWAP",
+    "MU-USDT-SWAP",
+    "XRP-USDT-SWAP",
+    "AAOI-USDT-SWAP",
+    "DOGE-USDT-SWAP",
+    "SUI-USDT-SWAP",
+    "NEAR-USDT-SWAP",
+    "BNB-USDT-SWAP",
+    "XAU-USDT-SWAP",
+    "XAG-USDT-SWAP",
+    "BZ-USDT-SWAP",
+    "AMD-USDT-SWAP",
+    "CAP-USDT-SWAP",
+    "ALGO-USDT-SWAP",
+    "CRWD-USDT-SWAP",
+    "AVAX-USDT-SWAP",
+    "MAJOR-USDT-SWAP",
     "ACT-USDT-SWAP",
-    "IWM-USDT-SWAP",
-    "QQQ-USDT-SWAP",
+    "CRCL-USDT-SWAP",
     "LINK-USDT-SWAP",
-    "ZETA-USDT-SWAP",
-    "SPY-USDT-SWAP",
-    "FIL-USDT-SWAP",
+    "NVDA-USDT-SWAP",
+    "AI16Z-USDT-SWAP",
+    "PLTR-USDT-SWAP",
+    "QQQ-USDT-SWAP",
+    "BOME-USDT-SWAP",
+    "ZBCN-USDT-SWAP",
+    "HBAR-USDT-SWAP",
     "ARB-USDT-SWAP",
     "CAT-USDT-SWAP",
+    "CFX-USDT-SWAP",
+    "LTC-USDT-SWAP",
+    "ZETA-USDT-SWAP",
+    "FIL-USDT-SWAP",
     "CRWV-USDT-SWAP",
-    "ADA-USDT-SWAP",
-    "TRX-USDT-SWAP",
-    "DOT-USDT-SWAP",
-    "AMD-USDT-SWAP",
-    "IMX-USDT-SWAP",
+    "OP-USDT-SWAP",
+    "SPY-USDT-SWAP",
+    "KIOXIA-USDT-SWAP",
+    "CATI-USDT-SWAP",
+    "KAITO-USDT-SWAP",
     "GRASS-USDT-SWAP",
-    "MRVL-USDT-SWAP",
+    "TRX-USDT-SWAP",
+    "IMX-USDT-SWAP",
+    "CRV-USDT-SWAP",
+    "ADA-USDT-SWAP",
+    "ORCL-USDT-SWAP",
+    "USDC-USDT-SWAP",
+    "1INCH-USDT-SWAP",
+    "ETC-USDT-SWAP",
+    "JUP-USDT-SWAP",
+    "IWM-USDT-SWAP",
     "XLM-USDT-SWAP",
     "GRAM-USDT-SWAP",
-    "ORCL-USDT-SWAP",
-    "KAITO-USDT-SWAP",
-    "OP-USDT-SWAP",
-    "ASTS-USDT-SWAP",
-    "CRV-USDT-SWAP",
-    "OPENAI-USDT-SWAP",
-    "1INCH-USDT-SWAP",
-    "ASTER-USDT-SWAP",
-    "HIMS-USDT-SWAP",
-    "MINA-USDT-SWAP",
     "ICP-USDT-SWAP",
-    "USDC-USDT-SWAP",
-    "JUP-USDT-SWAP",
-    "CFX-USDT-SWAP",
-    "ATOM-USDT-SWAP",
-    "ALGO-USDT-SWAP",
-    "2Z-USDT-SWAP",
-    "NAVER-USDT-SWAP",
+    "INJ-USDT-SWAP",
+    "XQQQ-USDT-SWAP",
+    "DELL-USDT-SWAP",
     "MSFT-USDT-SWAP",
-    "NOT-USDT-SWAP",
+    "MRVL-USDT-SWAP",
+    "LIT-USDT-SWAP",
     "KSM-USDT-SWAP",
-    "ETHFI-USDT-SWAP",
-    "CRWD-USDT-SWAP",
-    "MASK-USDT-SWAP",
-    "TSM-USDT-SWAP",
     "IRYS-USDT-SWAP",
+    "DOT-USDT-SWAP",
+    "ASTER-USDT-SWAP",
     "ASML-USDT-SWAP",
-    "AUCTION-USDT-SWAP",
+    "COST-USDT-SWAP",
+    "OPENAI-USDT-SWAP",
+    "ATOM-USDT-SWAP",
     "COMP-USDT-SWAP",
-    "PLTR-USDT-SWAP",
-    "ENA-USDT-SWAP",
+    "AXS-USDT-SWAP",
     "CSOPSKHYNIX2L-USDT-SWAP",
-    "YFI-USDT-SWAP",
-    "YB-USDT-SWAP",
-    "MAGIC-USDT-SWAP",
-    "SLX-USDT-SWAP",
-    "H-USDT-SWAP",
-    "QTUM-USDT-SWAP",
-    "KIOXIA-USDT-SWAP",
-    "LINEA-USDT-SWAP",
-    "LPT-USDT-SWAP",
-    "HMSTR-USDT-SWAP",
+    "ETHFI-USDT-SWAP",
+    "CSCO-USDT-SWAP",
+    "AUCTION-USDT-SWAP",
+    "ENA-USDT-SWAP",
+    "TSM-USDT-SWAP",
     "SPK-USDT-SWAP",
-    "SUSHI-USDT-SWAP",
+    "HMSTR-USDT-SWAP",
+    "SLX-USDT-SWAP",
+    "MAGIC-USDT-SWAP",
+    "XPL-USDT-SWAP",
+    "ETHW-USDT-SWAP",
     "IOTA-USDT-SWAP",
-    "MET-USDT-SWAP"
+    "LINEA-USDT-SWAP",
+    "YFI-USDT-SWAP",
+    "SKY-USDT-SWAP",
+    "HIMS-USDT-SWAP",
+    "ASTS-USDT-SWAP",
+    "CSOPSAMSUNG2L-USDT-SWAP",
+    "CRO-USDT-SWAP",
+    "MINA-USDT-SWAP"
   ],
   "l2": [
     "BTC-USDT-SWAP",
@@ -127,18 +127,8 @@
       "minSz": 0.01,
       "tickSz": 0.1,
       "listTime": 1780482600000,
-      "vol24hUsdt": 213059568694.0,
-      "last": 200.0
-    },
-    "BTC-USDT-SWAP": {
-      "instId": "BTC-USDT-SWAP",
-      "ctVal": 0.01,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1605101026077,
-      "vol24hUsdt": 52843172612.73862,
-      "last": 44352.74
+      "vol24hUsdt": 693376460574.2241,
+      "last": 200.8
     },
     "ETH-USDT-SWAP": {
       "instId": "ETH-USDT-SWAP",
@@ -147,8 +137,18 @@
       "minSz": 0.01,
       "tickSz": 0.01,
       "listTime": 1605101055676,
-      "vol24hUsdt": 49155371686.14294,
-      "last": 1380.73
+      "vol24hUsdt": 87286889905.8444,
+      "last": 1360.2
+    },
+    "BTC-USDT-SWAP": {
+      "instId": "BTC-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1605101026077,
+      "vol24hUsdt": 62883766976.58,
+      "last": 44025.0
     },
     "PEPE-USDT-SWAP": {
       "instId": "PEPE-USDT-SWAP",
@@ -157,8 +157,8 @@
       "minSz": 0.1,
       "tickSz": 1e-08,
       "listTime": 1683023724113,
-      "vol24hUsdt": 4654834909.5,
-      "last": 3.45e-06
+      "vol24hUsdt": 6676411578.2,
+      "last": 3.64e-06
     },
     "AAPL-USDT-SWAP": {
       "instId": "AAPL-USDT-SWAP",
@@ -167,268 +167,8 @@
       "minSz": 1.0,
       "tickSz": 0.01,
       "listTime": 1793599218000,
-      "vol24hUsdt": 2377418157.0,
-      "last": 327.87
-    },
-    "NEAR-USDT-SWAP": {
-      "instId": "NEAR-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.001,
-      "listTime": 1628509052902,
-      "vol24hUsdt": 1089699875.592,
-      "last": 2.328
-    },
-    "SHIB-USDT-SWAP": {
-      "instId": "SHIB-USDT-SWAP",
-      "ctVal": 1000000.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 1e-08,
-      "listTime": 1665213467718,
-      "vol24hUsdt": 427929387.8,
-      "last": 3.1e-06
-    },
-    "HOOD-USDT-SWAP": {
-      "instId": "HOOD-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.01,
-      "listTime": 1776674400000,
-      "vol24hUsdt": 394376717.28000003,
-      "last": 63.74
-    },
-    "SOL-USDT-SWAP": {
-      "instId": "SOL-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1648896491877,
-      "vol24hUsdt": 355774829.04,
-      "last": 54.84
-    },
-    "MU-USDT-SWAP": {
-      "instId": "MU-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1786602600000,
-      "vol24hUsdt": 216282264.2032,
-      "last": 742.82
-    },
-    "AAOI-USDT-SWAP": {
-      "instId": "AAOI-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1783942980000,
-      "vol24hUsdt": 203110292.78,
-      "last": 31.18
-    },
-    "XAU-USDT-SWAP": {
-      "instId": "XAU-USDT-SWAP",
-      "ctVal": 0.001,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.1,
-      "listTime": 1767155006000,
-      "vol24hUsdt": 157762821.06,
-      "last": 3698.3
-    },
-    "XRP-USDT-SWAP": {
-      "instId": "XRP-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.0001,
-      "listTime": 1628652662528,
-      "vol24hUsdt": 157694101.4295,
-      "last": 0.7395
-    },
-    "ZBCN-USDT-SWAP": {
-      "instId": "ZBCN-USDT-SWAP",
-      "ctVal": 1000.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-07,
-      "listTime": 1770087600000,
-      "vol24hUsdt": 151906891.3392,
-      "last": 0.0014701
-    },
-    "BZ-USDT-SWAP": {
-      "instId": "BZ-USDT-SWAP",
-      "ctVal": 0.1,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.01,
-      "listTime": 1780479000000,
-      "vol24hUsdt": 125607284.532,
-      "last": 81.94
-    },
-    "DOGE-USDT-SWAP": {
-      "instId": "DOGE-USDT-SWAP",
-      "ctVal": 1000.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 1e-07,
-      "listTime": 1628664891195,
-      "vol24hUsdt": 123302222.38540001,
-      "last": 0.04406
-    },
-    "XAG-USDT-SWAP": {
-      "instId": "XAG-USDT-SWAP",
-      "ctVal": 0.01,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.01,
-      "listTime": 1769741382000,
-      "vol24hUsdt": 112380263.83808,
-      "last": 42.56
-    },
-    "BCH-USDT-SWAP": {
-      "instId": "BCH-USDT-SWAP",
-      "ctVal": 0.1,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.1,
-      "listTime": 1628508769322,
-      "vol24hUsdt": 105350526.95580001,
-      "last": 179.9
-    },
-    "CRO-USDT-SWAP": {
-      "instId": "CRO-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1628664959946,
-      "vol24hUsdt": 99321985.0518,
-      "last": 0.03309
-    },
-    "HBAR-USDT-SWAP": {
-      "instId": "HBAR-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.0001,
-      "listTime": 1696832742920,
-      "vol24hUsdt": 97508546.24,
-      "last": 0.0448
-    },
-    "AVAX-USDT-SWAP": {
-      "instId": "AVAX-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.001,
-      "listTime": 1653621961542,
-      "vol24hUsdt": 94926718.665,
-      "last": 5.487
-    },
-    "CAP-USDT-SWAP": {
-      "instId": "CAP-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1790606880000,
-      "vol24hUsdt": 91350000.051,
-      "last": 0.12531
-    },
-    "BNB-USDT-SWAP": {
-      "instId": "BNB-USDT-SWAP",
-      "ctVal": 0.01,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.1,
-      "listTime": 1679310713593,
-      "vol24hUsdt": 76328057.05600001,
-      "last": 430.4
-    },
-    "NEO-USDT-SWAP": {
-      "instId": "NEO-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1628509044083,
-      "vol24hUsdt": 67991461.668,
-      "last": 1.269
-    },
-    "ETC-USDT-SWAP": {
-      "instId": "ETC-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 0.001,
-      "minSz": 0.001,
-      "tickSz": 0.001,
-      "listTime": 1628664802725,
-      "vol24hUsdt": 41229828.68724,
-      "last": 4.509
-    },
-    "INJ-USDT-SWAP": {
-      "instId": "INJ-USDT-SWAP",
-      "ctVal": 0.1,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1704340181575,
-      "vol24hUsdt": 38004505.9596,
-      "last": 4.671
-    },
-    "AI16Z-USDT-SWAP": {
-      "instId": "AI16Z-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 1e-05,
-      "listTime": 1738904867526,
-      "vol24hUsdt": 32917680.9882,
-      "last": 0.0562
-    },
-    "LIT-USDT-SWAP": {
-      "instId": "LIT-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1769676300000,
-      "vol24hUsdt": 28951228.529999997,
-      "last": 2.1531
-    },
-    "CRCL-USDT-SWAP": {
-      "instId": "CRCL-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1775638800000,
-      "vol24hUsdt": 28049594.284,
-      "last": 40.28
-    },
-    "SUI-USDT-SWAP": {
-      "instId": "SUI-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1683203486358,
-      "vol24hUsdt": 26699475.792,
-      "last": 0.528
-    },
-    "NVDA-USDT-SWAP": {
-      "instId": "NVDA-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1775638800000,
-      "vol24hUsdt": 25445645.288999997,
-      "last": 118.35
+      "vol24hUsdt": 4089559848.0,
+      "last": 327.76
     },
     "AAVE-USDT-SWAP": {
       "instId": "AAVE-USDT-SWAP",
@@ -437,18 +177,38 @@
       "minSz": 0.1,
       "tickSz": 0.01,
       "listTime": 1683703500880,
-      "vol24hUsdt": 21507354.608000003,
-      "last": 89.84
+      "vol24hUsdt": 1078850278.4304,
+      "last": 86.64
     },
-    "LTC-USDT-SWAP": {
-      "instId": "LTC-USDT-SWAP",
+    "SOL-USDT-SWAP": {
+      "instId": "SOL-USDT-SWAP",
       "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1648896491877,
+      "vol24hUsdt": 536759696.0,
+      "last": 54.17
+    },
+    "SHIB-USDT-SWAP": {
+      "instId": "SHIB-USDT-SWAP",
+      "ctVal": 1000000.0,
       "lotSz": 0.1,
       "minSz": 0.1,
-      "tickSz": 0.0001,
-      "listTime": 1605101151095,
-      "vol24hUsdt": 19119509.87232,
-      "last": 40.7056
+      "tickSz": 1e-08,
+      "listTime": 1665213467718,
+      "vol24hUsdt": 524604816.744,
+      "last": 3.09e-06
+    },
+    "HOOD-USDT-SWAP": {
+      "instId": "HOOD-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1776674400000,
+      "vol24hUsdt": 499155781.84999996,
+      "last": 65.35
     },
     "GOOGL-USDT-SWAP": {
       "instId": "GOOGL-USDT-SWAP",
@@ -457,148 +217,118 @@
       "minSz": 0.01,
       "tickSz": 0.01,
       "listTime": 1775638800000,
-      "vol24hUsdt": 18856726.2174,
-      "last": 261.53
+      "vol24hUsdt": 416711090.983,
+      "last": 267.37
     },
-    "COAI-USDT-SWAP": {
-      "instId": "COAI-USDT-SWAP",
-      "ctVal": 1000.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
+    "BCH-USDT-SWAP": {
+      "instId": "BCH-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.1,
+      "listTime": 1628508769322,
+      "vol24hUsdt": 362091943.3572,
+      "last": 175.8
+    },
+    "MU-USDT-SWAP": {
+      "instId": "MU-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1786602600000,
+      "vol24hUsdt": 353164407.40379995,
+      "last": 813.18
+    },
+    "XRP-USDT-SWAP": {
+      "instId": "XRP-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
       "tickSz": 0.0001,
-      "listTime": 1772009400000,
-      "vol24hUsdt": 18103183.8,
-      "last": 0.1641
+      "listTime": 1628652662528,
+      "vol24hUsdt": 274888874.8242,
+      "last": 0.7329
     },
-    "ACT-USDT-SWAP": {
-      "instId": "ACT-USDT-SWAP",
-      "ctVal": 10.0,
+    "AAOI-USDT-SWAP": {
+      "instId": "AAOI-USDT-SWAP",
+      "ctVal": 1.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 5e-06,
-      "listTime": 1733730658703,
-      "vol24hUsdt": 17795048.68,
-      "last": 0.007715
+      "tickSz": 0.001,
+      "listTime": 1783942980000,
+      "vol24hUsdt": 241046900.81999996,
+      "last": 33.66
     },
-    "IWM-USDT-SWAP": {
-      "instId": "IWM-USDT-SWAP",
+    "DOGE-USDT-SWAP": {
+      "instId": "DOGE-USDT-SWAP",
+      "ctVal": 1000.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 1e-07,
+      "listTime": 1628664891195,
+      "vol24hUsdt": 155789936.308272,
+      "last": 0.0440601
+    },
+    "SUI-USDT-SWAP": {
+      "instId": "SUI-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1683203486358,
+      "vol24hUsdt": 139073408.3056,
+      "last": 0.5272
+    },
+    "NEAR-USDT-SWAP": {
+      "instId": "NEAR-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.001,
+      "listTime": 1628509052902,
+      "vol24hUsdt": 128995956.18,
+      "last": 2.262
+    },
+    "BNB-USDT-SWAP": {
+      "instId": "BNB-USDT-SWAP",
       "ctVal": 0.01,
       "lotSz": 1.0,
       "minSz": 1.0,
       "tickSz": 0.1,
-      "listTime": 1787911200000,
-      "vol24hUsdt": 17738660.164,
-      "last": 122.8
+      "listTime": 1679310713593,
+      "vol24hUsdt": 114129853.958,
+      "last": 430.6
     },
-    "QQQ-USDT-SWAP": {
-      "instId": "QQQ-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1787665200000,
-      "vol24hUsdt": 17299644.1567,
-      "last": 626.03
-    },
-    "LINK-USDT-SWAP": {
-      "instId": "LINK-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.001,
-      "listTime": 1628506816709,
-      "vol24hUsdt": 16672695.99814,
-      "last": 6.902
-    },
-    "ZETA-USDT-SWAP": {
-      "instId": "ZETA-USDT-SWAP",
-      "ctVal": 100.0,
+    "XAU-USDT-SWAP": {
+      "instId": "XAU-USDT-SWAP",
+      "ctVal": 0.001,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1763713597000,
-      "vol24hUsdt": 14167752.384,
-      "last": 0.02199
+      "tickSz": 0.1,
+      "listTime": 1767155006000,
+      "vol24hUsdt": 110493199.1485,
+      "last": 3665.3
     },
-    "SPY-USDT-SWAP": {
-      "instId": "SPY-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
+    "XAG-USDT-SWAP": {
+      "instId": "XAG-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 0.1,
+      "minSz": 0.1,
       "tickSz": 0.01,
-      "listTime": 1775638800000,
-      "vol24hUsdt": 13711918.038,
-      "last": 688.74
+      "listTime": 1769741382000,
+      "vol24hUsdt": 107215365.13821001,
+      "last": 42.63
     },
-    "FIL-USDT-SWAP": {
-      "instId": "FIL-USDT-SWAP",
+    "BZ-USDT-SWAP": {
+      "instId": "BZ-USDT-SWAP",
       "ctVal": 0.1,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1671765229996,
-      "vol24hUsdt": 11113584.93952,
-      "last": 0.3728
-    },
-    "ARB-USDT-SWAP": {
-      "instId": "ARB-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.0001,
-      "listTime": 1699343161896,
-      "vol24hUsdt": 8735079.4239,
-      "last": 0.0843
-    },
-    "CAT-USDT-SWAP": {
-      "instId": "CAT-USDT-SWAP",
-      "ctVal": 100000.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-09,
-      "listTime": 1728389935458,
-      "vol24hUsdt": 8197556.998400001,
-      "last": 1.078e-06
-    },
-    "CRWV-USDT-SWAP": {
-      "instId": "CRWV-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
       "tickSz": 0.01,
-      "listTime": 1777358100000,
-      "vol24hUsdt": 7388379.368,
-      "last": 40.85
-    },
-    "ADA-USDT-SWAP": {
-      "instId": "ADA-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.0002,
-      "listTime": 1605101194984,
-      "vol24hUsdt": 6169647.6488,
-      "last": 0.1192
-    },
-    "TRX-USDT-SWAP": {
-      "instId": "TRX-USDT-SWAP",
-      "ctVal": 1000.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.0001,
-      "listTime": 1605101178573,
-      "vol24hUsdt": 5710907.917,
-      "last": 0.2791
-    },
-    "DOT-USDT-SWAP": {
-      "instId": "DOT-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.001,
-      "listTime": 1628686084854,
-      "vol24hUsdt": 5427345.896000001,
-      "last": 0.532
+      "listTime": 1780479000000,
+      "vol24hUsdt": 95316854.392,
+      "last": 85.04
     },
     "AMD-USDT-SWAP": {
       "instId": "AMD-USDT-SWAP",
@@ -607,208 +337,18 @@
       "minSz": 1.0,
       "tickSz": 0.01,
       "listTime": 1787734800000,
-      "vol24hUsdt": 5422030.9275,
-      "last": 354.75
+      "vol24hUsdt": 86303270.7225,
+      "last": 419.25
     },
-    "IMX-USDT-SWAP": {
-      "instId": "IMX-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1650361075810,
-      "vol24hUsdt": 5393852.186500001,
-      "last": 0.0821
-    },
-    "GRASS-USDT-SWAP": {
-      "instId": "GRASS-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1778232600000,
-      "vol24hUsdt": 5192676.840000001,
-      "last": 0.2931
-    },
-    "MRVL-USDT-SWAP": {
-      "instId": "MRVL-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.1,
-      "listTime": 1783931100000,
-      "vol24hUsdt": 5075979.399999999,
-      "last": 148.1
-    },
-    "XLM-USDT-SWAP": {
-      "instId": "XLM-USDT-SWAP",
+    "CAP-USDT-SWAP": {
+      "instId": "CAP-USDT-SWAP",
       "ctVal": 100.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 1e-05,
-      "listTime": 1628652672904,
-      "vol24hUsdt": 4915301.1534,
-      "last": 0.11638
-    },
-    "GRAM-USDT-SWAP": {
-      "instId": "GRAM-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1782214200000,
-      "vol24hUsdt": 4771848.708000001,
-      "last": 0.6954
-    },
-    "ORCL-USDT-SWAP": {
-      "instId": "ORCL-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1784167143000,
-      "vol24hUsdt": 4612303.5933,
-      "last": 106.99
-    },
-    "KAITO-USDT-SWAP": {
-      "instId": "KAITO-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1742297130230,
-      "vol24hUsdt": 4572819.8818,
-      "last": 0.1021
-    },
-    "OP-USDT-SWAP": {
-      "instId": "OP-USDT-SWAP",
-      "ctVal": 1.0,
       "lotSz": 1.0,
       "minSz": 1.0,
       "tickSz": 1e-05,
-      "listTime": 1656988628006,
-      "vol24hUsdt": 4236861.7268,
-      "last": 0.06008
-    },
-    "ASTS-USDT-SWAP": {
-      "instId": "ASTS-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1780569000000,
-      "vol24hUsdt": 3855657.1064999993,
-      "last": 22.83
-    },
-    "CRV-USDT-SWAP": {
-      "instId": "CRV-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1665213470158,
-      "vol24hUsdt": 3850725.8655,
-      "last": 0.1215
-    },
-    "OPENAI-USDT-SWAP": {
-      "instId": "OPENAI-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1783670460000,
-      "vol24hUsdt": 3689986.5239999997,
-      "last": 135.6
-    },
-    "1INCH-USDT-SWAP": {
-      "instId": "1INCH-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.0001,
-      "listTime": 1681290643183,
-      "vol24hUsdt": 3641618.42479,
-      "last": 0.0457
-    },
-    "ASTER-USDT-SWAP": {
-      "instId": "ASTER-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1761028201418,
-      "vol24hUsdt": 3629158.8372,
-      "last": 0.3978
-    },
-    "HIMS-USDT-SWAP": {
-      "instId": "HIMS-USDT-SWAP",
-      "ctVal": 0.1,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.01,
-      "listTime": 1788174000000,
-      "vol24hUsdt": 3551434.6999999997,
-      "last": 12.1
-    },
-    "MINA-USDT-SWAP": {
-      "instId": "MINA-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1670832299245,
-      "vol24hUsdt": 3442622.6744,
-      "last": 0.0343
-    },
-    "ICP-USDT-SWAP": {
-      "instId": "ICP-USDT-SWAP",
-      "ctVal": 0.01,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 0.001,
-      "listTime": 1628664767426,
-      "vol24hUsdt": 3231482.05632,
-      "last": 1.435
-    },
-    "USDC-USDT-SWAP": {
-      "instId": "USDC-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1678601243263,
-      "vol24hUsdt": 2734887.6048,
-      "last": 0.99944
-    },
-    "JUP-USDT-SWAP": {
-      "instId": "JUP-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1755498300195,
-      "vol24hUsdt": 2658882.937,
-      "last": 0.1801
-    },
-    "CFX-USDT-SWAP": {
-      "instId": "CFX-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 0.1,
-      "minSz": 0.1,
-      "tickSz": 1e-05,
-      "listTime": 1628665088778,
-      "vol24hUsdt": 2459450.86883,
-      "last": 0.02831
-    },
-    "ATOM-USDT-SWAP": {
-      "instId": "ATOM-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1628509310101,
-      "vol24hUsdt": 2453951.9250000003,
-      "last": 0.925
+      "listTime": 1790606880000,
+      "vol24hUsdt": 82888669.92,
+      "last": 0.1202
     },
     "ALGO-USDT-SWAP": {
       "instId": "ALGO-USDT-SWAP",
@@ -817,68 +357,8 @@
       "minSz": 1.0,
       "tickSz": 0.0001,
       "listTime": 1651807593555,
-      "vol24hUsdt": 2263382.352,
-      "last": 0.0693
-    },
-    "2Z-USDT-SWAP": {
-      "instId": "2Z-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1763533800000,
-      "vol24hUsdt": 1935521.203,
-      "last": 0.0121
-    },
-    "NAVER-USDT-SWAP": {
-      "instId": "NAVER-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1789625100000,
-      "vol24hUsdt": 1711873.376,
-      "last": 115.07
-    },
-    "MSFT-USDT-SWAP": {
-      "instId": "MSFT-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 0.01,
-      "minSz": 0.01,
-      "tickSz": 0.01,
-      "listTime": 1775638800000,
-      "vol24hUsdt": 1632263.4019999998,
-      "last": 421.4
-    },
-    "NOT-USDT-SWAP": {
-      "instId": "NOT-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-07,
-      "listTime": 1717742100407,
-      "vol24hUsdt": 1487940.99696,
-      "last": 0.0002196
-    },
-    "KSM-USDT-SWAP": {
-      "instId": "KSM-USDT-SWAP",
-      "ctVal": 0.1,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1669368252641,
-      "vol24hUsdt": 1421192.175,
-      "last": 1.95
-    },
-    "ETHFI-USDT-SWAP": {
-      "instId": "ETHFI-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1713178001476,
-      "vol24hUsdt": 1262682.2208,
-      "last": 0.3432
+      "vol24hUsdt": 77302389.948,
+      "last": 0.0966
     },
     "CRWD-USDT-SWAP": {
       "instId": "CRWD-USDT-SWAP",
@@ -887,68 +367,78 @@
       "minSz": 1.0,
       "tickSz": 0.1,
       "listTime": 1788422400000,
-      "vol24hUsdt": 1120800.0,
-      "last": 10000.0
+      "vol24hUsdt": 48571779.6,
+      "last": 232267.5
     },
-    "MASK-USDT-SWAP": {
-      "instId": "MASK-USDT-SWAP",
+    "AVAX-USDT-SWAP": {
+      "instId": "AVAX-USDT-SWAP",
       "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1628670049650,
-      "vol24hUsdt": 982167.2324,
-      "last": 0.2206
-    },
-    "TSM-USDT-SWAP": {
-      "instId": "TSM-USDT-SWAP",
-      "ctVal": 0.01,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.01,
-      "listTime": 1787828400000,
-      "vol24hUsdt": 967864.4437,
-      "last": 351.01
-    },
-    "IRYS-USDT-SWAP": {
-      "instId": "IRYS-USDT-SWAP",
-      "ctVal": 100.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-06,
-      "listTime": 1781756400000,
-      "vol24hUsdt": 939043.125,
-      "last": 0.01125
-    },
-    "ASML-USDT-SWAP": {
-      "instId": "ASML-USDT-SWAP",
-      "ctVal": 0.001,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.1,
-      "listTime": 1788361200000,
-      "vol24hUsdt": 810864.7938999999,
-      "last": 1269.1
-    },
-    "AUCTION-USDT-SWAP": {
-      "instId": "AUCTION-USDT-SWAP",
-      "ctVal": 0.1,
       "lotSz": 0.1,
       "minSz": 0.1,
       "tickSz": 0.001,
-      "listTime": 1703818998625,
-      "vol24hUsdt": 799951.7064,
-      "last": 1.848
+      "listTime": 1653621961542,
+      "vol24hUsdt": 43162510.600999996,
+      "last": 5.699
     },
-    "COMP-USDT-SWAP": {
-      "instId": "COMP-USDT-SWAP",
-      "ctVal": 0.1,
+    "MAJOR-USDT-SWAP": {
+      "instId": "MAJOR-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1735634199240,
+      "vol24hUsdt": 37714739.945999995,
+      "last": 0.1599
+    },
+    "ACT-USDT-SWAP": {
+      "instId": "ACT-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 5e-06,
+      "listTime": 1733730658703,
+      "vol24hUsdt": 33307561.75725,
+      "last": 0.007755
+    },
+    "CRCL-USDT-SWAP": {
+      "instId": "CRCL-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1775638800000,
+      "vol24hUsdt": 28134535.7232,
+      "last": 41.31
+    },
+    "LINK-USDT-SWAP": {
+      "instId": "LINK-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.001,
+      "listTime": 1628506816709,
+      "vol24hUsdt": 26001902.51334,
+      "last": 6.969
+    },
+    "NVDA-USDT-SWAP": {
+      "instId": "NVDA-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1775638800000,
+      "vol24hUsdt": 24527984.8944,
+      "last": 124.98
+    },
+    "AI16Z-USDT-SWAP": {
+      "instId": "AI16Z-USDT-SWAP",
+      "ctVal": 10.0,
       "lotSz": 0.1,
       "minSz": 0.1,
-      "tickSz": 0.01,
-      "listTime": 1628664979213,
-      "vol24hUsdt": 718255.7806,
-      "last": 10.58
+      "tickSz": 1e-05,
+      "listTime": 1738904867526,
+      "vol24hUsdt": 23389435.660499997,
+      "last": 0.0663
     },
     "PLTR-USDT-SWAP": {
       "instId": "PLTR-USDT-SWAP",
@@ -957,88 +447,138 @@
       "minSz": 0.01,
       "tickSz": 0.0001,
       "listTime": 1775638800000,
-      "vol24hUsdt": 653164.0209,
-      "last": 177.51
+      "vol24hUsdt": 22022541.266605,
+      "last": 183.0499
     },
-    "ENA-USDT-SWAP": {
-      "instId": "ENA-USDT-SWAP",
-      "ctVal": 10.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1763535600000,
-      "vol24hUsdt": 572553.06,
-      "last": 0.0955
-    },
-    "CSOPSKHYNIX2L-USDT-SWAP": {
-      "instId": "CSOPSKHYNIX2L-USDT-SWAP",
+    "QQQ-USDT-SWAP": {
+      "instId": "QQQ-USDT-SWAP",
       "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
       "tickSz": 0.01,
-      "listTime": 1788351300000,
-      "vol24hUsdt": 515258.30000000005,
-      "last": 1.57
+      "listTime": 1787665200000,
+      "vol24hUsdt": 21033088.854,
+      "last": 641.8
     },
-    "YFI-USDT-SWAP": {
-      "instId": "YFI-USDT-SWAP",
-      "ctVal": 0.0001,
+    "BOME-USDT-SWAP": {
+      "instId": "BOME-USDT-SWAP",
+      "ctVal": 1000.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 0.1,
-      "listTime": 1628666826230,
-      "vol24hUsdt": 479463.5364,
-      "last": 1293.0
+      "tickSz": 1e-06,
+      "listTime": 1726199836316,
+      "vol24hUsdt": 19447467.52,
+      "last": 0.000416
     },
-    "YB-USDT-SWAP": {
-      "instId": "YB-USDT-SWAP",
-      "ctVal": 10.0,
+    "ZBCN-USDT-SWAP": {
+      "instId": "ZBCN-USDT-SWAP",
+      "ctVal": 1000.0,
       "lotSz": 1.0,
       "minSz": 1.0,
+      "tickSz": 1e-07,
+      "listTime": 1770087600000,
+      "vol24hUsdt": 19201559.592600003,
+      "last": 0.0013937
+    },
+    "HBAR-USDT-SWAP": {
+      "instId": "HBAR-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
       "tickSz": 0.0001,
-      "listTime": 1765188655000,
-      "vol24hUsdt": 438596.73199999996,
-      "last": 0.0602
+      "listTime": 1696832742920,
+      "vol24hUsdt": 17741011.49,
+      "last": 0.0443
     },
-    "MAGIC-USDT-SWAP": {
-      "instId": "MAGIC-USDT-SWAP",
-      "ctVal": 1.0,
-      "lotSz": 1.0,
-      "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1675652401485,
-      "vol24hUsdt": 364575.10191,
-      "last": 0.07331
-    },
-    "SLX-USDT-SWAP": {
-      "instId": "SLX-USDT-SWAP",
+    "ARB-USDT-SWAP": {
+      "instId": "ARB-USDT-SWAP",
       "ctVal": 10.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.0001,
+      "listTime": 1699343161896,
+      "vol24hUsdt": 16308729.8532,
+      "last": 0.0873
+    },
+    "CAT-USDT-SWAP": {
+      "instId": "CAT-USDT-SWAP",
+      "ctVal": 100000.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 1e-05,
-      "listTime": 1784013000000,
-      "vol24hUsdt": 310034.6505,
-      "last": 0.02095
+      "tickSz": 1e-09,
+      "listTime": 1728389935458,
+      "vol24hUsdt": 16129424.128600001,
+      "last": 1.069e-06
     },
-    "H-USDT-SWAP": {
-      "instId": "H-USDT-SWAP",
+    "CFX-USDT-SWAP": {
+      "instId": "CFX-USDT-SWAP",
       "ctVal": 10.0,
       "lotSz": 0.1,
       "minSz": 0.1,
       "tickSz": 1e-05,
-      "listTime": 1762920000000,
-      "vol24hUsdt": 308103.62632000004,
-      "last": 0.00427
+      "listTime": 1628665088778,
+      "vol24hUsdt": 13251665.84456,
+      "last": 0.03224
     },
-    "QTUM-USDT-SWAP": {
-      "instId": "QTUM-USDT-SWAP",
+    "LTC-USDT-SWAP": {
+      "instId": "LTC-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.0001,
+      "listTime": 1605101151095,
+      "vol24hUsdt": 12843853.902,
+      "last": 40.26
+    },
+    "ZETA-USDT-SWAP": {
+      "instId": "ZETA-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1763713597000,
+      "vol24hUsdt": 10219167.246000001,
+      "last": 0.02127
+    },
+    "FIL-USDT-SWAP": {
+      "instId": "FIL-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1671765229996,
+      "vol24hUsdt": 9825690.87744,
+      "last": 0.3968
+    },
+    "CRWV-USDT-SWAP": {
+      "instId": "CRWV-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1777358100000,
+      "vol24hUsdt": 8184978.852,
+      "last": 47.28
+    },
+    "OP-USDT-SWAP": {
+      "instId": "OP-USDT-SWAP",
       "ctVal": 1.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 0.001,
-      "listTime": 1627715678375,
-      "vol24hUsdt": 267633.297,
-      "last": 0.543
+      "tickSz": 1e-05,
+      "listTime": 1656988628006,
+      "vol24hUsdt": 7653327.57968,
+      "last": 0.06374
+    },
+    "SPY-USDT-SWAP": {
+      "instId": "SPY-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1775638800000,
+      "vol24hUsdt": 7616347.905199999,
+      "last": 698.92
     },
     "KIOXIA-USDT-SWAP": {
       "instId": "KIOXIA-USDT-SWAP",
@@ -1047,38 +587,388 @@
       "minSz": 0.01,
       "tickSz": 0.01,
       "listTime": 1786440900000,
-      "vol24hUsdt": 229969.0246,
-      "last": 51.94
+      "vol24hUsdt": 6283205.1899999995,
+      "last": 57.0
     },
-    "LINEA-USDT-SWAP": {
-      "instId": "LINEA-USDT-SWAP",
-      "ctVal": 100.0,
+    "CATI-USDT-SWAP": {
+      "instId": "CATI-USDT-SWAP",
+      "ctVal": 1.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 1e-06,
-      "listTime": 1761030002042,
-      "vol24hUsdt": 209911.01640000002,
-      "last": 0.001644
+      "tickSz": 0.0001,
+      "listTime": 1727146609399,
+      "vol24hUsdt": 5731266.216,
+      "last": 0.0327
     },
-    "LPT-USDT-SWAP": {
-      "instId": "LPT-USDT-SWAP",
+    "KAITO-USDT-SWAP": {
+      "instId": "KAITO-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1742297130230,
+      "vol24hUsdt": 5394950.836,
+      "last": 0.1034
+    },
+    "GRASS-USDT-SWAP": {
+      "instId": "GRASS-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1778232600000,
+      "vol24hUsdt": 5380120.424000001,
+      "last": 0.2822
+    },
+    "TRX-USDT-SWAP": {
+      "instId": "TRX-USDT-SWAP",
+      "ctVal": 1000.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.0001,
+      "listTime": 1605101178573,
+      "vol24hUsdt": 5039349.125,
+      "last": 0.2801
+    },
+    "IMX-USDT-SWAP": {
+      "instId": "IMX-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1650361075810,
+      "vol24hUsdt": 4461765.211,
+      "last": 0.0694
+    },
+    "CRV-USDT-SWAP": {
+      "instId": "CRV-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1665213470158,
+      "vol24hUsdt": 4219700.3958,
+      "last": 0.1219
+    },
+    "ADA-USDT-SWAP": {
+      "instId": "ADA-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.0002,
+      "listTime": 1605101194984,
+      "vol24hUsdt": 4074310.4814,
+      "last": 0.1206
+    },
+    "ORCL-USDT-SWAP": {
+      "instId": "ORCL-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1784167143000,
+      "vol24hUsdt": 3810294.324,
+      "last": 112.41
+    },
+    "USDC-USDT-SWAP": {
+      "instId": "USDC-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1678601243263,
+      "vol24hUsdt": 3681039.0130000003,
+      "last": 0.99202
+    },
+    "1INCH-USDT-SWAP": {
+      "instId": "1INCH-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.0001,
+      "listTime": 1681290643183,
+      "vol24hUsdt": 3639895.44384,
+      "last": 0.0453
+    },
+    "ETC-USDT-SWAP": {
+      "instId": "ETC-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 0.001,
+      "minSz": 0.001,
+      "tickSz": 0.001,
+      "listTime": 1628664802725,
+      "vol24hUsdt": 3167919.92939,
+      "last": 4.447
+    },
+    "JUP-USDT-SWAP": {
+      "instId": "JUP-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1755498300195,
+      "vol24hUsdt": 3040790.324,
+      "last": 0.1826
+    },
+    "IWM-USDT-SWAP": {
+      "instId": "IWM-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.1,
+      "listTime": 1787911200000,
+      "vol24hUsdt": 2753006.76,
+      "last": 126.0
+    },
+    "XLM-USDT-SWAP": {
+      "instId": "XLM-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 1e-05,
+      "listTime": 1628652672904,
+      "vol24hUsdt": 2725077.5059700003,
+      "last": 0.11353
+    },
+    "GRAM-USDT-SWAP": {
+      "instId": "GRAM-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1782214200000,
+      "vol24hUsdt": 2637331.7824999997,
+      "last": 0.7333
+    },
+    "ICP-USDT-SWAP": {
+      "instId": "ICP-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.001,
+      "listTime": 1628664767426,
+      "vol24hUsdt": 2633786.632996,
+      "last": 1.363
+    },
+    "INJ-USDT-SWAP": {
+      "instId": "INJ-USDT-SWAP",
       "ctVal": 0.1,
       "lotSz": 1.0,
       "minSz": 1.0,
       "tickSz": 0.001,
-      "listTime": 1628240677226,
-      "vol24hUsdt": 197597.25,
-      "last": 0.75
+      "listTime": 1704340181575,
+      "vol24hUsdt": 2492400.7521,
+      "last": 4.739
     },
-    "HMSTR-USDT-SWAP": {
-      "instId": "HMSTR-USDT-SWAP",
+    "XQQQ-USDT-SWAP": {
+      "instId": "XQQQ-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1786088100000,
+      "vol24hUsdt": 2243798.2527,
+      "last": 642.21
+    },
+    "DELL-USDT-SWAP": {
+      "instId": "DELL-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.1,
+      "listTime": 1788148800000,
+      "vol24hUsdt": 2152878.912,
+      "last": 326.4
+    },
+    "MSFT-USDT-SWAP": {
+      "instId": "MSFT-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1775638800000,
+      "vol24hUsdt": 2112547.8926999997,
+      "last": 424.83
+    },
+    "MRVL-USDT-SWAP": {
+      "instId": "MRVL-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.1,
+      "listTime": 1783931100000,
+      "vol24hUsdt": 1790698.5,
+      "last": 160.5
+    },
+    "LIT-USDT-SWAP": {
+      "instId": "LIT-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1769676300000,
+      "vol24hUsdt": 1629510.876,
+      "last": 2.3156
+    },
+    "KSM-USDT-SWAP": {
+      "instId": "KSM-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.001,
+      "listTime": 1669368252641,
+      "vol24hUsdt": 1513516.8096,
+      "last": 1.956
+    },
+    "IRYS-USDT-SWAP": {
+      "instId": "IRYS-USDT-SWAP",
       "ctVal": 100.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 1e-07,
-      "listTime": 1727694600140,
-      "vol24hUsdt": 192746.64171000003,
-      "last": 9.17e-05
+      "tickSz": 1e-06,
+      "listTime": 1781756400000,
+      "vol24hUsdt": 1459797.223,
+      "last": 0.01147
+    },
+    "DOT-USDT-SWAP": {
+      "instId": "DOT-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.001,
+      "listTime": 1628686084854,
+      "vol24hUsdt": 1404297.7650000001,
+      "last": 0.533
+    },
+    "ASTER-USDT-SWAP": {
+      "instId": "ASTER-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1761028201418,
+      "vol24hUsdt": 1290808.9545,
+      "last": 0.3145
+    },
+    "ASML-USDT-SWAP": {
+      "instId": "ASML-USDT-SWAP",
+      "ctVal": 0.001,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.1,
+      "listTime": 1788361200000,
+      "vol24hUsdt": 1277834.2423,
+      "last": 1332.1
+    },
+    "COST-USDT-SWAP": {
+      "instId": "COST-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1789977532000,
+      "vol24hUsdt": 1215022.8175000001,
+      "last": 1012.73
+    },
+    "OPENAI-USDT-SWAP": {
+      "instId": "OPENAI-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1783670460000,
+      "vol24hUsdt": 1155515.4765,
+      "last": 132.65
+    },
+    "ATOM-USDT-SWAP": {
+      "instId": "ATOM-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.001,
+      "listTime": 1628509310101,
+      "vol24hUsdt": 1095950.368,
+      "last": 0.928
+    },
+    "COMP-USDT-SWAP": {
+      "instId": "COMP-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.01,
+      "listTime": 1628664979213,
+      "vol24hUsdt": 1071208.4178,
+      "last": 10.51
+    },
+    "AXS-USDT-SWAP": {
+      "instId": "AXS-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1637229381873,
+      "vol24hUsdt": 1027450.6620699998,
+      "last": 0.5033
+    },
+    "CSOPSKHYNIX2L-USDT-SWAP": {
+      "instId": "CSOPSKHYNIX2L-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1788351300000,
+      "vol24hUsdt": 952067.07,
+      "last": 1.93
+    },
+    "ETHFI-USDT-SWAP": {
+      "instId": "ETHFI-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1713178001476,
+      "vol24hUsdt": 925591.9772,
+      "last": 0.3559
+    },
+    "CSCO-USDT-SWAP": {
+      "instId": "CSCO-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1792983300000,
+      "vol24hUsdt": 758247.9918,
+      "last": 120.14
+    },
+    "AUCTION-USDT-SWAP": {
+      "instId": "AUCTION-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 0.1,
+      "minSz": 0.1,
+      "tickSz": 0.001,
+      "listTime": 1703818998625,
+      "vol24hUsdt": 687601.874,
+      "last": 1.882
+    },
+    "ENA-USDT-SWAP": {
+      "instId": "ENA-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1763535600000,
+      "vol24hUsdt": 664588.2880000001,
+      "last": 0.1024
+    },
+    "TSM-USDT-SWAP": {
+      "instId": "TSM-USDT-SWAP",
+      "ctVal": 0.01,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1787828400000,
+      "vol24hUsdt": 526800.0564,
+      "last": 338.97
     },
     "SPK-USDT-SWAP": {
       "instId": "SPK-USDT-SWAP",
@@ -1087,18 +977,58 @@
       "minSz": 1.0,
       "tickSz": 1e-05,
       "listTime": 1755251400225,
-      "vol24hUsdt": 188518.7004,
-      "last": 0.0062
+      "vol24hUsdt": 487137.58566000004,
+      "last": 0.03377
     },
-    "SUSHI-USDT-SWAP": {
-      "instId": "SUSHI-USDT-SWAP",
+    "HMSTR-USDT-SWAP": {
+      "instId": "HMSTR-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-07,
+      "listTime": 1727694600140,
+      "vol24hUsdt": 279537.98587,
+      "last": 9.29e-05
+    },
+    "SLX-USDT-SWAP": {
+      "instId": "SLX-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1784013000000,
+      "vol24hUsdt": 241448.892,
+      "last": 0.0206
+    },
+    "MAGIC-USDT-SWAP": {
+      "instId": "MAGIC-USDT-SWAP",
       "ctVal": 1.0,
       "lotSz": 1.0,
       "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1675652401485,
+      "vol24hUsdt": 233337.05904,
+      "last": 0.07064
+    },
+    "XPL-USDT-SWAP": {
+      "instId": "XPL-USDT-SWAP",
+      "ctVal": 10.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
       "tickSz": 0.0001,
-      "listTime": 1628508565592,
-      "vol24hUsdt": 165575.6662,
-      "last": 0.1237
+      "listTime": 1767170100000,
+      "vol24hUsdt": 222060.842,
+      "last": 0.0229
+    },
+    "ETHW-USDT-SWAP": {
+      "instId": "ETHW-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.0001,
+      "listTime": 1679910072609,
+      "vol24hUsdt": 212490.58972,
+      "last": 0.1226
     },
     "IOTA-USDT-SWAP": {
       "instId": "IOTA-USDT-SWAP",
@@ -1107,22 +1037,92 @@
       "minSz": 1.0,
       "tickSz": 1e-05,
       "listTime": 1698769170418,
-      "vol24hUsdt": 161227.1869,
-      "last": 0.02477
+      "vol24hUsdt": 212461.9854,
+      "last": 0.02478
     },
-    "MET-USDT-SWAP": {
-      "instId": "MET-USDT-SWAP",
+    "LINEA-USDT-SWAP": {
+      "instId": "LINEA-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-06,
+      "listTime": 1761030002042,
+      "vol24hUsdt": 206053.3498,
+      "last": 0.001663
+    },
+    "YFI-USDT-SWAP": {
+      "instId": "YFI-USDT-SWAP",
+      "ctVal": 0.0001,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.1,
+      "listTime": 1628666826230,
+      "vol24hUsdt": 194817.3066,
+      "last": 1323.0
+    },
+    "SKY-USDT-SWAP": {
+      "instId": "SKY-USDT-SWAP",
+      "ctVal": 100.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1761031801652,
+      "vol24hUsdt": 187405.344,
+      "last": 0.00016
+    },
+    "HIMS-USDT-SWAP": {
+      "instId": "HIMS-USDT-SWAP",
+      "ctVal": 0.1,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1788174000000,
+      "vol24hUsdt": 183172.095,
+      "last": 12.49
+    },
+    "ASTS-USDT-SWAP": {
+      "instId": "ASTS-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 0.01,
+      "minSz": 0.01,
+      "tickSz": 0.01,
+      "listTime": 1780569000000,
+      "vol24hUsdt": 166938.5828,
+      "last": 23.41
+    },
+    "CSOPSAMSUNG2L-USDT-SWAP": {
+      "instId": "CSOPSAMSUNG2L-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 0.01,
+      "listTime": 1788351180000,
+      "vol24hUsdt": 149984.46,
+      "last": 3.81
+    },
+    "CRO-USDT-SWAP": {
+      "instId": "CRO-USDT-SWAP",
       "ctVal": 10.0,
       "lotSz": 1.0,
       "minSz": 1.0,
-      "tickSz": 0.0001,
-      "listTime": 1763526600000,
-      "vol24hUsdt": 154362.144,
-      "last": 0.1488
+      "tickSz": 1e-05,
+      "listTime": 1628664959946,
+      "vol24hUsdt": 123518.8416,
+      "last": 0.03311
+    },
+    "MINA-USDT-SWAP": {
+      "instId": "MINA-USDT-SWAP",
+      "ctVal": 1.0,
+      "lotSz": 1.0,
+      "minSz": 1.0,
+      "tickSz": 1e-05,
+      "listTime": 1670832299245,
+      "vol24hUsdt": 118177.91175,
+      "last": 0.03435
     }
   },
   "skipped_not_demo": [
     "CL-USDT-SWAP",
-    "HOME-USDT-SWAP"
+    "HANMI-USDT-SWAP"
   ]
 }
