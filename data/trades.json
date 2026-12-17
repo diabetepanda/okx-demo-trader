@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "AUCTION-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-14 20:03",
+    "exit_time_tpe": "2026-12-17 12:03",
+    "entry_price": 1.935021,
+    "exit_price": 1.957232,
+    "pnl_usdt": -13.5,
+    "r_multiple": -0.22,
+    "exit_reason": "收盤 1.946 突破前 10 根最高點 1.927，移動出場"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "BCH-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-17 04:03",
