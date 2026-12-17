@@ -1,6 +1,18 @@
 [
   {
     "strategy": "S2",
+    "inst_id": "1INCH-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-17 00:04",
+    "exit_time_tpe": "2026-12-17 13:42",
+    "entry_price": 0.0443328,
+    "exit_price": 0.0472,
+    "pnl_usdt": -71.72,
+    "r_multiple": -1.15,
+    "exit_reason": "交易所止損觸發（對帳平倉）"
+  },
+  {
+    "strategy": "S2",
     "inst_id": "AUCTION-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-14 20:03",
