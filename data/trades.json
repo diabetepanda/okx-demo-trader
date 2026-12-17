@@ -1,5 +1,41 @@
 [
   {
+    "strategy": "S2",
+    "inst_id": "KIOXIA-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-17 16:04",
+    "exit_time_tpe": "2026-12-17 16:04",
+    "entry_price": 60.264722,
+    "exit_price": 60.058882,
+    "pnl_usdt": -2.14,
+    "r_multiple": -0.03,
+    "exit_reason": "部分成交後止損驗證失敗，觸發緊急市價平倉"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "MINA-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-13 08:04",
+    "exit_time_tpe": "2026-12-17 16:04",
+    "entry_price": 0.0370016,
+    "exit_price": 0.03567,
+    "pnl_usdt": 23.0,
+    "r_multiple": 0.37,
+    "exit_reason": "收盤 0.03563 突破前 10 根最高點 0.03545，移動出場"
+  },
+  {
+    "strategy": "S2",
+    "inst_id": "ADA-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-15 04:03",
+    "exit_time_tpe": "2026-12-17 16:04",
+    "entry_price": 0.1204,
+    "exit_price": 0.125,
+    "pnl_usdt": -50.46,
+    "r_multiple": -0.81,
+    "exit_reason": "收盤 0.125 突破前 10 根最高點 0.1234，移動出場"
+  },
+  {
     "strategy": "L1",
     "inst_id": "BCH-USDT-SWAP",
     "pos_side": "short",
