@@ -1,20 +1,20 @@
 {
-  "total_equity_usdt": 61946.16,
+  "total_equity_usdt": 61962.87,
   "initial_equity_usdt": 5000.0,
   "net_deposits_usdt": 58745.37,
-  "realized_pnl_usdt": -1441.44,
-  "unrealized_pnl_usdt": 108.68,
-  "total_pnl_usdt": -1332.76,
-  "total_return_pct": -3.04,
+  "realized_pnl_usdt": -1471.1,
+  "unrealized_pnl_usdt": 131.23,
+  "total_pnl_usdt": -1339.87,
+  "total_return_pct": -3.01,
   "max_drawdown_pct": 3.27,
   "mode": "模擬盤實單",
   "dry_run": false,
   "paused": false,
   "close_all": false,
-  "open_positions_count": 24,
-  "closed_trades_count": 94,
-  "last_updated_ts": 1797508102452,
-  "last_updated_tpe": "2026-12-17 19:48:22 (台北時間)",
+  "open_positions_count": 26,
+  "closed_trades_count": 95,
+  "last_updated_ts": 1797508996578,
+  "last_updated_tpe": "2026-12-17 20:03:16 (台北時間)",
   "cash_flows": [
     {
       "time_tpe": "2026-11-25 18:56",
@@ -25,6 +25,62 @@
     }
   ],
   "rejected_signals": [
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "PLTR-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "PEPE-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "ORCL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "MRVL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "ENA-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "DELL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "CRV-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "time_tpe": "2026-12-17 20:03",
+      "strategy": "S2",
+      "inst_id": "CAP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
     {
       "time_tpe": "2026-12-17 12:03",
       "strategy": "S2",
@@ -318,75 +374,19 @@
       "inst_id": "KIOXIA-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 08:03",
-      "strategy": "S2",
-      "inst_id": "IWM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 08:03",
-      "strategy": "S2",
-      "inst_id": "HOOD-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 04:03",
-      "strategy": "S2",
-      "inst_id": "ORCL-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 04:03",
-      "strategy": "S2",
-      "inst_id": "KIOXIA-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 04:03",
-      "strategy": "S2",
-      "inst_id": "HOOD-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 00:02",
-      "strategy": "S2",
-      "inst_id": "ORCL-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 00:02",
-      "strategy": "S2",
-      "inst_id": "CRCL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "time_tpe": "2026-12-16 00:02",
-      "strategy": "S2",
-      "inst_id": "BZ-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "latest_run": {
-    "time_tpe": "2026-12-17 19:48:22 (台北時間)",
-    "new_4h_closed": false,
+    "time_tpe": "2026-12-17 20:03:16 (台北時間)",
+    "new_4h_closed": true,
     "new_1d_closed": false,
     "reconciled_closed": 0,
     "signals": {
       "S2": {
-        "enter": 0,
-        "exit": 0,
+        "enter": 11,
+        "exit": 1,
         "update_sl": 0,
-        "rejected": 0
+        "rejected": 8
       },
       "S3": {
         "enter": 0,
