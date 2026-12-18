@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1797580800000,
+    "4H": 1797595200000,
     "1Dutc": 1797465600000
   },
   "subaccounts": {
@@ -10891,6 +10891,10 @@
     {
       "ts": 1797608902494,
       "equity": 62157.8379
+    },
+    {
+      "ts": 1797609819742,
+      "equity": 62176.6341
     }
   ],
   "dry_run_orders": [
@@ -10992,41 +10996,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "MASK-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "NOT-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "PEPE-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "SHIB-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "SLX-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1797321800293,
       "strategy": "S2",
@@ -11691,6 +11660,41 @@
       "inst_id": "COMP-USDT-SWAP",
       "pos_side": "short",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797609819742,
+      "strategy": "S2",
+      "inst_id": "GOOGL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797609819742,
+      "strategy": "S2",
+      "inst_id": "HOOD-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797609819742,
+      "strategy": "S2",
+      "inst_id": "IWM-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797609819742,
+      "strategy": "S2",
+      "inst_id": "PLTR-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797609819742,
+      "strategy": "S2",
+      "inst_id": "QQQ-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -11703,10 +11707,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797608902494,
-    "equity": 62157.837909,
+    "ts": 1797609819742,
+    "equity": 62176.634142,
     "realized_pnl": -1446.755077,
-    "unrealized_pnl": 214.519324
+    "unrealized_pnl": 213.288378
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
