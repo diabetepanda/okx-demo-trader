@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1797566400000,
+    "4H": 1797580800000,
     "1Dutc": 1797465600000
   },
   "subaccounts": {
@@ -10823,6 +10823,10 @@
     {
       "ts": 1797594507924,
       "equity": 61961.8225
+    },
+    {
+      "ts": 1797595401145,
+      "equity": 61991.5562
     }
   ],
   "dry_run_orders": [
@@ -10924,20 +10928,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "KAITO-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "KSM-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1797321800293,
       "strategy": "S2",
@@ -11623,6 +11613,20 @@
       "inst_id": "CSCO-USDT-SWAP",
       "pos_side": "long",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797595401145,
+      "strategy": "S2",
+      "inst_id": "ASML-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797595401145,
+      "strategy": "S2",
+      "inst_id": "COMP-USDT-SWAP",
+      "pos_side": "short",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -11635,10 +11639,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797594507924,
-    "equity": 61961.822484,
+    "ts": 1797595401145,
+    "equity": 61991.556183,
     "realized_pnl": -1446.755077,
-    "unrealized_pnl": 38.319634
+    "unrealized_pnl": 48.22902
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
