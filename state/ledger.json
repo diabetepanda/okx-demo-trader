@@ -3,7 +3,7 @@
   "initial_equity_usdt": 5000.0,
   "position_mode_set": true,
   "last_processed_bar": {
-    "4H": 1797595200000,
+    "4H": 1797609600000,
     "1Dutc": 1797465600000
   },
   "subaccounts": {
@@ -10959,6 +10959,10 @@
     {
       "ts": 1797623298728,
       "equity": 62230.3642
+    },
+    {
+      "ts": 1797625103099,
+      "equity": 62250.3745
     }
   ],
   "dry_run_orders": [
@@ -11060,69 +11064,6 @@
     }
   ],
   "rejected_signals": [
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "SUI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "XTZ-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797321800293,
-      "strategy": "S2",
-      "inst_id": "YFI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797336210492,
-      "strategy": "S2",
-      "inst_id": "MAGIC-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797350559794,
-      "strategy": "S2",
-      "inst_id": "AAOI-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797350559794,
-      "strategy": "S2",
-      "inst_id": "ASTER-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797350559794,
-      "strategy": "S2",
-      "inst_id": "BZ-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797350559794,
-      "strategy": "S2",
-      "inst_id": "CRCL-USDT-SWAP",
-      "pos_side": "short",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
-    {
-      "ts": 1797350559794,
-      "strategy": "S2",
-      "inst_id": "ORCL-USDT-SWAP",
-      "pos_side": "long",
-      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
-    },
     {
       "ts": 1797365008150,
       "strategy": "S2",
@@ -11759,6 +11700,69 @@
       "inst_id": "QQQ-USDT-SWAP",
       "pos_side": "long",
       "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "ALGO-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "ASML-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "BIO-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "GOOGL-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "HIMS-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "QQQ-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "SPY-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
+    },
+    {
+      "ts": 1797625103099,
+      "strategy": "S2",
+      "inst_id": "XQQQ-USDT-SWAP",
+      "pos_side": "long",
+      "reason": "S2 子帳戶持倉數已達上限 10 檔，拒絕進場"
     }
   ],
   "cash_flows": [
@@ -11771,10 +11775,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797623298728,
-    "equity": 62230.364204,
+    "ts": 1797625103099,
+    "equity": 62250.374541,
     "realized_pnl": -1446.755077,
-    "unrealized_pnl": 267.027176
+    "unrealized_pnl": 266.816618
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
