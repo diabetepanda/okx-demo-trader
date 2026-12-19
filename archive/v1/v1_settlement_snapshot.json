@@ -1,0 +1,255 @@
+{
+  "cutover_ts_ms": 1797671491855,
+  "cutover_utc": "2026-12-19T09:11:31Z",
+  "cutover_tpe": "2026-12-19 17:11:31 (台北時間)",
+  "dry_run": false,
+  "cancelled_orders_count": 0,
+  "cancelled_algos_count": 27,
+  "closed_v1_positions_count": 26,
+  "closed_v1_positions": [
+    {
+      "inst_id": "TSLA-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 88.0,
+      "avg_px": 394.6856818181818,
+      "upl_at_close": -0.225,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "CRV-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 7046.0,
+      "avg_px": 0.1314963099630997,
+      "upl_at_close": 42.302,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "CAP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 23.0,
+      "avg_px": 0.0858382608695653,
+      "upl_at_close": -11.619,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "AXS-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 20658.0,
+      "avg_px": 0.5326997095556201,
+      "upl_at_close": 44.6219,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "AVAX-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 190.8,
+      "avg_px": 5.967979035639413,
+      "upl_at_close": 42.1708,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ADA-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 78.17,
+      "avg_px": 0.13,
+      "upl_at_close": 45.3386,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "OP-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 13590.0,
+      "avg_px": 0.0640794643119942,
+      "upl_at_close": 27.3232,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 122.29,
+      "avg_px": 7.38999983645433,
+      "upl_at_close": 73.1294,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "CRWV-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 15.36,
+      "avg_px": 48.05771484375,
+      "upl_at_close": 126.2943,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "BZ-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 263.0,
+      "avg_px": 85.1054752851711,
+      "upl_at_close": 80.071,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ACT-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 2391.0,
+      "avg_px": 0.0071900585529068,
+      "upl_at_close": -16.7834,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ETHW-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 4782.0,
+      "avg_px": 0.1157,
+      "upl_at_close": -3.5387,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "SOL-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.49,
+      "avg_px": 57.09214765100671,
+      "upl_at_close": -4.7648,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ETH-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 0.66,
+      "avg_px": 1413.55,
+      "upl_at_close": -10.0802,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "DOGE-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 3.56,
+      "avg_px": 0.0465326584269665,
+      "upl_at_close": -13.5719,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "COMP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 67.7,
+      "avg_px": 14.67,
+      "upl_at_close": 27.4185,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "BNB-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 48.0,
+      "avg_px": 429.11875,
+      "upl_at_close": -12.327,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ADA-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 14.3,
+      "avg_px": 0.120349530032978,
+      "upl_at_close": -22.0942,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "CRV-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 374.0,
+      "avg_px": 0.1494016765285999,
+      "upl_at_close": 4.4512,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "XRP-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 1.18,
+      "avg_px": 0.8326310798946445,
+      "upl_at_close": 4.2281,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "LINK-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 12.42,
+      "avg_px": 8.741100086689258,
+      "upl_at_close": 9.3535,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "CRO-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 309.0,
+      "avg_px": 0.0378875999042835,
+      "upl_at_close": 9.448,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ASML-USDT-SWAP",
+      "pos_side": "long",
+      "sz": 346.0,
+      "avg_px": 1449.5,
+      "upl_at_close": -4.3942,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "MET-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 27.0,
+      "avg_px": 0.1569264385736154,
+      "upl_at_close": -3.6649,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "H-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 4.3,
+      "avg_px": 0.01212,
+      "upl_at_close": 0.3298,
+      "closed_ok": true,
+      "pass": 1
+    },
+    {
+      "inst_id": "ETHW-USDT-SWAP",
+      "pos_side": "short",
+      "sz": 4782.0,
+      "avg_px": 0.1157,
+      "upl_at_close": -3.5387,
+      "closed_ok": true,
+      "pass": 2
+    }
+  ],
+  "v1_initial_equity_usdt": 5000.0,
+  "v1_net_deposits_usdt": 58745.36608,
+  "settled_equity_usdt": 62414.246562,
+  "v1_final_realized_pnl_usdt": -1331.119518,
+  "v2_engine1_initial_usdt": 31207.123281,
+  "v2_engine2_initial_usdt": 31207.123281,
+  "baseline_non_usdt_balances": {
+    "OKB": 100.0,
+    "ETH": 1.0
+  }
+}
