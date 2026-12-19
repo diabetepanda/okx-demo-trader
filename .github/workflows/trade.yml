@@ -2,11 +2,11 @@ name: OKX Demo Trader
 
 on:
   schedule:
-    - cron: "3,18,33,48 * * * *"
+    - cron: "10 */4 * * *"
   workflow_dispatch:
     inputs:
-      force_rescan:
-        description: "強制重掃最新已收盤 4H 與日線 K 線（僅手動觸發可用）"
+      force_initial:
+        description: "若引擎尚未建立初始部位，強制執行首次建倉（僅手動觸發可用）"
         required: false
         default: false
         type: boolean
@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore state from data branch
+      - name: Restore state and archive from data branch
         run: |
           if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
             git fetch origin data:data
@@ -52,24 +52,34 @@ jobs:
             if [ -d ../data-branch/state ]; then
               cp -r ../data-branch/state ./state
             fi
+            if [ -d ../data-branch/archive ]; then
+              cp -r ../data-branch/archive ./archive
+            fi
           else
             git worktree add --orphan -b data ../data-branch
           fi
 
-      - name: Run bot
+      - name: Run V2 Dual-Engine bot
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_rescan }}" = "true" ]; then
-            python -m bot.main --force-rescan
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_initial }}" = "true" ]; then
+            python -m bot.main --force-initial
           else
             python -m bot.main
           fi
 
-      - name: Publish state and website to data branch
+      - name: Publish state, archive, and website to data branch
         run: |
-          mkdir -p ../data-branch/state ../data-branch/data
-          cp -r ./state/. ../data-branch/state/
+          mkdir -p ../data-branch/state ../data-branch/data ../data-branch/archive
+          if [ -d ./state ]; then
+            cp -r ./state/. ../data-branch/state/
+          fi
+          if [ -d ./archive ]; then
+            cp -r ./archive/. ../data-branch/archive/
+          fi
           cp -r ./site/. ../data-branch/
-          cp -r ./data/. ../data-branch/data/
+          if [ -d ./data ]; then
+            cp -r ./data/. ../data-branch/data/
+          fi
           cd ../data-branch
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -78,7 +88,7 @@ jobs:
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "chore: update state and dashboard $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git commit -m "chore: update V2 state and dashboard $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           for i in 1 2 3; do
             if git push origin data; then
               exit 0

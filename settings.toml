@@ -1,75 +1,39 @@
+[v2]
+strategy_version = "v2"
+engine1_allocation = 0.50
+engine2_allocation = 0.50
+
 [account]
-# 單筆槓桿上限：BTC/ETH 為 10，其他幣種為 5
-btc_eth_leverage = 10
-default_leverage = 5
-# 風險參數（對齊 Signal Desk）
-subaccount_risk_pct = 0.01
-subaccount_max_risk_pct = 0.10
-subaccount_max_positions = 10
-subaccount_max_notional_mult = 5.0
-account_same_dir_max_risk_pct = 0.20
-taker_fee_rate = 0.0005
-slippage_bps = 1.0
+# OKX 永續合約設定槓桿上限（僅影響保證金預留，實際曝險由雙引擎目標波動率嚴格控制）
+btc_eth_leverage = 5
+default_leverage = 3
 
-[universe]
-top_n = 100
-min_listed_days = 30
-l2_symbols = ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "AVAX", "LINK", "LTC"]
-l4_symbols = ["BTC", "ETH"]
+[engine1]
+# 引擎一：OKX 永續合約每週強弱配對（50% 額度）
+pool_top_n = 40
+k_per_leg = 8
+inv_vol_cap_gross = 0.15
+vol_target_ann = 0.20
+lev_min = 0.30
+lev_max = 1.50
+rebalance_weekday_utc = 0
+rebalance_hour_utc = 4
+short_stop_loss_pct = 0.35
+extreme_funding_abs = 0.005
+short_neg_funding_thresh = -0.0003
 
-[allocations]
-S2 = 0.10
-S3 = 0.10
-L1 = 0.20
-L2 = 0.20
-L3 = 0.20
-L4 = 0.20
-
-[strategies.S2]
-timeframe = "4H"
-entry_lookback = 30
-exit_lookback = 10
-atr_period = 14
-atr_mult = 2.5
-max_hold_bars = 30
-
-[strategies.S3]
-timeframe = "1Dutc"
-sma_trend = 200
-rsi_period = 3
-rsi_entry = 10.0
-sma_exit = 5
-atr_period = 14
-atr_mult = 2.5
-max_hold_bars = 10
-
-[strategies.L1]
-timeframe = "1Dutc"
-entry_lookback = 55
-exit_lookback = 10
-atr_period = 14
-atr_mult = 3.0
-vol_target = 0.012
-
-[strategies.L2]
-timeframe = "1Dutc"
-entry_lookback = 55
-exit_lookback = 20
-atr_period = 14
-atr_mult = 3.0
-vol_target = 0.015
-
-[strategies.L3]
-timeframe = "1Dutc"
-lookback = 20
-top_n = 3
-atr_period = 14
-atr_mult = 3.0
-vol_target = 0.015
-
-[strategies.L4]
-timeframe = "1Dutc"
-sma_trend = 100
-atr_period = 20
-atr_mult = 5.0
-highest_close_lookback = 60
+[engine2]
+# 引擎二：OKX 現貨 50 日均線＋空手閒錢老幣期現套利（50% 額度）
+spot_top_n = 10
+spot_ma_days = 50
+spot_single_cap = 0.20
+spot_vol_target_ann = 0.20
+daily_check_hour_utc = 4
+buffer_pct = 0.10
+carry_max_cap = 0.80
+carry_max_slots = 5
+carry_min_listed_days = 180
+carry_entry_rate_8h = 0.00015
+carry_exit_rate_8h = 0.00005
+carry_drift_thresh = 0.20
+extreme_funding_abs = 0.005

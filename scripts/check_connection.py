@@ -1,4 +1,4 @@
-"""Read-only local connection & safety verification script."""
+"""Read-only local connection & safety verification script for OKX Demo Trader V2."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from bot.config import load_config
+from bot.market_data import OKXMarketDataFetcher
 from bot.okx_client import OKXAPIError, OKXClient
 from bot.safety import (
     SIMULATED_TRADING_HEADERS,
@@ -15,7 +16,6 @@ from bot.safety import (
     enforce_demo_mode,
     mask_secrets,
 )
-from bot.universe import build_universe
 
 
 def main() -> int:
@@ -26,7 +26,7 @@ def main() -> int:
     print(f"✅ 安全檢查：TRADING_MODE=demo，模擬盤標頭 {SIMULATED_TRADING_HEADERS} 已啟用")
 
     if not cfg.has_credentials():
-        print("❌ 尚未設定 OKX_API_KEY / OKX_API_SECRET / OKX_API_PASSPHRASE，請先填寫 .env")
+        print("❌ 尚未設定 OKX_API_KEY / OKX_API_SECRET / OKX_API_PASSPHRASE")
         return 1
 
     client = OKXClient(
@@ -35,24 +35,24 @@ def main() -> int:
         api_passphrase=cfg.api_passphrase,
         base_url=cfg.base_url,
         dry_run=True,
+        simulated_trading=True,
     )
 
     try:
         bal = client.get_balance("USDT")
-        total_eq = 0.0
+        usdt_eq = 0.0
         if bal:
-            total_eq = float(bal[0].get("totalEq") or 0.0)
-        print(f"✅ 模擬盤連線成功，USDT 權益：{total_eq:.2f} USDT")
+            for d in bal[0].get("details", []):
+                if d.get("ccy") == "USDT":
+                    usdt_eq = float(d.get("eq") or 0.0)
+        print(f"✅ 模擬盤連線成功，USDT 權益：{usdt_eq:.2f} USDT")
 
-        u_cfg = cfg.settings.get("universe", {})
-        universe = build_universe(
-            client=client,
-            top_n=int(u_cfg.get("top_n", 100)),
-            min_listed_days=int(u_cfg.get("min_listed_days", 30)),
-            l2_symbols=u_cfg.get("l2_symbols"),
-            l4_symbols=u_cfg.get("l4_symbols"),
+        fetcher = OKXMarketDataFetcher(client, max_workers=4)
+        snap = fetcher.build_market_snapshot(top_n=40, spot_top_n=10, kline_limit=10)
+        print(
+            f"✅ OKX V2 標的池就緒：Top 40 SWAP={len(snap['pool_top40'])} 檔，"
+            f"Top Spot 候選={len(snap['spot_top_candidates'])} 檔"
         )
-        print(f"✅ 前 100 名清單：{len(universe['top_100'])} 檔（L2={len(universe['l2'])} 檔、L4={len(universe['l4'])} 檔）")
         return 0
     except OKXAPIError as exc:
         safe_err = mask_secrets(str(exc), [cfg.api_key, cfg.api_secret, cfg.api_passphrase])

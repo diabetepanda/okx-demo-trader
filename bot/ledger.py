@@ -1,43 +1,38 @@
-"""State persistence for ledger.json, universe.json, and run_log.jsonl."""
+"""State persistence for V2 ledger.json, universe/snapshot metadata, and run_log.jsonl."""
 
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-STRATEGIES: tuple[str, ...] = ("S2", "S3", "L1", "L2", "L3", "L4")
-DEFAULT_ALLOCATIONS: dict[str, float] = {
-    "S2": 0.10,
-    "S3": 0.10,
-    "L1": 0.20,
-    "L2": 0.20,
-    "L3": 0.20,
-    "L4": 0.20,
-}
+from bot.engine1_weekly_ls import create_initial_engine1_state
+from bot.engine2_spot_carry import create_initial_engine2_state
+
+ENGINES: tuple[str, ...] = ("engine1", "engine2")
 
 
-def init_ledger(
+def init_v2_ledger(
     initial_equity_usdt: float,
-    allocations: dict[str, float] | None = None,
+    now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Create a fresh ledger initialized with OKX demo account equity."""
-    allocs = allocations or DEFAULT_ALLOCATIONS
-    subaccounts: dict[str, dict[str, Any]] = {}
-    for name in STRATEGIES:
-        ratio = float(allocs.get(name, DEFAULT_ALLOCATIONS[name]))
-        subaccounts[name] = {
-            "allocation": ratio,
-            "initial_equity": round(initial_equity_usdt * ratio, 6),
-            "realized_pnl": 0.0,
-        }
+    """Create a fresh V2 dual-engine ledger (50% Engine 1 / 50% Engine 2)."""
+    now = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    eq = float(initial_equity_usdt)
+    e1_init = round(eq * 0.5, 6)
+    e2_init = round(eq - e1_init, 6)
     return {
-        "version": 1,
-        "initial_equity_usdt": float(initial_equity_usdt),
+        "version": 2,
+        "strategy_version": "v2",
+        "initial_equity_usdt": eq,
         "position_mode_set": False,
-        "last_processed_bar": {"4H": 0, "1Dutc": 0},
-        "subaccounts": subaccounts,
-        "positions": [],
+        "baseline_spot_balances": {},
+        "v2_cutover": None,
+        "v1_archived_realized_pnl_usdt": 0.0,
+        "engine1": create_initial_engine1_state(e1_init, now_iso),
+        "engine2": create_initial_engine2_state(e2_init, now_iso),
         "closed_trades": [],
         "processed_cl_ord_ids": [],
         "dry_run_cl_ord_ids": [],
@@ -81,11 +76,3 @@ def record_cl_ord_id(ledger: dict[str, Any], cl_ord_id: str, max_keep: int = 200
         ids.append(cl_ord_id)
     if len(ids) > max_keep:
         ledger["processed_cl_ord_ids"] = ids[-max_keep:]
-
-
-def record_dry_run_cl_ord_id(ledger: dict[str, Any], cl_ord_id: str, max_keep: int = 2000) -> None:
-    ids: list[str] = ledger.setdefault("dry_run_cl_ord_ids", [])
-    if cl_ord_id not in ids:
-        ids.append(cl_ord_id)
-    if len(ids) > max_keep:
-        ledger["dry_run_cl_ord_ids"] = ids[-max_keep:]

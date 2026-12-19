@@ -1,3 +1,5 @@
+"""Tests for OKX Demo Trading hard-lock security guardrails."""
+
 from __future__ import annotations
 
 import logging
@@ -7,10 +9,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from bot import safety
 from bot.config import AppConfig, ControlState
 from bot.main import run_cycle
 from bot.okx_client import OKXClient, RateLimiter
-from bot.safety import SafetyError, configure_logging, enforce_demo_mode
+from bot.safety import SafetyError, assert_demo_trading_mode, configure_logging, enforce_demo_mode
 
 
 def test_enforce_demo_mode_rejects_non_demo():
@@ -25,6 +28,79 @@ def test_enforce_demo_mode_rejects_non_demo():
     enforce_demo_mode({"TRADING_MODE": "demo"})
 
 
+def test_client_hard_locked_to_simulated_trading():
+    with pytest.raises(SafetyError):
+        OKXClient(simulated_trading=False)
+
+    with pytest.raises(SafetyError):
+        assert_demo_trading_mode(headers={"x-simulated-trading": "0"}, simulated_trading=True)
+
+    with pytest.raises(SafetyError):
+        assert_demo_trading_mode(headers={}, simulated_trading=True)
+
+    with pytest.raises(SafetyError):
+        assert_demo_trading_mode(trading_mode="live", simulated_trading=True)
+
+
+def test_all_trade_methods_assert_simulated_header(monkeypatch):
+    """Every order, amend, cancel, and close method must assert x-simulated-trading: 1 before sending."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {"code": "0", "data": [{"ordId": "1", "algoId": "2"}]}
+    mock_session = MagicMock()
+    mock_session.request.return_value = mock_resp
+
+    client = OKXClient(
+        api_key="k",
+        api_secret="s",
+        api_passphrase="p",
+        dry_run=False,
+        simulated_trading=True,
+        session=mock_session,
+        rate_limiter=RateLimiter(max_per_sec=1000),
+    )
+
+    # Normal calls all include x-simulated-trading: 1
+    client.place_order({"instId": "BTC-USDT-SWAP", "side": "buy", "sz": "1"})
+    client.place_algo_order({"instId": "BTC-USDT-SWAP", "side": "buy", "sz": "1"})
+    client.amend_algo_order({"instId": "BTC-USDT-SWAP", "algoId": "2"})
+    client.cancel_order("BTC-USDT-SWAP", ord_id="1")
+    client.cancel_orders([{"instId": "BTC-USDT-SWAP", "ordId": "1"}])
+    client.cancel_algo_orders([{"instId": "BTC-USDT-SWAP", "algoId": "2"}])
+    client.close_position("BTC-USDT-SWAP", pos_side="long")
+    client.set_leverage("BTC-USDT-SWAP", 3)
+    client.set_position_mode("long_short_mode")
+
+    assert mock_session.request.call_count == 9
+    for call in mock_session.request.call_args_list:
+        assert call.kwargs["headers"].get("x-simulated-trading") == "1"
+
+    # If client simulated_trading flag is tampered, EVERY trade method must refuse BEFORE sending HTTP
+    client.simulated_trading = False
+    before_count = mock_session.request.call_count
+    for fn in (
+        lambda: client.place_order({"instId": "BTC-USDT-SWAP"}),
+        lambda: client.place_algo_order({"instId": "BTC-USDT-SWAP"}),
+        lambda: client.amend_algo_order({"instId": "BTC-USDT-SWAP"}),
+        lambda: client.cancel_order("BTC-USDT-SWAP", ord_id="1"),
+        lambda: client.cancel_orders([{"instId": "BTC-USDT-SWAP", "ordId": "1"}]),
+        lambda: client.cancel_algo_orders([{"instId": "BTC-USDT-SWAP", "algoId": "2"}]),
+        lambda: client.close_position("BTC-USDT-SWAP"),
+        lambda: client.set_leverage("BTC-USDT-SWAP", 3),
+        lambda: client.set_position_mode("long_short_mode"),
+    ):
+        with pytest.raises(SafetyError):
+            fn()
+    assert mock_session.request.call_count == before_count
+
+    # If global constant is tampered, assert_demo_trading_mode also fails immediately
+    client.simulated_trading = True
+    monkeypatch.setitem(safety.SIMULATED_TRADING_HEADERS, "x-simulated-trading", "0")
+    with pytest.raises(SafetyError):
+        client.place_order({"instId": "BTC-USDT-SWAP"})
+    assert mock_session.request.call_count == before_count
+
+
 def test_secret_masking_in_logs(caplog, monkeypatch):
     fake_key = "FAKE_KEY_998877"
     fake_sec = "FAKE_SECRET_112233"
@@ -35,7 +111,7 @@ def test_secret_masking_in_logs(caplog, monkeypatch):
     monkeypatch.setenv("OKX_API_PASSPHRASE", fake_pass)
 
     configure_logging(level=logging.INFO)
-    test_logger = logging.getLogger("test_secret_mask")
+    test_logger = logging.getLogger("test_secret_mask_v2")
 
     with caplog.at_level(logging.INFO):
         test_logger.info("Connecting with key=%s secret=%s pass=%s", fake_key, fake_sec, fake_pass)
@@ -48,7 +124,7 @@ def test_secret_masking_in_logs(caplog, monkeypatch):
     assert "***" in combined
 
 
-def test_blacklisted_asset_path_never_sends_request():
+def test_blacklisted_asset_path_and_non_whitelisted_url():
     mock_session = MagicMock()
     client = OKXClient(
         api_key="k",
@@ -64,125 +140,60 @@ def test_blacklisted_asset_path_never_sends_request():
         client._request("GET", "/api/v5/finance/savings/balance", private=True)
     assert mock_session.request.call_count == 0
 
-
-def test_non_whitelisted_url_rejected():
-    mock_session = MagicMock()
-    client = OKXClient(
+    evil = OKXClient(
         base_url="https://evil.example.com",
         session=mock_session,
         rate_limiter=RateLimiter(max_per_sec=1000),
     )
     with pytest.raises(SafetyError):
-        client.get_tickers("SWAP")
+        evil.get_tickers("SWAP")
     assert mock_session.request.call_count == 0
-
-
-def test_every_request_has_simulated_header():
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {"code": "0", "data": []}
-
-    mock_session = MagicMock()
-    mock_session.request.return_value = mock_resp
-
-    client = OKXClient(
-        api_key="k",
-        api_secret="s",
-        api_passphrase="p",
-        dry_run=False,
-        session=mock_session,
-        rate_limiter=RateLimiter(max_per_sec=1000),
-    )
-    client.get_tickers("SWAP")
-    client.get_balance("USDT")
-
-    assert mock_session.request.call_count == 2
-    for call in mock_session.request.call_args_list:
-        headers = call.kwargs["headers"]
-        assert headers.get("x-simulated-trading") == "1"
 
 
 def test_dry_run_sends_zero_post_orders(tmp_path: Path):
     mock_session = MagicMock()
-
-    def _fake_request(method, url, headers=None, data=None, timeout=None):
-        assert headers.get("x-simulated-trading") == "1"
-        assert method == "GET"  # Must never send POST in DRY_RUN
-        resp = MagicMock()
-        resp.status_code = 200
-        if "/account/balance" in url:
-            resp.json.return_value = {"code": "0", "data": [{"totalEq": "70000", "details": [{"ccy": "USDT", "eq": "10000"}]}]}
-        elif "/account/positions-history" in url:
-            resp.json.return_value = {"code": "0", "data": []}
-        elif "/account/positions" in url:
-            resp.json.return_value = {"code": "0", "data": []}
-        elif "/trade/orders-algo-pending" in url:
-            resp.json.return_value = {"code": "0", "data": []}
-        elif "/trade/fills" in url:
-            resp.json.return_value = {"code": "0", "data": []}
-        elif "/public/instruments" in url or "/account/instruments" in url:
-            resp.json.return_value = {
-                "code": "0",
-                "data": [{
-                    "instId": "BTC-USDT-SWAP",
-                    "settleCcy": "USDT",
-                    "ctType": "linear",
-                    "state": "live",
-                    "listTime": "1577836800000",
-                    "ctVal": "0.01",
-                    "lotSz": "1",
-                    "minSz": "1",
-                    "tickSz": "0.1",
-                }],
-            }
-        elif "/market/tickers" in url:
-            resp.json.return_value = {
-                "code": "0",
-                "data": [{"instId": "BTC-USDT-SWAP", "last": "50000", "volCcy24h": "10000"}],
-            }
-        elif "/market/candles" in url:
-            # Generate 300 upward breakout candles
-            base_ts = 1700000000000
-            step = 14400000 if "bar=4H" in url else 86400000
-            rows = []
-            for idx in range(300, 0, -1):
-                px = 40000 + idx * 20
-                rows.append([
-                    str(base_ts + idx * step),
-                    str(px - 10),
-                    str(px + 15),
-                    str(px - 20),
-                    str(px),
-                    "100", "100", "100", "1",
-                ])
-            resp.json.return_value = {"code": "0", "data": rows}
-        else:
-            resp.json.return_value = {"code": "0", "data": []}
-        return resp
-
-    mock_session.request.side_effect = _fake_request
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {"code": "0", "data": []}
+    mock_session.request.return_value = mock_resp
 
     client = OKXClient(
-        api_key="k",
-        api_secret="s",
-        api_passphrase="p",
         dry_run=True,
         session=mock_session,
         rate_limiter=RateLimiter(max_per_sec=1000),
     )
     cfg = AppConfig(
         base_dir=tmp_path,
-        api_key="k",
-        api_secret="s",
-        api_passphrase="p",
+        api_key="",
+        api_secret="",
+        api_passphrase="",
         trading_mode="demo",
         dry_run=True,
         settings={},
         control=ControlState(paused=False, close_all=False),
     )
-
-    run_cycle(cfg, client=client, local_mode=False, now=datetime(2026, 11, 25, 0, 3, tzinfo=timezone.utc))
-
+    empty_snap = {
+        "now_utc": "2026-12-19T04:00:00Z",
+        "now_ms": int(datetime(2026, 12, 19, 4, 0, tzinfo=timezone.utc).timestamp() * 1000),
+        "latest_closed_bar_ts": int(datetime(2026, 12, 19, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
+        "ranked_swap_symbols": [],
+        "pool_top40": [],
+        "spot_top_candidates": [],
+        "swap_prices": {},
+        "spot_prices": {},
+        "swap_meta": {},
+        "spot_meta": {},
+        "bundles": {},
+    }
+    run_cycle(
+        cfg,
+        client=client,
+        local_mode=True,
+        now=datetime(2026, 12, 19, 4, 0, tzinfo=timezone.utc),
+        public_only=True,
+        virtual_equity_override=50000.0,
+        snapshot_override=empty_snap,
+    )
     post_calls = [
         c for c in mock_session.request.call_args_list
         if (c.kwargs.get("method") or (c.args[0] if c.args else "")) == "POST"

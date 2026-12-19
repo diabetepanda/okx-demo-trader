@@ -6,4 +6,5 @@ __pycache__/
 local_output/
 state/
 data/
+archive/
 .DS_Store

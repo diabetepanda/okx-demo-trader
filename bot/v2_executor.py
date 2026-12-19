@@ -1,0 +1,1559 @@
+"""OKX Demo Trading V2 Executor: V1->V2 migration, 4h SL patrol, Engine 1 & Engine 2 live execution."""
+
+from __future__ import annotations
+
+import copy
+import logging
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+from bot.engine1_weekly_ls import (
+    SHORT_STOP_LOSS_PCT,
+    create_initial_engine1_state,
+    rebalance_unscaled_1x_reference,
+)
+from bot.engine2_spot_carry import (
+    assert_engine2_margin_utilization,
+    create_initial_engine2_state,
+    update_unscaled_spot_1x_positions,
+)
+from bot.ledger import record_cl_ord_id, save_json
+from bot.okx_client import OKXAPIError, OKXClient
+from bot.sizing import (
+    calc_short_stop_loss_price,
+    format_price_str,
+    format_size_str,
+    get_leverage_cap,
+    round_size_to_lot,
+)
+
+logger = logging.getLogger(__name__)
+TAIPEI_TZ = timezone(timedelta(hours=8))
+
+
+def _make_cl_id(prefix: str, inst_id: str, tag: str) -> str:
+    coin = inst_id.split("-")[0]
+    raw = f"{prefix}{coin}{tag}"
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", raw)
+    return cleaned[:32]
+
+
+def _extract_all_balances(balance_data: list[dict[str, Any]]) -> tuple[float, float, dict[str, dict[str, float]]]:
+    """Return (usdt_eq, usdt_upl, ccy_map) from OKX /account/balance."""
+    usdt_eq = 0.0
+    usdt_upl = 0.0
+    ccy_map: dict[str, dict[str, float]] = {}
+    if not balance_data:
+        return usdt_eq, usdt_upl, ccy_map
+    for d in balance_data[0].get("details", []):
+        ccy = str(d.get("ccy") or "")
+        if not ccy:
+            continue
+        eq = float(d.get("eq") or 0.0)
+        upl = float(d.get("upl") or 0.0)
+        avail = float(d.get("availBal") or d.get("availEq") or d.get("cashBal") or 0.0)
+        cash = float(d.get("cashBal") or 0.0)
+        ccy_map[ccy] = {"eq": eq, "upl": upl, "avail": avail, "cash": cash}
+        if ccy == "USDT":
+            usdt_eq = eq
+            usdt_upl = upl
+    return usdt_eq, usdt_upl, ccy_map
+
+
+def _poll_order_fill(
+    client: OKXClient,
+    inst_id: str,
+    ord_id: str,
+    cl_ord_id: Optional[str],
+    ref_price: float,
+    max_attempts: int = 5,
+    sleep_sec: float = 0.8,
+) -> dict[str, Any]:
+    """Query OKX order fill details with retries for asynchronous demo fills."""
+    avg_px = ref_price
+    filled_sz = 0.0
+    fee = 0.0
+    fee_ccy = ""
+    fill_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+    state = ""
+
+    for attempt in range(max_attempts):
+        try:
+            info = client.get_order(inst_id, ord_id=ord_id or None, cl_ord_id=cl_ord_id)
+            if info:
+                row = info[0]
+                state = str(row.get("state") or "").lower()
+                acc_raw = row.get("accFillSz")
+                acc_sz = float(acc_raw) if acc_raw not in (None, "") else 0.0
+                if acc_sz > 0:
+                    avg_px = float(row.get("avgPx") or ref_price)
+                    filled_sz = acc_sz
+                    fee = abs(float(row.get("fee") or 0.0))
+                    fee_ccy = str(row.get("feeCcy") or "")
+                    if row.get("fillTime"):
+                        fill_ts = int(row["fillTime"])
+                    if state in ("filled", "canceled"):
+                        break
+                if state == "canceled" and acc_sz <= 0:
+                    break
+        except OKXAPIError as exc:
+            logger.warning("查詢訂單成交詳情失敗 %s %s：%s", inst_id, ord_id, exc)
+        if attempt < max_attempts - 1:
+            time.sleep(sleep_sec)
+
+    return {
+        "ord_id": ord_id,
+        "state": state,
+        "filled_sz": filled_sz,
+        "avg_px": avg_px,
+        "fee": fee,
+        "fee_ccy": fee_ccy,
+        "fill_ts": fill_ts,
+    }
+
+
+def _place_swap_market_order(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    inst_id: str,
+    side: str,
+    pos_side: str,
+    sz: float,
+    ref_price: float,
+    reduce_only: bool,
+    cl_ord_id: str,
+    dry_run: bool,
+    tag_info: dict[str, Any],
+) -> Optional[dict[str, Any]]:
+    """Send one OKX USDT-SWAP market order (or record DRY_RUN)."""
+    sz_str = format_size_str(sz)
+    if float(sz_str) <= 0:
+        return None
+
+    if dry_run:
+        rec = {
+            "ts": int(datetime.now(timezone.utc).timestamp() * 1000),
+            "inst_id": inst_id,
+            "inst_type": "SWAP",
+            "side": side,
+            "pos_side": pos_side,
+            "sz": float(sz_str),
+            "ref_price": ref_price,
+            "reduce_only": reduce_only,
+            "cl_ord_id": cl_ord_id,
+            **tag_info,
+        }
+        ledger.setdefault("dry_run_orders", []).append(rec)
+        ledger["dry_run_orders"] = ledger["dry_run_orders"][-300:]
+        return {
+            "ord_id": "DRY_RUN",
+            "state": "filled",
+            "filled_sz": float(sz_str),
+            "avg_px": ref_price,
+            "fee": 0.0,
+            "fee_ccy": "USDT",
+            "fill_ts": rec["ts"],
+        }
+
+    body: dict[str, Any] = {
+        "instId": inst_id,
+        "tdMode": "cross",
+        "side": side,
+        "posSide": pos_side,
+        "ordType": "market",
+        "sz": sz_str,
+        "clOrdId": cl_ord_id,
+    }
+    if reduce_only:
+        body["reduceOnly"] = True
+
+    res = client.place_order(body)
+    ord_id = str(res[0].get("ordId") or "") if res else ""
+    record_cl_ord_id(ledger, cl_ord_id)
+    return _poll_order_fill(client, inst_id, ord_id, cl_ord_id, ref_price)
+
+
+def _place_spot_market_order(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    spot_id: str,
+    side: str,
+    qty: float,
+    ref_price: float,
+    cl_ord_id: str,
+    dry_run: bool,
+    tag_info: dict[str, Any],
+) -> Optional[dict[str, Any]]:
+    """Send one OKX SPOT cash market order with tgtCcy='base_ccy' (or record DRY_RUN)."""
+    qty_str = format_size_str(qty)
+    if float(qty_str) <= 0:
+        return None
+
+    if dry_run:
+        rec = {
+            "ts": int(datetime.now(timezone.utc).timestamp() * 1000),
+            "inst_id": spot_id,
+            "inst_type": "SPOT",
+            "side": side,
+            "pos_side": "spot",
+            "sz": float(qty_str),
+            "ref_price": ref_price,
+            "cl_ord_id": cl_ord_id,
+            **tag_info,
+        }
+        ledger.setdefault("dry_run_orders", []).append(rec)
+        ledger["dry_run_orders"] = ledger["dry_run_orders"][-300:]
+        return {
+            "ord_id": "DRY_RUN",
+            "state": "filled",
+            "filled_sz": float(qty_str),
+            "net_base_qty": float(qty_str),
+            "avg_px": ref_price,
+            "fee": 0.0,
+            "fee_ccy": "USDT",
+            "fill_ts": rec["ts"],
+        }
+
+    body: dict[str, Any] = {
+        "instId": spot_id,
+        "tdMode": "cash",
+        "side": side,
+        "ordType": "market",
+        "tgtCcy": "base_ccy",
+        "sz": qty_str,
+        "clOrdId": cl_ord_id,
+    }
+    try:
+        res = client.place_order(body)
+    except OKXAPIError as exc:
+        # Fallback to quote_ccy on SPOT BUY if OKX rejects large base qty (e.g., meme coins)
+        if side == "buy" and ref_price > 0 and any(c in str(exc) for c in ("51006", "51121", "51020")):
+            quote_amt = round(float(qty_str) * ref_price, 2)
+            fallback_cl_id = _make_cl_id("Q", spot_id, cl_ord_id[-12:])
+            body_quote = {
+                "instId": spot_id,
+                "tdMode": "cash",
+                "side": "buy",
+                "ordType": "market",
+                "tgtCcy": "quote_ccy",
+                "sz": format_price_str(quote_amt),
+                "clOrdId": fallback_cl_id,
+            }
+            logger.warning("現貨買單 %s 改以 quote_ccy (%.2f USDT) 重送：%s", spot_id, quote_amt, exc)
+            res = client.place_order(body_quote)
+            cl_ord_id = fallback_cl_id
+        else:
+            raise
+    ord_id = str(res[0].get("ordId") or "") if res else ""
+    record_cl_ord_id(ledger, cl_ord_id)
+    fill = _poll_order_fill(client, spot_id, ord_id, cl_ord_id, ref_price)
+    base_ccy = spot_id.split("-")[0]
+    net_qty = float(fill["filled_sz"])
+    # On OKX Spot BUY, fees are deducted in base currency
+    if side == "buy" and fill.get("fee_ccy") == base_ccy and fill.get("fee", 0.0) > 0:
+        net_qty = max(0.0, net_qty - float(fill["fee"]))
+    fill["net_base_qty"] = net_qty
+    return fill
+
+
+def ensure_position_mode(client: OKXClient, ledger: dict[str, Any], dry_run: bool) -> bool:
+    """Ensure OKX account uses long_short_mode (Hedge Mode)."""
+    if ledger.get("position_mode_set"):
+        return True
+    if dry_run:
+        return True
+    try:
+        client.set_position_mode("long_short_mode")
+        ledger["position_mode_set"] = True
+        logger.info("已確認 OKX 雙向持倉模式 (long_short_mode)")
+        return True
+    except OKXAPIError as exc:
+        logger.warning("設定 long_short_mode 回傳訊息（若已在該模式可忽略）：%s", exc)
+        # OKX returns 59000 if already in mode with open positions; keep proceeding if mode already active
+        if "59000" in str(exc):
+            return False
+        ledger["position_mode_set"] = True
+        return True
+
+
+def _cancel_all_open_orders_and_algos(client: OKXClient) -> dict[str, int]:
+    """Cancel ALL pending regular orders and algo orders on SWAP and SPOT."""
+    cancelled_orders = 0
+    cancelled_algos = 0
+
+    for inst_type in ("SWAP", "SPOT"):
+        try:
+            pending = client.get_pending_orders(inst_type)
+        except OKXAPIError as exc:
+            logger.warning("查詢 %s 掛單失敗：%s", inst_type, exc)
+            pending = []
+        for o in pending:
+            inst_id = str(o.get("instId") or "")
+            ord_id = str(o.get("ordId") or "")
+            if inst_id and ord_id:
+                try:
+                    client.cancel_order(inst_id, ord_id=ord_id)
+                    cancelled_orders += 1
+                except OKXAPIError as exc:
+                    logger.warning("撤銷掛單失敗 %s %s：%s", inst_id, ord_id, exc)
+
+    for ord_type in ("conditional", "trigger", "oco", "move_order_stop"):
+        try:
+            algos = client.get_pending_algos(ord_type=ord_type, inst_type="SWAP")
+        except OKXAPIError:
+            algos = []
+        batch: list[dict[str, str]] = []
+        for a in algos:
+            aid = str(a.get("algoId") or "")
+            iid = str(a.get("instId") or "")
+            if aid and iid:
+                batch.append({"algoId": aid, "instId": iid})
+        for i in range(0, len(batch), 10):
+            chunk = batch[i : i + 10]
+            try:
+                client.cancel_algo_orders(chunk)
+                cancelled_algos += len(chunk)
+            except OKXAPIError as exc:
+                logger.warning("批次撤銷條件單失敗 (%s)：%s", ord_type, exc)
+
+    return {"cancelled_orders": cancelled_orders, "cancelled_algos": cancelled_algos}
+
+
+def migrate_v1_to_v2(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    archive_dir: Path,
+    now_utc: datetime,
+    dry_run: bool,
+    fallback_equity: float = 0.0,
+) -> dict[str, Any]:
+    """One-time smooth V1 -> V2 cutover:
+      1. Cancel ALL pending V1 orders & algo stop-losses on OKX Demo.
+      2. Market-close ALL open V1 SWAP positions on OKX Demo.
+      3. Read actual settled OKX USDT equity + baseline non-USDT spot balances.
+      4. Save V1 ledger & settlement snapshot to `archive/v1/`.
+      5. Upgrade ledger in-place to `strategy_version = 'v2'`, preserving full continuous
+         `equity_history` and `cash_flows` (NEVER resets TWR), allocating 50% / 50% to Engine 1 & Engine 2.
+    """
+    now = now_utc.astimezone(timezone.utc)
+    now_ms = int(now.timestamp() * 1000)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    now_tpe = now.astimezone(TAIPEI_TZ).strftime("%Y-%m-%d %H:%M:%S (台北時間)")
+
+    v1_snapshot_copy = copy.deepcopy(ledger)
+    cancel_stats = {"cancelled_orders": 0, "cancelled_algos": 0}
+    closed_v1_positions: list[dict[str, Any]] = []
+    baseline_spot: dict[str, float] = {}
+
+    if not dry_run:
+        logger.info("開始執行一次性 V1 → V2 平滑切換：撤銷所有舊掛單並平清所有 V1 部位...")
+        cancel_stats = _cancel_all_open_orders_and_algos(client)
+
+        # Close all live SWAP positions (up to 2 passes to ensure completely flat)
+        for attempt in range(2):
+            live_pos = client.get_positions("SWAP")
+            open_live = [p for p in live_pos if abs(float(p.get("pos") or 0.0)) > 0]
+            if not open_live:
+                break
+            for p in open_live:
+                inst_id = str(p.get("instId") or "")
+                raw_pos = float(p.get("pos") or 0.0)
+                abs_sz = abs(raw_pos)
+                pos_side = str(p.get("posSide") or "")
+                mgn_mode = str(p.get("mgnMode") or "cross")
+                avg_px = float(p.get("avgPx") or 0.0)
+                upl = float(p.get("upl") or 0.0)
+                closed_ok = False
+                try:
+                    client.close_position(
+                        inst_id=inst_id,
+                        mgn_mode=mgn_mode,
+                        pos_side=pos_side if pos_side in ("long", "short") else None,
+                        auto_cxl=True,
+                    )
+                    closed_ok = True
+                except OKXAPIError as exc:
+                    logger.warning("close_position 失敗 %s %s，改用 reduceOnly 市價平倉：%s", inst_id, pos_side, exc)
+                    close_side = "sell" if (pos_side == "long" or (pos_side == "net" and raw_pos > 0)) else "buy"
+                    try:
+                        body: dict[str, Any] = {
+                            "instId": inst_id,
+                            "tdMode": mgn_mode,
+                            "side": close_side,
+                            "ordType": "market",
+                            "sz": format_size_str(abs_sz),
+                            "reduceOnly": True,
+                        }
+                        if pos_side in ("long", "short"):
+                            body["posSide"] = pos_side
+                        client.place_order(body)
+                        closed_ok = True
+                    except OKXAPIError as exc2:
+                        logger.error("V1 部位市價平倉失敗 %s %s：%s", inst_id, pos_side, exc2)
+
+                closed_v1_positions.append(
+                    {
+                        "inst_id": inst_id,
+                        "pos_side": pos_side,
+                        "sz": abs_sz,
+                        "avg_px": avg_px,
+                        "upl_at_close": round(upl, 4),
+                        "closed_ok": closed_ok,
+                        "pass": attempt + 1,
+                    }
+                )
+            time.sleep(2.0)
+
+        # Read actual settled OKX balance after closing all V1 positions
+        bal_data = client.get_balance("")
+        settled_usdt_eq, _, ccy_map = _extract_all_balances(bal_data)
+        for ccy, info in ccy_map.items():
+            if ccy != "USDT" and info["eq"] > 0:
+                baseline_spot[ccy] = info["eq"]
+    else:
+        settled_usdt_eq = fallback_equity
+        if settled_usdt_eq <= 0:
+            eq_hist = ledger.get("equity_history", [])
+            settled_usdt_eq = float(eq_hist[-1]["equity"]) if eq_hist else float(ledger.get("initial_equity_usdt") or 10000.0)
+        for p in ledger.get("positions", []):
+            closed_v1_positions.append(
+                {
+                    "inst_id": p.get("inst_id"),
+                    "pos_side": p.get("pos_side"),
+                    "sz": p.get("sz"),
+                    "dry_run_simulated_close": True,
+                }
+            )
+
+    e1_init = round(settled_usdt_eq * 0.5, 6)
+    e2_init = round(settled_usdt_eq - e1_init, 6)
+
+    v1_initial_eq = float(ledger.get("initial_equity_usdt") or settled_usdt_eq)
+    net_deposits = sum(float(c.get("amount_usdt") or 0.0) for c in ledger.get("cash_flows", []))
+    v1_final_realized = round(settled_usdt_eq - v1_initial_eq - net_deposits, 6)
+
+    settlement_snapshot = {
+        "cutover_ts_ms": now_ms,
+        "cutover_utc": now_iso,
+        "cutover_tpe": now_tpe,
+        "dry_run": dry_run,
+        "cancelled_orders_count": cancel_stats["cancelled_orders"],
+        "cancelled_algos_count": cancel_stats["cancelled_algos"],
+        "closed_v1_positions_count": len(closed_v1_positions),
+        "closed_v1_positions": closed_v1_positions,
+        "v1_initial_equity_usdt": round(v1_initial_eq, 6),
+        "v1_net_deposits_usdt": round(net_deposits, 6),
+        "settled_equity_usdt": round(settled_usdt_eq, 6),
+        "v1_final_realized_pnl_usdt": v1_final_realized,
+        "v2_engine1_initial_usdt": e1_init,
+        "v2_engine2_initial_usdt": e2_init,
+        "baseline_non_usdt_balances": baseline_spot,
+    }
+
+    if not dry_run:
+        v1_arch_dir = archive_dir / "v1"
+        save_json(v1_arch_dir / "v1_ledger_final.json", v1_snapshot_copy)
+        save_json(v1_arch_dir / "v1_settlement_snapshot.json", settlement_snapshot)
+        logger.info("已封存 V1 結算快照至 %s (結算權益=%.2f USDT)", v1_arch_dir, settled_usdt_eq)
+
+    # Tag existing V1 equity points as phase="v1" without deleting or modifying any history
+    eq_hist = ledger.setdefault("equity_history", [])
+    for pt in eq_hist:
+        pt.setdefault("phase", "v1")
+    eq_hist.append(
+        {
+            "ts": now_ms,
+            "equity": round(settled_usdt_eq, 4),
+            "phase": "v2",
+            "event": "v1_to_v2",
+        }
+    )
+
+    # Tag old V1 closed trades so V2 history stays clean while preserving archive
+    old_trades = ledger.get("closed_trades", [])
+    for t in old_trades:
+        t.setdefault("phase", "v1")
+
+    ledger["version"] = 2
+    ledger["strategy_version"] = "v2"
+    ledger["baseline_spot_balances"] = baseline_spot
+    ledger["v2_cutover"] = {
+        "ts": now_ms,
+        "utc": now_iso,
+        "time_tpe": now_tpe,
+        "settled_equity_usdt": round(settled_usdt_eq, 4),
+        "engine1_initial_usdt": round(e1_init, 4),
+        "engine2_initial_usdt": round(e2_init, 4),
+        "closed_v1_positions_count": len(closed_v1_positions),
+    }
+    ledger["v1_archived_realized_pnl_usdt"] = v1_final_realized
+    ledger["engine1"] = create_initial_engine1_state(e1_init, now_iso)
+    ledger["engine2"] = create_initial_engine2_state(e2_init, now_iso)
+    # Remove legacy V1 active structures from top level (full copy already archived in archive/v1/)
+    ledger["positions"] = []
+    ledger.pop("subaccounts", None)
+    ledger.pop("last_processed_bar", None)
+    ledger["last_equity_snapshot"] = {
+        "ts": now_ms,
+        "equity": round(settled_usdt_eq, 6),
+        "realized_pnl": round(v1_final_realized, 6),
+        "unrealized_pnl": 0.0,
+    }
+
+    return settlement_snapshot
+
+
+def place_or_verify_short_sl(
+    client: OKXClient,
+    pos: dict[str, Any],
+    tick_sz: float,
+    pending_algos: list[dict[str, Any]],
+    dry_run: bool,
+    tag_suffix: str,
+) -> dict[str, Any]:
+    """Ensure Engine 1 SHORT position has an active -35% conditional SL on OKX Demo."""
+    inst_id = pos["inst_id"]
+    sz = float(pos["sz"])
+    entry_px = float(pos["entry_price"])
+    sl_px = calc_short_stop_loss_price(entry_px, tick_sz, SHORT_STOP_LOSS_PCT)
+    sl_px_str = format_price_str(sl_px)
+    pos["stop_loss"] = sl_px
+
+    if dry_run:
+        pos["algo_id"] = "DRY_RUN_SL"
+        pos["sl_verified"] = True
+        return {"status": "dry_run", "inst_id": inst_id, "stop_loss": sl_px, "sz": sz}
+
+    # Check if a matching conditional SL algo order already exists on OKX
+    existing_algo_id = str(pos.get("algo_id") or "")
+    for a in pending_algos:
+        if a.get("instId") != inst_id:
+            continue
+        if str(a.get("posSide") or "") != "short":
+            continue
+        a_sz = float(a.get("sz") or 0.0)
+        a_sl = float(a.get("slTriggerPx") or 0.0)
+        if abs(a_sz - sz) <= max(1e-6, sz * 0.01) and a_sl > 0 and abs(a_sl - sl_px) / sl_px <= 0.01:
+            pos["algo_id"] = str(a.get("algoId") or existing_algo_id)
+            pos["sl_verified"] = True
+            return {"status": "verified", "inst_id": inst_id, "algo_id": pos["algo_id"], "stop_loss": a_sl, "sz": a_sz}
+
+    # Cancel stale algo order if we had one on record
+    if existing_algo_id and existing_algo_id != "DRY_RUN_SL":
+        try:
+            client.cancel_algo_orders([{"algoId": existing_algo_id, "instId": inst_id}])
+        except OKXAPIError:
+            pass
+
+    algo_cl_id = _make_cl_id("V2SL", inst_id, tag_suffix)
+    body = {
+        "instId": inst_id,
+        "tdMode": "cross",
+        "side": "buy",
+        "posSide": "short",
+        "ordType": "conditional",
+        "sz": format_size_str(sz),
+        "reduceOnly": True,
+        "slTriggerPx": sl_px_str,
+        "slOrdPx": "-1",
+        "slTriggerPxType": "last",
+        "algoClOrdId": algo_cl_id,
+    }
+    res = client.place_algo_order(body)
+    algo_id = str(res[0].get("algoId") or "") if res else ""
+    pos["algo_id"] = algo_id
+    pos["algo_cl_ord_id"] = algo_cl_id
+    pos["sl_verified"] = bool(algo_id)
+    logger.info("已掛載引擎一空單 -35%% 硬停損：%s sz=%s 觸發價=%s algoId=%s", inst_id, format_size_str(sz), sl_px_str, algo_id)
+    return {"status": "placed", "inst_id": inst_id, "algo_id": algo_id, "stop_loss": sl_px, "sz": sz}
+
+
+def reconcile_v2_and_patrol_stops(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    snapshot: dict[str, Any],
+    now_utc: datetime,
+    dry_run: bool,
+    errors: list[str],
+) -> dict[str, Any]:
+    """Every 4h patrol:
+      - Reconcile Engine 1 positions against live OKX SWAP positions.
+      - Detect SHORT -35% SL triggers (record exit, do NOT re-open mid-week!).
+      - Verify & re-attach missing SHORT -35% conditional stop-loss orders.
+      - Reconcile Engine 2 Carry & Spot positions cleanly.
+    """
+    e1 = ledger["engine1"]
+    e2 = ledger["engine2"]
+    now_ms = int(now_utc.timestamp() * 1000)
+    swap_meta_map: dict[str, dict[str, Any]] = snapshot.get("swap_meta", {})
+    swap_prices: dict[str, float] = snapshot.get("swap_prices", {})
+
+    if dry_run:
+        return {"reconciled_stopped": 0, "sl_checked": 0, "sl_reattached": 0}
+
+    okx_positions = client.get_positions("SWAP")
+    pending_algos = client.get_pending_algos("conditional", "SWAP")
+    fills = client.get_fills("SWAP", limit=100)
+    pos_history = client.get_positions_history("SWAP", limit=100)
+
+    live_swap_map: dict[tuple[str, str], float] = {}
+    for p in okx_positions:
+        iid = str(p.get("instId") or "")
+        pside = str(p.get("posSide") or "")
+        sz = abs(float(p.get("pos") or 0.0))
+        if iid and sz > 0:
+            live_swap_map[(iid, pside)] = live_swap_map.get((iid, pside), 0.0) + sz
+
+    reconciled_stopped = 0
+    sl_checked = 0
+    sl_reattached = 0
+
+    for inst_id in sorted(list(e1.get("positions", {}).keys())):
+        pos = e1["positions"][inst_id]
+        pos_side = str(pos.get("pos_side") or "long")
+        pos_sz = float(pos.get("sz") or 0.0)
+        carry_short_sz = (
+            float(e2.get("carry_positions", {}).get(inst_id, {}).get("swap_sz") or 0.0)
+            if pos_side == "short"
+            else 0.0
+        )
+        live_sz = max(0.0, live_swap_map.get((inst_id, pos_side), 0.0) - carry_short_sz)
+
+        if live_sz < max(1e-9, pos_sz * 0.5):
+            # Position was closed on OKX (for SHORT, -35% hard SL triggered!)
+            exit_px = float(pos.get("stop_loss") or swap_prices.get(inst_id) or pos.get("entry_price") or 0.0)
+            exit_fee = 0.0
+            exit_ts = now_ms
+            close_side = "sell" if pos_side == "long" else "buy"
+            entry_ts = int(pos.get("entry_ts") or 0)
+            for f in fills:
+                if f.get("instId") == inst_id and f.get("side") == close_side and int(f.get("ts") or 0) >= entry_ts:
+                    exit_px = float(f.get("fillPx") or exit_px)
+                    exit_fee = abs(float(f.get("fee") or 0.0))
+                    exit_ts = int(f.get("ts") or exit_ts)
+                    break
+            else:
+                for h in pos_history:
+                    if h.get("instId") == inst_id and h.get("posSide") == pos_side and int(h.get("uTime") or 0) >= entry_ts:
+                        exit_px = float(h.get("closeAvgPx") or exit_px)
+                        exit_ts = int(h.get("uTime") or exit_ts)
+                        break
+
+            ct_val = float(pos.get("ct_val") or 1.0)
+            entry_px = float(pos["entry_price"])
+            gross = (exit_px - entry_px) * pos_sz * ct_val if pos_side == "long" else (entry_px - exit_px) * pos_sz * ct_val
+            net_pnl = gross - abs(float(pos.get("fee") or 0.0)) - exit_fee
+            e1["realized_pnl_usdt"] = float(e1.get("realized_pnl_usdt") or 0.0) + net_pnl
+
+            reason = "空單 -35% 硬停損觸發（當週不補開）" if pos_side == "short" else "交易所對帳平倉"
+            trade_rec = {
+                "phase": "v2",
+                "engine": "engine1",
+                "strategy": "引擎一：每週強弱配對",
+                "inst_id": inst_id,
+                "pos_side": pos_side,
+                "sz": pos_sz,
+                "entry_price": entry_px,
+                "exit_price": exit_px,
+                "entry_ts": entry_ts,
+                "exit_ts": exit_ts,
+                "pnl_usdt": round(net_pnl, 6),
+                "fee": round(abs(float(pos.get("fee") or 0.0)) + exit_fee, 6),
+                "exit_reason": reason,
+            }
+            ledger.setdefault("closed_trades", []).append(trade_rec)
+            if pos_side == "short":
+                e1.setdefault("stop_events", []).append(trade_rec)
+                e1["stop_events"] = e1["stop_events"][-200:]
+                if inst_id not in e1.setdefault("stopped_this_week", []):
+                    e1["stopped_this_week"].append(inst_id)
+            del e1["positions"][inst_id]
+            reconciled_stopped += 1
+            logger.info("引擎一對帳平倉：%s %s 出場價=%.6g 損益=%.2f USDT (%s)", inst_id, pos_side, exit_px, net_pnl, reason)
+            continue
+
+        # Still open: if SHORT, strictly verify/re-attach -35% hard stop-loss every 4h!
+        if pos_side == "short":
+            sl_checked += 1
+            tick_sz = float(swap_meta_map.get(inst_id, {}).get("tickSz") or pos.get("tick_sz") or 0.0001)
+            try:
+                sl_res = place_or_verify_short_sl(
+                    client=client,
+                    pos=pos,
+                    tick_sz=tick_sz,
+                    pending_algos=pending_algos,
+                    dry_run=False,
+                    tag_suffix=str(now_ms)[-10:],
+                )
+                if sl_res["status"] == "placed":
+                    sl_reattached += 1
+            except OKXAPIError as exc:
+                msg = f"引擎一空單補掛 -35% 停損單失敗 {inst_id}: {exc}"
+                logger.error(msg)
+                errors.append(msg)
+
+    return {
+        "reconciled_stopped": reconciled_stopped,
+        "sl_checked": sl_checked,
+        "sl_reattached": sl_reattached,
+        "okx_positions": okx_positions,
+        "pending_algos": pending_algos,
+    }
+
+
+def execute_engine1_rebalance(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    plan: dict[str, Any],
+    snapshot: dict[str, Any],
+    now_utc: datetime,
+    dry_run: bool,
+    errors: list[str],
+    btc_eth_lev: int = 5,
+    default_lev: int = 3,
+) -> dict[str, Any]:
+    """Execute Engine 1 weekly rebalance (turnover-only, close/reduce first, attach -35% SL on SHORTs only)."""
+    if not plan.get("should_rebalance"):
+        return {"did_rebalance": False, "orders_executed": [], "sl_orders": []}
+
+    e1 = ledger["engine1"]
+    now_ms = int(now_utc.timestamp() * 1000)
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    targets: dict[str, dict[str, Any]] = plan["targets"]
+    old_positions: dict[str, dict[str, Any]] = dict(e1.get("positions", {}))
+    swap_prices: dict[str, float] = snapshot.get("swap_prices", {})
+    swap_meta_map: dict[str, dict[str, Any]] = snapshot.get("swap_meta", {})
+
+    if not ensure_position_mode(client, ledger, dry_run):
+        errors.append("無法確認 OKX 雙向持倉模式，略過本次引擎一換倉")
+        return {"did_rebalance": False, "orders_executed": [], "sl_orders": []}
+
+    orders_executed: list[dict[str, Any]] = []
+    sl_orders: list[dict[str, Any]] = []
+    tag_base = str(now_ms)[-9:]
+
+    # Step 1: Cancel existing Engine 1 short SL algos for any position closing, flipping, or changing sz
+    if not dry_run:
+        algos_to_cancel: list[dict[str, str]] = []
+        for inst_id, pos in old_positions.items():
+            if pos.get("pos_side") != "short":
+                continue
+            tgt = targets.get(inst_id)
+            if tgt is None or tgt["pos_side"] != "short" or abs(float(tgt["sz"]) - float(pos["sz"])) > 1e-9:
+                aid = str(pos.get("algo_id") or "")
+                if aid and aid != "DRY_RUN_SL":
+                    algos_to_cancel.append({"algoId": aid, "instId": inst_id})
+        for i in range(0, len(algos_to_cancel), 10):
+            try:
+                client.cancel_algo_orders(algos_to_cancel[i : i + 10])
+            except OKXAPIError as exc:
+                logger.warning("換倉前撤銷舊空單停損失敗：%s", exc)
+
+    # Step 2: Close removed or flipped positions FIRST (frees margin)
+    new_positions: dict[str, dict[str, Any]] = {}
+    for inst_id, pos in sorted(old_positions.items()):
+        tgt = targets.get(inst_id)
+        if tgt is not None and tgt["pos_side"] == pos["pos_side"]:
+            continue  # handled in Step 3 (delta adjust)
+
+        pos_side = str(pos["pos_side"])
+        sz = float(pos["sz"])
+        close_side = "sell" if pos_side == "long" else "buy"
+        px = float(swap_prices.get(inst_id) or pos.get("entry_price") or 0.0)
+        cl_id = _make_cl_id("E1C", inst_id, tag_base)
+        try:
+            fill = _place_swap_market_order(
+                client=client,
+                ledger=ledger,
+                inst_id=inst_id,
+                side=close_side,
+                pos_side=pos_side,
+                sz=sz,
+                ref_price=px,
+                reduce_only=True,
+                cl_ord_id=cl_id,
+                dry_run=dry_run,
+                tag_info={"engine": "engine1", "action": "E1_WEEKLY_CLOSE"},
+            )
+            if fill and fill["filled_sz"] > 0 and not dry_run:
+                ct_val = float(pos.get("ct_val") or 1.0)
+                entry_px = float(pos["entry_price"])
+                exit_px = float(fill["avg_px"])
+                gross = (exit_px - entry_px) * sz * ct_val if pos_side == "long" else (entry_px - exit_px) * sz * ct_val
+                net_pnl = gross - abs(float(pos.get("fee") or 0.0)) - float(fill["fee"])
+                e1["realized_pnl_usdt"] = float(e1.get("realized_pnl_usdt") or 0.0) + net_pnl
+                ledger.setdefault("closed_trades", []).append(
+                    {
+                        "phase": "v2",
+                        "engine": "engine1",
+                        "strategy": "引擎一：每週強弱配對",
+                        "inst_id": inst_id,
+                        "pos_side": pos_side,
+                        "sz": sz,
+                        "entry_price": entry_px,
+                        "exit_price": exit_px,
+                        "entry_ts": int(pos.get("entry_ts") or now_ms),
+                        "exit_ts": int(fill["fill_ts"]),
+                        "pnl_usdt": round(net_pnl, 6),
+                        "fee": round(abs(float(pos.get("fee") or 0.0)) + float(fill["fee"]), 6),
+                        "exit_reason": "每週一換倉輪出",
+                    }
+                )
+            orders_executed.append(
+                {
+                    "engine": "engine1",
+                    "action": "CLOSE",
+                    "inst_id": inst_id,
+                    "pos_side": pos_side,
+                    "sz": sz,
+                    "avg_px": fill["avg_px"] if fill else px,
+                }
+            )
+        except OKXAPIError as exc:
+            msg = f"引擎一換倉平倉失敗 {inst_id} {pos_side}: {exc}"
+            logger.error(msg)
+            errors.append(msg)
+            new_positions[inst_id] = pos  # retain unclosed position in ledger
+
+    # Step 3: Adjust existing same-side positions or open new target positions
+    for inst_id, tgt in sorted(targets.items()):
+        pos_side = tgt["pos_side"]
+        target_sz = float(tgt["sz"])
+        ct_val = float(tgt["ct_val"])
+        lot_sz = float(tgt["lot_sz"])
+        min_sz = float(tgt["min_sz"])
+        tick_sz = float(tgt["tick_sz"])
+        px = float(tgt["ref_price"])
+        meta = tgt.get("swap_meta") or swap_meta_map.get(inst_id, {})
+
+        existing = old_positions.get(inst_id)
+        old_sz = float(existing["sz"]) if (existing and existing.get("pos_side") == pos_side) else 0.0
+        delta_sz = target_sz - old_sz
+        abs_delta = round_size_to_lot(abs(delta_sz), lot_sz)
+
+        # If unchanged or delta below minSz, keep existing position (re-updating metadata & weight)
+        if abs_delta < min_sz or abs_delta <= 0:
+            if existing and old_sz > 0:
+                kept = dict(existing)
+                kept["weight_leg"] = tgt["weight_leg"]
+                kept["weight_gross"] = tgt["weight_gross"]
+                kept["tick_sz"] = tick_sz
+                new_positions[inst_id] = kept
+            continue
+
+        # Set leverage before opening/increasing
+        if delta_sz > 0 and not dry_run:
+            lev = get_leverage_cap(
+                inst_id,
+                btc_eth_lev=btc_eth_lev,
+                default_lev=default_lev,
+                inst_max_lever=float(meta.get("lever") or 5.0),
+            )
+            try:
+                client.set_leverage(inst_id, lev, mgn_mode="cross", pos_side=pos_side)
+            except OKXAPIError as exc:
+                logger.warning("設定槓桿 %s %s %dx 失敗：%s", inst_id, pos_side, lev, exc)
+
+        if delta_sz > 0:
+            order_side = "buy" if pos_side == "long" else "sell"
+            reduce_only = False
+            action_lbl = "OPEN" if old_sz <= 0 else "ADD"
+        else:
+            order_side = "sell" if pos_side == "long" else "buy"
+            reduce_only = True
+            action_lbl = "REDUCE"
+
+        cl_id = _make_cl_id("E1R", inst_id, tag_base)
+        try:
+            fill = _place_swap_market_order(
+                client=client,
+                ledger=ledger,
+                inst_id=inst_id,
+                side=order_side,
+                pos_side=pos_side,
+                sz=abs_delta,
+                ref_price=px,
+                reduce_only=reduce_only,
+                cl_ord_id=cl_id,
+                dry_run=dry_run,
+                tag_info={
+                    "engine": "engine1",
+                    "action": f"E1_{action_lbl}",
+                    "weight_gross": tgt["weight_gross"],
+                    "stop_loss": tgt["stop_loss"],
+                },
+            )
+        except OKXAPIError as exc:
+            msg = f"引擎一下單失敗 {inst_id} {pos_side} {action_lbl} sz={abs_delta}: {exc}"
+            logger.error(msg)
+            errors.append(msg)
+            if existing and old_sz > 0:
+                new_positions[inst_id] = existing
+            continue
+
+        filled = float(fill["filled_sz"]) if fill else 0.0
+        fill_px = float(fill["avg_px"]) if fill else px
+        if filled <= 0:
+            msg = f"引擎一 {inst_id} {pos_side} 市價單未成交（模擬盤流動性不足）"
+            logger.warning(msg)
+            errors.append(msg)
+            if existing and old_sz > 0:
+                new_positions[inst_id] = existing
+            continue
+
+        final_sz = round_size_to_lot(old_sz + filled if delta_sz > 0 else max(0.0, old_sz - filled), lot_sz)
+        if final_sz <= 0:
+            continue
+
+        # For new or rebalanced positions, anchor entry_price to fill_px on fresh weekly rebalance
+        new_positions[inst_id] = {
+            "inst_id": inst_id,
+            "pos_side": pos_side,
+            "sz": final_sz,
+            "ct_val": ct_val,
+            "lot_sz": lot_sz,
+            "tick_sz": tick_sz,
+            "entry_price": fill_px,
+            "entry_ts": int(fill["fill_ts"]) if fill else now_ms,
+            "weight_leg": tgt["weight_leg"],
+            "weight_gross": tgt["weight_gross"],
+            "notional_usdt": round(final_sz * ct_val * fill_px, 4),
+            "stop_loss": calc_short_stop_loss_price(fill_px, tick_sz, SHORT_STOP_LOSS_PCT) if pos_side == "short" else None,
+            "algo_id": "",
+            "sl_verified": False,
+            "fee": float(fill["fee"]) if fill else 0.0,
+        }
+        orders_executed.append(
+            {
+                "engine": "engine1",
+                "action": action_lbl,
+                "inst_id": inst_id,
+                "pos_side": pos_side,
+                "sz": filled,
+                "final_sz": final_sz,
+                "avg_px": fill_px,
+                "notional_usdt": round(filled * ct_val * fill_px, 2),
+                "stop_loss": new_positions[inst_id]["stop_loss"],
+            }
+        )
+
+    # Step 4: Attach & verify -35% hard stop-loss ONLY on SHORT positions (NEVER on LONGs!)
+    pending_algos: list[dict[str, Any]] = []
+    if not dry_run:
+        try:
+            pending_algos = client.get_pending_algos("conditional", "SWAP")
+        except OKXAPIError:
+            pending_algos = []
+
+    for inst_id, pos in sorted(new_positions.items()):
+        if pos["pos_side"] == "short":
+            try:
+                sl_res = place_or_verify_short_sl(
+                    client=client,
+                    pos=pos,
+                    tick_sz=float(pos.get("tick_sz") or 0.0001),
+                    pending_algos=pending_algos,
+                    dry_run=dry_run,
+                    tag_suffix=tag_base,
+                )
+                sl_orders.append(sl_res)
+            except OKXAPIError as exc:
+                msg = f"引擎一空單掛載 -35% 停損單失敗 {inst_id}: {exc}"
+                logger.error(msg)
+                errors.append(msg)
+        else:
+            pos["stop_loss"] = None
+            pos["algo_id"] = ""
+            pos["sl_verified"] = False
+
+    if not dry_run:
+        e1["positions"] = new_positions
+        e1["current_week_leverage"] = float(plan["week_leverage"])
+        e1["current_ref_vol_28d"] = plan["ref_vol_28d"]
+        e1["last_rebal_week"] = plan["week_key"]
+        e1["last_rebal_utc"] = now_iso
+        e1["last_selection_meta"] = plan["selection_meta"]
+        e1["stopped_this_week"] = []
+        rebalance_unscaled_1x_reference(
+            state=e1,
+            long_weights=plan["long_weights"],
+            short_weights=plan["short_weights"],
+            bundles=snapshot["bundles"],
+            now_ms=now_ms,
+            latest_closed_bar_ts=int(snapshot["latest_closed_bar_ts"]),
+        )
+
+    return {
+        "did_rebalance": True,
+        "week_leverage": plan["week_leverage"],
+        "orders_executed": orders_executed,
+        "sl_orders": sl_orders,
+        "targets_count": len(targets),
+        "skipped_small": plan.get("skipped_small", []),
+    }
+
+
+def _close_carry_on_okx(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    e2: dict[str, Any],
+    item: dict[str, Any],
+    avail_ccy_map: dict[str, dict[str, float]],
+    spot_meta_map: dict[str, dict[str, Any]],
+    now_ms: int,
+    dry_run: bool,
+    errors: list[str],
+    tag_base: str,
+) -> Optional[dict[str, Any]]:
+    """Close both legs of a Carry position: market buy-to-close Short SWAP + market sell Spot."""
+    swap_id = item["swap_id"]
+    spot_id = item["spot_id"]
+    pos = e2.get("carry_positions", {}).get(swap_id)
+    if not pos:
+        return None
+
+    swap_sz = float(pos.get("swap_sz") or 0.0)
+    spot_qty = float(pos.get("spot_qty") or 0.0)
+    base_ccy = spot_id.split("-")[0]
+    lot_sz = float(spot_meta_map.get(spot_id, {}).get("lotSz") or 0.000001)
+    if not dry_run and base_ccy in avail_ccy_map:
+        avail = max(0.0, float(avail_ccy_map[base_ccy].get("avail") or 0.0))
+        spot_qty = round_size_to_lot(min(spot_qty, avail), lot_sz)
+
+    swap_fill = None
+    spot_fill = None
+    if swap_sz > 0:
+        try:
+            swap_fill = _place_swap_market_order(
+                client=client,
+                ledger=ledger,
+                inst_id=swap_id,
+                side="buy",
+                pos_side="short",
+                sz=swap_sz,
+                ref_price=float(item["perp_px"]),
+                reduce_only=True,
+                cl_ord_id=_make_cl_id("E2CP", swap_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": f"CARRY_CLOSE_{item['reason']}"},
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利平空單失敗 {swap_id}: {exc}")
+
+    if spot_qty > 0:
+        try:
+            spot_fill = _place_spot_market_order(
+                client=client,
+                ledger=ledger,
+                spot_id=spot_id,
+                side="sell",
+                qty=spot_qty,
+                ref_price=float(item["spot_px"]),
+                cl_ord_id=_make_cl_id("E2CS", spot_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": f"CARRY_CLOSE_{item['reason']}"},
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利賣現貨失敗 {spot_id}: {exc}")
+
+    if not dry_run:
+        ct_val = float(pos.get("ct_val") or 1.0)
+        s_exit_px = float(spot_fill["avg_px"]) if spot_fill else float(item["spot_px"])
+        p_exit_px = float(swap_fill["avg_px"]) if swap_fill else float(item["perp_px"])
+        spot_pnl = (s_exit_px - float(pos["entry_spot_px"])) * float(pos["spot_qty"])
+        perp_pnl = (float(pos["entry_perp_px"]) - p_exit_px) * swap_sz * ct_val
+        fee_tot = (
+            float(pos.get("entry_fee_usdt") or 0.0)
+            + (float(swap_fill["fee"]) if swap_fill else 0.0)
+            + (float(spot_fill["fee"]) if spot_fill and spot_fill.get("fee_ccy") == "USDT" else 0.0)
+        )
+        net_pnl = spot_pnl + perp_pnl - fee_tot
+        e2["realized_pnl_usdt"] = float(e2.get("realized_pnl_usdt") or 0.0) + net_pnl
+        rec = {
+            "phase": "v2",
+            "engine": "engine2_carry",
+            "strategy": "引擎二：閒錢老幣套利",
+            "inst_id": f"{spot_id} / {swap_id}",
+            "pos_side": "carry",
+            "sz": swap_sz,
+            "entry_price": float(pos["entry_spot_px"]),
+            "exit_price": s_exit_px,
+            "entry_ts": int(pos.get("entry_ts") or now_ms),
+            "exit_ts": now_ms,
+            "pnl_usdt": round(net_pnl, 6),
+            "fee": round(fee_tot, 6),
+            "exit_reason": f"套利平倉 ({item['reason']})",
+        }
+        ledger.setdefault("closed_trades", []).append(rec)
+        if item.get("is_cb"):
+            e2.setdefault("cb_events", []).append({**rec, "cb_meta": item.get("cb_meta", {})})
+            e2["cb_events"] = e2["cb_events"][-200:]
+        del e2["carry_positions"][swap_id]
+
+    return {
+        "engine": "engine2_carry",
+        "action": f"CLOSE_{item['reason']}",
+        "swap_id": swap_id,
+        "spot_id": spot_id,
+        "spot_qty": spot_qty,
+        "swap_sz": swap_sz,
+    }
+
+
+def _adjust_carry_on_okx(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    e2: dict[str, Any],
+    item: dict[str, Any],
+    avail_ccy_map: dict[str, dict[str, float]],
+    spot_meta_map: dict[str, dict[str, Any]],
+    swap_meta_map: dict[str, dict[str, Any]],
+    dry_run: bool,
+    errors: list[str],
+    tag_base: str,
+) -> Optional[dict[str, Any]]:
+    """Proportionally scale down or drift-rebalance both legs of an open Carry position."""
+    swap_id = item["swap_id"]
+    spot_id = item["spot_id"]
+    pos = e2.get("carry_positions", {}).get(swap_id)
+    if not pos:
+        return None
+
+    old_spot = float(pos.get("spot_qty") or 0.0)
+    old_swap = float(pos.get("swap_sz") or 0.0)
+    new_spot = float(item["new_spot_qty"])
+    new_swap = float(item["new_swap_sz"])
+
+    d_spot = new_spot - old_spot
+    d_swap = new_swap - old_swap
+    spot_lot = float(spot_meta_map.get(spot_id, {}).get("lotSz") or 0.000001)
+    swap_lot = float(swap_meta_map.get(swap_id, {}).get("lotSz") or 1.0)
+
+    spot_ord_qty = round_size_to_lot(abs(d_spot), spot_lot)
+    swap_ord_sz = round_size_to_lot(abs(d_swap), swap_lot)
+
+    base_ccy = spot_id.split("-")[0]
+    if d_spot < 0 and not dry_run and base_ccy in avail_ccy_map:
+        avail = max(0.0, float(avail_ccy_map[base_ccy].get("avail") or 0.0))
+        spot_ord_qty = round_size_to_lot(min(spot_ord_qty, avail), spot_lot)
+
+    if swap_ord_sz > 0:
+        try:
+            _place_swap_market_order(
+                client=client,
+                ledger=ledger,
+                inst_id=swap_id,
+                side="buy" if d_swap < 0 else "sell",
+                pos_side="short",
+                sz=swap_ord_sz,
+                ref_price=float(item["perp_px"]),
+                reduce_only=(d_swap < 0),
+                cl_ord_id=_make_cl_id("E2AP", swap_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": f"CARRY_{item['reason']}"},
+            )
+            if not dry_run:
+                pos["swap_sz"] = round_size_to_lot(old_swap + d_swap, swap_lot)
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利調整永續腿失敗 {swap_id}: {exc}")
+
+    if spot_ord_qty > 0:
+        try:
+            fill = _place_spot_market_order(
+                client=client,
+                ledger=ledger,
+                spot_id=spot_id,
+                side="sell" if d_spot < 0 else "buy",
+                qty=spot_ord_qty,
+                ref_price=float(item["spot_px"]),
+                cl_ord_id=_make_cl_id("E2AS", spot_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": f"CARRY_{item['reason']}"},
+            )
+            if not dry_run and fill:
+                delta_actual = float(fill["net_base_qty"]) if d_spot > 0 else -float(fill["filled_sz"])
+                pos["spot_qty"] = max(0.0, old_spot + delta_actual)
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利調整現貨腿失敗 {spot_id}: {exc}")
+
+    if not dry_run:
+        pos["last_spot_px"] = float(item["spot_px"])
+        pos["last_perp_px"] = float(item["perp_px"])
+
+    return {
+        "engine": "engine2_carry",
+        "action": f"ADJUST_{item['reason']}",
+        "swap_id": swap_id,
+        "spot_id": spot_id,
+        "new_spot_qty": new_spot,
+        "new_swap_sz": new_swap,
+    }
+
+
+def execute_engine2_plan(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    plan: dict[str, Any],
+    snapshot: dict[str, Any],
+    now_utc: datetime,
+    dry_run: bool,
+    errors: list[str],
+    btc_eth_lev: int = 5,
+    default_lev: int = 3,
+) -> dict[str, Any]:
+    """Execute Engine 2 action queues in strict priority order:
+      1. carry_exits
+      2. carry_scaledowns  (releases cash BEFORE Spot buys!)
+      3. spot_sells
+      4. spot_buys
+      5. carry_rebalances
+      6. carry_entries
+    """
+    e2 = ledger["engine2"]
+    now_ms = int(now_utc.timestamp() * 1000)
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    tag_base = str(now_ms)[-9:]
+    spot_meta_map: dict[str, dict[str, Any]] = snapshot.get("spot_meta", {})
+    swap_meta_map: dict[str, dict[str, Any]] = snapshot.get("swap_meta", {})
+    spot_prices: dict[str, float] = snapshot.get("spot_prices", {})
+    swap_prices: dict[str, float] = snapshot.get("swap_prices", {})
+
+    avail_ccy_map: dict[str, dict[str, float]] = {}
+    if not dry_run:
+        try:
+            _, _, avail_ccy_map = _extract_all_balances(client.get_balance(""))
+        except OKXAPIError as exc:
+            logger.warning("引擎二執行前查詢餘額失敗：%s", exc)
+
+    orders_executed: list[dict[str, Any]] = []
+
+    # 1. Carry Circuit Breakers & Weak-Funding Exits
+    for item in plan["carry_exits"]:
+        res = _close_carry_on_okx(
+            client, ledger, e2, item, avail_ccy_map, spot_meta_map, now_ms, dry_run, errors, tag_base
+        )
+        if res:
+            orders_executed.append(res)
+
+    # 2. Priority Carry Scale-Downs (MUST run BEFORE Spot Buys!)
+    for item in plan["carry_scaledowns"]:
+        if item["action"] == "CARRY_CLOSE":
+            res = _close_carry_on_okx(
+                client, ledger, e2, item, avail_ccy_map, spot_meta_map, now_ms, dry_run, errors, tag_base
+            )
+        else:
+            res = _adjust_carry_on_okx(
+                client, ledger, e2, item, avail_ccy_map, spot_meta_map, swap_meta_map, dry_run, errors, tag_base
+            )
+        if res:
+            orders_executed.append(res)
+
+    # 3. Spot MA50 Sells FIRST (releases cash for Spot Buys)
+    for item in plan["spot_sells"]:
+        spot_id = item["spot_id"]
+        qty = float(item["order_qty"])
+        base_ccy = spot_id.split("-")[0]
+        lot_sz = float(spot_meta_map.get(spot_id, {}).get("lotSz") or 0.000001)
+        if not dry_run and base_ccy in avail_ccy_map:
+            avail = max(0.0, float(avail_ccy_map[base_ccy].get("avail") or 0.0))
+            qty = round_size_to_lot(min(qty, avail), lot_sz)
+        if qty <= 0:
+            continue
+        try:
+            fill = _place_spot_market_order(
+                client=client,
+                ledger=ledger,
+                spot_id=spot_id,
+                side="sell",
+                qty=qty,
+                ref_price=float(item["ref_price"]),
+                cl_ord_id=_make_cl_id("E2SS", spot_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_spot", "action": item["action"]},
+            )
+            if fill and fill["filled_sz"] > 0 and not dry_run:
+                pos = e2["spot_positions"].get(spot_id)
+                if pos:
+                    exit_px = float(fill["avg_px"])
+                    sold = float(fill["filled_sz"])
+                    pnl = (exit_px - float(pos["entry_price"])) * sold - float(fill["fee"])
+                    e2["realized_pnl_usdt"] = float(e2.get("realized_pnl_usdt") or 0.0) + pnl
+                    rem = max(0.0, float(pos["qty"]) - sold)
+                    if item["action"] == "SPOT_MA50_EXIT" or rem * exit_px < 5.0:
+                        ledger.setdefault("closed_trades", []).append(
+                            {
+                                "phase": "v2",
+                                "engine": "engine2_spot",
+                                "strategy": "引擎二：現貨 50 日均線",
+                                "inst_id": spot_id,
+                                "pos_side": "spot",
+                                "sz": sold,
+                                "entry_price": float(pos["entry_price"]),
+                                "exit_price": exit_px,
+                                "entry_ts": int(pos.get("entry_ts") or now_ms),
+                                "exit_ts": int(fill["fill_ts"]),
+                                "pnl_usdt": round(pnl, 6),
+                                "fee": round(float(fill["fee"]), 6),
+                                "exit_reason": "跌破 50 日均線轉回現金",
+                            }
+                        )
+                        del e2["spot_positions"][spot_id]
+                    else:
+                        pos["qty"] = rem
+                        pos["last_px"] = exit_px
+            orders_executed.append(
+                {
+                    "engine": "engine2_spot",
+                    "action": item["action"],
+                    "inst_id": spot_id,
+                    "side": "sell",
+                    "qty": qty,
+                    "avg_px": fill["avg_px"] if fill else item["ref_price"],
+                    "notional_usdt": round(qty * (fill["avg_px"] if fill else item["ref_price"]), 2),
+                }
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二現貨賣出失敗 {spot_id}: {exc}")
+
+    # 4. Spot MA50 Buys
+    for item in plan["spot_buys"]:
+        spot_id = item["spot_id"]
+        qty = float(item["order_qty"])
+        if qty <= 0:
+            continue
+        try:
+            fill = _place_spot_market_order(
+                client=client,
+                ledger=ledger,
+                spot_id=spot_id,
+                side="buy",
+                qty=qty,
+                ref_price=float(item["ref_price"]),
+                cl_ord_id=_make_cl_id("E2SB", spot_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_spot", "action": item["action"], "weight_pct": item["weight_pct"]},
+            )
+            if fill and fill["net_base_qty"] > 0 and not dry_run:
+                bought_net = float(fill["net_base_qty"])
+                avg_px = float(fill["avg_px"])
+                pos = e2["spot_positions"].get(spot_id)
+                if pos:
+                    old_q = float(pos["qty"])
+                    tot_q = old_q + bought_net
+                    pos["entry_price"] = (old_q * float(pos["entry_price"]) + bought_net * avg_px) / max(tot_q, 1e-12)
+                    pos["qty"] = tot_q
+                    pos["last_px"] = avg_px
+                    pos["weight_pct"] = item["weight_pct"]
+                else:
+                    e2["spot_positions"][spot_id] = {
+                        "inst_id": spot_id,
+                        "qty": bought_net,
+                        "entry_price": avg_px,
+                        "last_px": avg_px,
+                        "entry_ts": int(fill["fill_ts"]),
+                        "weight_pct": item["weight_pct"],
+                    }
+            orders_executed.append(
+                {
+                    "engine": "engine2_spot",
+                    "action": item["action"],
+                    "inst_id": spot_id,
+                    "side": "buy",
+                    "qty": fill["net_base_qty"] if fill else qty,
+                    "avg_px": fill["avg_px"] if fill else item["ref_price"],
+                    "notional_usdt": round(
+                        (fill["net_base_qty"] if fill else qty) * (fill["avg_px"] if fill else item["ref_price"]), 2
+                    ),
+                }
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二現貨買進失敗 {spot_id}: {exc}")
+
+    # 5. Carry Upward Drift Rebalances
+    for item in plan["carry_rebalances"]:
+        res = _adjust_carry_on_okx(
+            client, ledger, e2, item, avail_ccy_map, spot_meta_map, swap_meta_map, dry_run, errors, tag_base
+        )
+        if res:
+            orders_executed.append(res)
+
+    # 6. New Veteran Carry Entries (Buy Spot + Short Equal SWAP; atomic rollback if 2nd leg fails!)
+    for item in plan["carry_entries"]:
+        swap_id = item["swap_id"]
+        spot_id = item["spot_id"]
+        spot_qty = float(item["spot_qty"])
+        swap_sz = float(item["swap_sz"])
+        ct_val = float(item["ct_val"])
+
+        if not ensure_position_mode(client, ledger, dry_run):
+            errors.append("無法確認雙向持倉模式，略過本次套利開倉")
+            break
+
+        if not dry_run:
+            lev = get_leverage_cap(
+                swap_id,
+                btc_eth_lev=btc_eth_lev,
+                default_lev=default_lev,
+                inst_max_lever=float(swap_meta_map.get(swap_id, {}).get("lever") or 5.0),
+            )
+            try:
+                client.set_leverage(swap_id, lev, mgn_mode="cross", pos_side="short")
+            except OKXAPIError as exc:
+                logger.warning("套利設定永續空單槓桿失敗 %s：%s", swap_id, exc)
+
+        # Leg 1: Short SWAP
+        try:
+            swap_fill = _place_swap_market_order(
+                client=client,
+                ledger=ledger,
+                inst_id=swap_id,
+                side="sell",
+                pos_side="short",
+                sz=swap_sz,
+                ref_price=float(item["perp_px"]),
+                reduce_only=False,
+                cl_ord_id=_make_cl_id("E2NP", swap_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": "CARRY_ENTRY_PERP", "entry_avg_8h": item["entry_avg_8h"]},
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利開空永續失敗 {swap_id}: {exc}")
+            continue
+
+        if not swap_fill or swap_fill["filled_sz"] <= 0:
+            errors.append(f"引擎二套利永續空單未成交 {swap_id}")
+            continue
+
+        # Leg 2: Buy Spot matched to filled SWAP base qty
+        actual_swap_sz = float(swap_fill["filled_sz"])
+        spot_lot = float(spot_meta_map.get(spot_id, {}).get("lotSz") or 0.000001)
+        matched_spot_qty = round_size_to_lot(actual_swap_sz * ct_val, spot_lot)
+        try:
+            spot_fill = _place_spot_market_order(
+                client=client,
+                ledger=ledger,
+                spot_id=spot_id,
+                side="buy",
+                qty=matched_spot_qty,
+                ref_price=float(item["spot_px"]),
+                cl_ord_id=_make_cl_id("E2NS", spot_id, tag_base),
+                dry_run=dry_run,
+                tag_info={"engine": "engine2_carry", "action": "CARRY_ENTRY_SPOT", "entry_avg_8h": item["entry_avg_8h"]},
+            )
+        except OKXAPIError as exc:
+            errors.append(f"引擎二套利買現貨失敗 {spot_id}，立即回補平掉永續空單避免單腿曝險：{exc}")
+            if not dry_run:
+                try:
+                    _place_swap_market_order(
+                        client=client,
+                        ledger=ledger,
+                        inst_id=swap_id,
+                        side="buy",
+                        pos_side="short",
+                        sz=actual_swap_sz,
+                        ref_price=float(item["perp_px"]),
+                        reduce_only=True,
+                        cl_ord_id=_make_cl_id("E2RB", swap_id, tag_base),
+                        dry_run=False,
+                        tag_info={"engine": "engine2_carry", "action": "CARRY_ROLLBACK"},
+                    )
+                except OKXAPIError as rb_exc:
+                    errors.append(f"引擎二套利回補平空失敗 {swap_id}: {rb_exc}")
+            continue
+
+        if not spot_fill or spot_fill["net_base_qty"] <= 0:
+            errors.append(f"引擎二套利現貨未成交 {spot_id}，回補平掉永續空單")
+            if not dry_run:
+                try:
+                    _place_swap_market_order(
+                        client=client,
+                        ledger=ledger,
+                        inst_id=swap_id,
+                        side="buy",
+                        pos_side="short",
+                        sz=actual_swap_sz,
+                        ref_price=float(item["perp_px"]),
+                        reduce_only=True,
+                        cl_ord_id=_make_cl_id("E2RB", swap_id, tag_base),
+                        dry_run=False,
+                        tag_info={"engine": "engine2_carry", "action": "CARRY_ROLLBACK"},
+                    )
+                except OKXAPIError:
+                    pass
+            continue
+
+        if not dry_run:
+            e2["carry_positions"][swap_id] = {
+                "swap_symbol": swap_id,
+                "spot_symbol": spot_id,
+                "spot_qty": float(spot_fill["net_base_qty"]),
+                "swap_sz": actual_swap_sz,
+                "ct_val": ct_val,
+                "entry_spot_px": float(spot_fill["avg_px"]),
+                "entry_perp_px": float(swap_fill["avg_px"]),
+                "last_spot_px": float(spot_fill["avg_px"]),
+                "last_perp_px": float(swap_fill["avg_px"]),
+                "entry_ts": int(spot_fill["fill_ts"]),
+                "entry_avg_8h": float(item["entry_avg_8h"]),
+                "entry_fee_usdt": float(swap_fill["fee"]),
+            }
+
+        orders_executed.append(
+            {
+                "engine": "engine2_carry",
+                "action": "CARRY_ENTRY",
+                "swap_id": swap_id,
+                "spot_id": spot_id,
+                "spot_qty": spot_fill["net_base_qty"],
+                "swap_sz": actual_swap_sz,
+                "spot_px": spot_fill["avg_px"],
+                "perp_px": swap_fill["avg_px"],
+                "notional_usdt": round(spot_fill["net_base_qty"] * spot_fill["avg_px"], 2),
+                "entry_avg_8h": item["entry_avg_8h"],
+            }
+        )
+
+    if not dry_run:
+        if plan["did_spot_check"]:
+            e2["last_spot_daily_date"] = plan["today_str"]
+            e2["last_spot_rebal_utc"] = now_iso
+            e2["current_vt_scale"] = float(plan["vt_scale"])
+            e2["current_ref_vol_28d"] = plan["ref_vol_28d"]
+            e2["last_spot_meta"] = plan["spot_meta"]
+            if plan.get("base_1x_spot_w") is not None:
+                update_unscaled_spot_1x_positions(e2, plan["base_1x_spot_w"], spot_prices)
+
+        spot_notl = sum(
+            float(p["qty"]) * float(spot_prices.get(sid) or p.get("last_px") or 0.0)
+            for sid, p in e2.get("spot_positions", {}).items()
+        )
+        carry_spot_notl = sum(
+            float(p["spot_qty"]) * float(spot_prices.get(p["spot_symbol"]) or p.get("last_spot_px") or 0.0)
+            for p in e2.get("carry_positions", {}).values()
+        )
+        e2_eq = float(e2.get("equity_usdt") or 0.0)
+        if e2_eq > 0:
+            # Verify utilization invariant post-execution (tiny market move tolerance 1%)
+            assert_engine2_margin_utilization(e2_eq, spot_notl, carry_spot_notl, tol=0.01)
+
+        free_cash = max(0.0, e2_eq - spot_notl - carry_spot_notl)
+        e2["last_carry_meta"] = {
+            "allowed_carry_cap_usdt": plan["allowed_carry_cap_usdt"],
+            "spot_notional_usdt": round(spot_notl, 2),
+            "carry_notional_usdt": round(carry_spot_notl, 2),
+            "free_cash_usdt": round(free_cash, 2),
+            "free_cash_pct": round((free_cash / e2_eq * 100.0) if e2_eq > 0 else 100.0, 2),
+            "total_utilization_pct": round(((spot_notl + carry_spot_notl) / e2_eq * 100.0) if e2_eq > 0 else 0.0, 2),
+            "candidates_top": plan["carry_candidates_diag"][:15],
+        }
+        e2["last_step_utc"] = now_iso
+
+    return {
+        "did_spot_check": plan["did_spot_check"],
+        "vt_scale": plan["vt_scale"],
+        "planned_utilization_pct": plan["planned_utilization_pct"],
+        "orders_executed": orders_executed,
+    }

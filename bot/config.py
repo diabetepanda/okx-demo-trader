@@ -1,4 +1,4 @@
-"""Configuration loader for settings.toml, control.json, and .env."""
+"""Configuration loader for settings.toml, control.json, and optional .env."""
 
 from __future__ import annotations
 
@@ -108,24 +108,33 @@ def load_control(path: Path) -> ControlState:
     )
 
 
-def load_config(base_dir: Optional[Path] = None) -> AppConfig:
+def load_config(
+    base_dir: Optional[Path] = None,
+    load_env_file: bool = True,
+    force_dry_run: Optional[bool] = None,
+) -> AppConfig:
     root = base_dir or Path(__file__).resolve().parent.parent
-    env_path = root / ".env"
-    if env_path.exists():
-        load_dotenv(dotenv_path=env_path, override=False)
+    if load_env_file:
+        env_path = root / ".env"
+        if env_path.exists():
+            load_dotenv(dotenv_path=env_path, override=False)
 
     settings_path = root / "settings.toml"
     settings = load_toml_file(settings_path) if settings_path.exists() else {}
     control = load_control(root / "control.json")
 
-    dry_run = parse_bool_env(os.environ.get("DRY_RUN"), default=True)
+    dry_run = (
+        bool(force_dry_run)
+        if force_dry_run is not None
+        else parse_bool_env(os.environ.get("DRY_RUN"), default=True)
+    )
 
     return AppConfig(
         base_dir=root,
-        api_key=os.environ.get("OKX_API_KEY", "").strip(),
-        api_secret=os.environ.get("OKX_API_SECRET", "").strip(),
-        api_passphrase=os.environ.get("OKX_API_PASSPHRASE", "").strip(),
-        trading_mode=os.environ.get("TRADING_MODE", "").strip(),
+        api_key=os.environ.get("OKX_API_KEY", "").strip() if load_env_file else "",
+        api_secret=os.environ.get("OKX_API_SECRET", "").strip() if load_env_file else "",
+        api_passphrase=os.environ.get("OKX_API_PASSPHRASE", "").strip() if load_env_file else "",
+        trading_mode=os.environ.get("TRADING_MODE", "demo" if force_dry_run else "").strip(),
         dry_run=dry_run,
         settings=settings,
         control=control,

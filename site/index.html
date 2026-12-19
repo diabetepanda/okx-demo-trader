@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OKX 模擬盤自動交易績效儀表板</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <title>OKX 模擬盤 V2 加密雙引擎儀表板</title>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
         <h1>OKX 模擬盤自動交易儀表板</h1>
-        <p class="subtitle">Signal Desk 六策略全自動模擬交易（僅限 Demo Trading）</p>
+        <p class="subtitle">V2 加密雙引擎全自動模擬交易（僅限 Demo Trading）</p>
       </div>
       <div class="topbar-status">
         <div class="health-pill" id="health-pill">
@@ -30,17 +30,17 @@
       <div class="card">
         <div class="card-label">總權益 (USDT)</div>
         <div class="card-value" id="total-equity">-</div>
-        <div class="card-desc">目前模擬帳戶 USDT 總資產（含浮動盈虧）</div>
+        <div class="card-desc">模擬帳戶 USDT 與 V2 託管現貨總估值（含浮動盈虧）</div>
       </div>
       <div class="card">
         <div class="card-label">已實現損益 (USDT)</div>
         <div class="card-value" id="realized-pnl">-</div>
-        <div class="card-desc">已經平倉落袋的交易損益加總</div>
+        <div class="card-desc">含 V1 封存結算與 V2 已平倉落袋損益</div>
       </div>
       <div class="card">
         <div class="card-label">未實現損益 (USDT)</div>
         <div class="card-value" id="unrealized-pnl">-</div>
-        <div class="card-desc">還沒平倉的單目前的浮動盈虧，隨價格跳動</div>
+        <div class="card-desc">引擎一與引擎二目前持倉的即時浮動盈虧</div>
       </div>
       <div class="card">
         <div class="card-label">合計損益 (USDT)</div>
@@ -50,16 +50,17 @@
       <div class="card">
         <div class="card-label">策略報酬率</div>
         <div class="card-value" id="total-return">-</div>
-        <div class="card-desc">已扣除入金與出金後的真實策略報酬</div>
+        <div class="card-desc">自首日起連續計算、已扣除出入金之真實報酬 (TWR)</div>
       </div>
     </section>
 
-    <!-- ② 報酬率走勢圖 -->
+    <!-- ② 連續策略報酬率走勢圖（含 V1 → V2 切換標記） -->
     <section class="panel">
       <div class="panel-head">
         <h2>
           策略報酬率（已扣除出入金）
-          <button type="button" class="help-btn" data-help="這條線反映策略真實的賺賠百分比，不會因為你多存錢或領錢而突然跳高或跳低。">?</button>
+          <span class="count-badge badge-v2" id="cutover-badge" style="display:none;">V1 → V2 連續曲線</span>
+          <button type="button" class="help-btn" data-help="延續自 V1 起步以來的連續策略報酬率曲線（已扣除出入金），不因換代重置歷史績效；紫色虛線標記 V1 → V2 正式切換節點。">?</button>
         </h2>
       </div>
       <div class="canvas-wrap chart-box">
@@ -70,47 +71,113 @@
         <span><i class="dot dot-green"></i> 報酬 &ge; 0% / 入金</span>
         <span><i class="dot dot-red"></i> 報酬 &lt; 0%</span>
         <span><i class="dot dot-orange"></i> 出金</span>
+        <span><i class="dash-line-v2"></i> V1 → V2 切換節點</span>
         <span><i class="dash-line"></i> 0% 基準線</span>
       </div>
     </section>
 
-    <!-- ③ 目前持倉 -->
+    <!-- ③ 引擎一：每週強弱配對合約 (50% 額度) -->
     <section class="panel">
       <div class="panel-head">
         <h2>
-          目前持倉 <span class="count-badge" id="positions-count-badge">0 筆</span>
-          <button type="button" class="help-btn" data-help="目前還在場上的所有部位，每筆都在交易所掛有獨立停損單，距離止損 % 越低代表越接近停損線。">?</button>
+          引擎一：每週強弱配對合約 <span class="count-badge">50% 額度</span>
+          <span class="count-badge" id="e1-count-badge">0 筆</span>
+          <button type="button" class="help-btn" data-help="OKX USDT 永續前 40 大成交額，14d/28d/60d 波動調整動能做多前 8 強、放空後 8 弱；每週一 12:00（台北時間）換倉。僅空單在交易所掛 -35% 硬停損（進場價×1.35），多單無硬停損、多空皆無止盈。">?</button>
         </h2>
       </div>
+      <div class="engine-meta-strip" id="e1-meta-strip">載入中...</div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>策略</th>
               <th>幣種</th>
               <th>方向</th>
+              <th>權重 %</th>
+              <th>張數</th>
+              <th>名目 (USDT)</th>
               <th>進場價</th>
               <th>現價</th>
-              <th>止損價</th>
-              <th>距離止損 %</th>
+              <th>空單 -35% 停損價</th>
+              <th>停損單狀態</th>
               <th>未實現損益</th>
-              <th>持有時間</th>
               <th>進場時間</th>
-              <th>出場規則</th>
             </tr>
           </thead>
-          <tbody id="positions-body"></tbody>
-          <tfoot id="positions-foot"></tfoot>
+          <tbody id="e1-positions-body"></tbody>
+          <tfoot id="e1-positions-foot"></tfoot>
         </table>
       </div>
     </section>
 
-    <!-- ④ 已平倉紀錄 -->
-    <details class="panel collapsible">
+    <!-- ④ 引擎二：現貨 50 日均線 ＋ 閒錢套利 (50% 額度) -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>
+          引擎二：現貨 50 日均線 ＋ 閒錢套利 <span class="count-badge">50% 額度</span>
+          <span class="count-badge" id="e2-count-badge">0 現貨 / 0 套利</span>
+          <button type="button" class="help-btn" data-help="OKX 主流前 10 現貨，每日 12:00 檢查收盤 > 50 日均線才持有（上限 1.0x、20% 目標波動率）。現貨享 100% 資金優先權，其餘閒錢保留 10% 現金緩衝後，掃描上線滿 180 天且 7 日均 8h 費率 ≥ 0.015% 老幣進行期現套利（最多 5 槽）。">?</button>
+        </h2>
+      </div>
+      <div class="engine-meta-strip" id="e2-meta-strip">載入中...</div>
+      <div class="alloc-bar-wrap" id="e2-alloc-bar">
+        <div class="alloc-bar">
+          <div class="alloc-seg seg-spot" id="bar-spot" style="width:0%"></div>
+          <div class="alloc-seg seg-carry" id="bar-carry" style="width:0%"></div>
+          <div class="alloc-seg seg-cash" id="bar-cash" style="width:100%"></div>
+        </div>
+        <div class="alloc-legend">
+          <span><i class="dot dot-blue"></i> 現貨 50MA：<strong id="lbl-spot-pct">0%</strong></span>
+          <span><i class="dot dot-purple"></i> 閒錢套利：<strong id="lbl-carry-pct">0%</strong></span>
+          <span><i class="dot dot-muted"></i> 現金比例：<strong id="lbl-cash-pct">100%</strong></span>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:14px;">現貨 50 日均線主部位</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>幣種</th>
+              <th>權重 %</th>
+              <th>持有數量</th>
+              <th>名目 (USDT)</th>
+              <th>進場價</th>
+              <th>現價</th>
+              <th>未實現損益</th>
+              <th>進場時間</th>
+              <th>持有規則</th>
+            </tr>
+          </thead>
+          <tbody id="e2-spot-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:16px;">閒錢老幣期現套利（現貨多 ＋ 永續空）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>幣種</th>
+              <th>額度 %</th>
+              <th>現貨多名目</th>
+              <th>永續空名目</th>
+              <th>Delta 偏離</th>
+              <th>進場 7 日均 8h 費率</th>
+              <th>未實現損益</th>
+              <th>進場時間</th>
+            </tr>
+          </thead>
+          <tbody id="e2-carry-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑤ 依引擎分組的績效 -->
+    <details class="panel collapsible" open>
       <summary class="panel-head">
         <h2>
-          已平倉紀錄 <span class="count-badge" id="trades-count-badge">0 筆</span>
-          <button type="button" class="help-btn" data-help="已經結束並結算的歷史交易（最近 100 筆），包含停損出場與策略訊號出場。">?</button>
+          雙引擎資金與績效總覽 <span class="count-badge">2 引擎 · 50% / 50%</span>
+          <button type="button" class="help-btn" data-help="V2 換代結算後將帳戶總權益以 50% / 50% 分配給引擎一（每週強弱配對合約）與引擎二（現貨 50MA ＋ 閒錢套利）。">?</button>
         </h2>
         <span class="toggle-hint">點擊展開 / 收合</span>
       </summary>
@@ -118,15 +185,43 @@
         <table>
           <thead>
             <tr>
-              <th>策略</th>
-              <th>幣種</th>
+              <th>引擎</th>
+              <th>初始比例</th>
+              <th>目前子權益 (USDT)</th>
+              <th>持倉數</th>
+              <th>曝險 / 資金結構</th>
+              <th>V2 已實現損益</th>
+              <th>未實現損益</th>
+              <th>最大回撤</th>
+              <th>最近調整時間</th>
+            </tr>
+          </thead>
+          <tbody id="engines-body"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <!-- ⑥ V2 已平倉紀錄 -->
+    <details class="panel collapsible">
+      <summary class="panel-head">
+        <h2>
+          V2 已平倉紀錄 <span class="count-badge" id="trades-count-badge">0 筆</span>
+          <button type="button" class="help-btn" data-help="V2 上線後已經結束並結算的歷史交易（最近 100 筆）；舊版 V1 完整紀錄已封存於 archive/v1/。">?</button>
+        </h2>
+        <span class="toggle-hint">點擊展開 / 收合</span>
+      </summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>引擎</th>
+              <th>標的</th>
               <th>方向</th>
               <th>進場時間</th>
               <th>出場時間</th>
               <th>進場價</th>
               <th>出場價</th>
               <th>損益 (USDT)</th>
-              <th>R 倍數</th>
               <th>出場原因</th>
             </tr>
           </thead>
@@ -135,66 +230,12 @@
       </div>
     </details>
 
-    <!-- ⑤ 依策略分組的績效 -->
-    <details class="panel collapsible">
-      <summary class="panel-head">
-        <h2>
-          依策略分組的績效 <span class="count-badge">6 策略</span>
-          <button type="button" class="help-btn" data-help="S2/S3 各分配 10% 資金，L1~L4 各分配 20% 資金，各自獨立計算交易筆數、勝率與損益。">?</button>
-        </h2>
-        <span class="toggle-hint">點擊展開 / 收合</span>
-      </summary>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>策略</th>
-              <th>資金比例</th>
-              <th>分配資金 (USDT)</th>
-              <th>交易筆數</th>
-              <th>勝率</th>
-              <th>已實現損益</th>
-              <th>未實現損益</th>
-              <th>平均 R</th>
-              <th>最大回撤</th>
-            </tr>
-          </thead>
-          <tbody id="strategies-body"></tbody>
-        </table>
-      </div>
-    </details>
-
-    <!-- ⑥ 風控與流動性拒絕紀錄 -->
-    <details class="panel collapsible" id="rejected-panel">
-      <summary class="panel-head">
-        <h2>
-          風控與流動性拒絕紀錄 <span class="count-badge" id="rejected-count-badge">0 筆</span>
-          <button type="button" class="help-btn" data-help="因超過風險上限、流動性不足未成交，或連續未成交被暫停 7 天的訊號紀錄。">?</button>
-        </h2>
-        <span class="toggle-hint">點擊展開 / 收合</span>
-      </summary>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>時間 (台北)</th>
-              <th>策略</th>
-              <th>幣種</th>
-              <th>方向</th>
-              <th>原因</th>
-            </tr>
-          </thead>
-          <tbody id="rejected-body"></tbody>
-        </table>
-      </div>
-    </details>
-
     <!-- ⑦ 實際權益圖（含入金） -->
     <details class="panel collapsible" id="actual-equity-details">
       <summary class="panel-head">
         <h2>
-          實際權益圖（含入金）
-          <button type="button" class="help-btn" data-help="帳戶裡真實的 USDT 餘額變化曲線，包含你手動轉換或入金的金額（累計淨入金亦列於下方）。">?</button>
+          實際權益圖（含出入金）
+          <button type="button" class="help-btn" data-help="帳戶裡真實的總權益變化曲線，包含歷史入金與出金紀錄。">?</button>
         </h2>
         <span class="toggle-hint">點擊展開 / 收合</span>
       </summary>
@@ -226,12 +267,12 @@
       </div>
     </details>
 
-    <!-- 執行狀態 -->
+    <!-- ⑧ 最近一次執行狀態 -->
     <details class="panel collapsible">
       <summary class="panel-head">
         <h2>
-          最近一次執行狀態與錯誤摘要
-          <button type="button" class="help-btn" data-help="最近一次機器人掃描 K 線與對帳的執行紀錄，若有 API 異常會列在這裡。">?</button>
+          最近一次排程執行狀態與錯誤摘要
+          <button type="button" class="help-btn" data-help="每 4 小時自動巡檢一次：核對引擎一空單 -35% 停損單、掃描引擎二套利機會；每日 12:00 檢查現貨 50MA，每週一 12:00 引擎一換倉。">?</button>
         </h2>
         <span class="toggle-hint">點擊展開 / 收合</span>
       </summary>
@@ -240,6 +281,6 @@
   </main>
 
   <div id="help-popover" class="help-popover" style="display:none;"></div>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

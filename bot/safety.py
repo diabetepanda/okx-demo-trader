@@ -1,8 +1,9 @@
-"""Security and safety guardrails for OKX Demo Trading.
+"""Security and safety guardrails for OKX Demo Trading (V2).
 
-All rules in Section 0 are enforced here:
+Hard security invariants:
 - Simulated trading header ("x-simulated-trading": "1") is a hardcoded constant.
 - TRADING_MODE must equal "demo".
+- Every order placement / amendment / cancellation / position-close call MUST assert demo mode before sending.
 - Base URL must be in the strict OKX whitelist.
 - Asset / finance / funding endpoints are strictly blacklisted.
 - API secrets are masked in all logs and error strings.
@@ -54,6 +55,22 @@ def enforce_demo_mode(environ: Optional[Mapping[str, str]] = None) -> None:
         raise SystemExit(1)
 
 
+def assert_demo_trading_mode(
+    headers: Optional[Mapping[str, str]] = None,
+    simulated_trading: bool = True,
+    trading_mode: Optional[str] = None,
+) -> None:
+    """Hard assertion invoked before every order/amend/cancel/close operation."""
+    if simulated_trading is not True:
+        raise SafetyError("拒絕送出交易請求：客戶端未鎖定為 OKX 模擬盤模式")
+    if SIMULATED_TRADING_HEADERS.get(SIMULATED_TRADING_HEADER_NAME) != SIMULATED_TRADING_HEADER_VALUE:
+        raise SafetyError("拒絕送出交易請求：全域模擬盤標頭常數已被竄改")
+    if trading_mode is not None and str(trading_mode).strip() != "demo":
+        raise SafetyError(f"拒絕送出交易請求：TRADING_MODE={trading_mode!r} 非模擬盤")
+    if headers is not None:
+        validate_simulated_headers(headers)
+
+
 def validate_base_url(base_url: str) -> str:
     """Ensure base_url is in the strict OKX whitelist."""
     normalized = base_url.strip().rstrip("/")
@@ -97,8 +114,7 @@ def validate_request(
     validate_path(path)
     validate_simulated_headers(headers)
     if is_private:
-        # Extra explicit check for private requests
-        validate_simulated_headers(headers)
+        assert_demo_trading_mode(headers=headers, simulated_trading=True)
 
 
 def collect_secrets(extra_secrets: Optional[Iterable[str]] = None) -> list[str]:
@@ -112,7 +128,6 @@ def collect_secrets(extra_secrets: Optional[Iterable[str]] = None) -> list[str]:
         for val in extra_secrets:
             if val:
                 secrets.append(val)
-    # Sort longest first so partial overlaps mask cleanly
     return sorted(set(secrets), key=len, reverse=True)
 
 
@@ -161,7 +176,6 @@ def configure_logging(
         )
         root.addHandler(handler)
     for handler in root.handlers:
-        # Avoid duplicate filters of the same type
         handler.filters = [
             f for f in handler.filters if not isinstance(f, SecretMaskingFilter)
         ]
