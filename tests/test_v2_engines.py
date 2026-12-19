@@ -307,3 +307,58 @@ def test_engine2_carry_entry_veteran_filter_and_cb_exit():
     # Base slot cap = 16% of $20,000 = $3,200
     assert plan["carry_entries"][0]["notional_usdt"] == pytest.approx(3200.0)
     assert plan["planned_utilization_pct"] <= 100.0
+
+
+def test_engine2_carry_delta_drift_trims_larger_leg_down():
+    """When Spot partially filled ($436) vs Perp ($4,993), delta rebalance trims Perp DOWN to match Spot."""
+    now = datetime(2026, 12, 20, 8, 10, tzinfo=timezone.utc)
+    now_ms = int(now.timestamp() * 1000)
+    sig_ts = ((now_ms // FOUR_H_MS) - 1) * FOUR_H_MS
+
+    e2 = create_initial_engine2_state(30000.0, "2026-12-19T04:10:00Z")
+    e2["last_spot_daily_date"] = "2026-12-20"
+    e2["carry_positions"]["ACT-USDT-SWAP"] = {
+        "swap_symbol": "ACT-USDT-SWAP",
+        "spot_symbol": "ACT-USDT",
+        "spot_qty": 54800.0,   # ~$438
+        "swap_sz": 62732.0,    # 627,320 ACT ~$5,018
+        "ct_val": 10.0,
+        "entry_spot_px": 0.008,
+        "entry_perp_px": 0.008,
+        "last_spot_px": 0.008,
+        "last_perp_px": 0.008,
+        "entry_ts": now_ms - 3600 * 1000,
+        "entry_avg_8h": 0.003,
+    }
+    ks = _make_kline_series("ACT-USDT-SWAP", sig_ts, 50, 0.008, 0.0)
+    b = SymbolMarketBundle(
+        symbol="ACT-USDT-SWAP",
+        base_ccy="ACT",
+        quote_volume_24h=1e7,
+        onboard_ts_ms=now_ms - 300 * DAY_MS,
+        perp_klines=ks,
+        perp_price=0.008,
+        funding=_make_funding(now_ms - 1800 * 1000, rate=0.002, interval_hours=8, n_points=25),
+        swap_meta={"ctVal": 10.0, "lotSz": 1.0, "minSz": 1.0, "tickSz": 0.00001, "lever": 5.0},
+        spot_symbol="ACT-USDT",
+        spot_price=0.008,
+        spot_onboard_ts_ms=now_ms - 300 * DAY_MS,
+        spot_meta={"lotSz": 0.001, "minSz": 500.0, "tickSz": 0.00001},
+    )
+    snap = {
+        "now_ms": now_ms,
+        "latest_closed_bar_ts": sig_ts,
+        "pool_top40": ["ACT-USDT-SWAP"],
+        "spot_top_candidates": [],
+        "spot_prices": {"ACT-USDT": 0.008},
+        "swap_prices": {"ACT-USDT-SWAP": 0.008},
+        "spot_meta": {"ACT-USDT": b.spot_meta},
+        "swap_meta": {"ACT-USDT-SWAP": b.swap_meta},
+        "bundles": {"ACT-USDT-SWAP": b},
+    }
+    plan = build_engine2_action_plan(e2, snap, now)
+    adj_all = plan["carry_scaledowns"] + plan["carry_rebalances"]
+    assert len(adj_all) == 1
+    assert adj_all[0]["reason"] == "REBAL_DELTA"
+    assert adj_all[0]["new_swap_sz"] == pytest.approx(5480.0)
+

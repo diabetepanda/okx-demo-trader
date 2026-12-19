@@ -161,6 +161,7 @@ class OKXClient:
         backoff_delays = (2.0, 4.0, 8.0)
         max_retries = len(backoff_delays)
         is_get = method_upper == "GET"
+        is_idempotent_post = method_upper == "POST" and path == "/api/v5/account/set-leverage"
         is_order_post = (
             method_upper == "POST"
             and path == "/api/v5/trade/order"
@@ -168,6 +169,7 @@ class OKXClient:
             and bool(body.get("clOrdId"))
             and bool(body.get("instId"))
         )
+        can_retry = is_get or is_order_post or is_idempotent_post
 
         def _check_existing_order_before_retry() -> Optional[list[dict[str, Any]]]:
             if not is_order_post:
@@ -198,7 +200,7 @@ class OKXClient:
                 )
             except requests.RequestException as exc:
                 safe_msg = mask_secrets(str(exc), self._secrets())
-                if attempt < max_retries and (is_get or is_order_post):
+                if attempt < max_retries and can_retry:
                     existing = _check_existing_order_before_retry()
                     if existing is not None:
                         return existing
@@ -212,7 +214,7 @@ class OKXClient:
                 raise OKXAPIError(f"OKX 連線失敗: {safe_msg}") from exc
 
             if resp.status_code == 429 or 500 <= resp.status_code < 600:
-                if attempt < max_retries and (is_get or is_order_post):
+                if attempt < max_retries and can_retry:
                     existing = _check_existing_order_before_retry()
                     if existing is not None:
                         return existing
@@ -242,7 +244,7 @@ class OKXClient:
 
             code = str(payload.get("code", ""))
             if code in ("50001", "50011", "50013"):
-                if attempt < max_retries and (is_get or is_order_post):
+                if attempt < max_retries and can_retry:
                     existing = _check_existing_order_before_retry()
                     if existing is not None:
                         return existing

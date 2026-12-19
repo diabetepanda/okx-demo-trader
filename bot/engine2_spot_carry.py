@@ -457,6 +457,8 @@ def build_engine2_action_plan(
         )
 
         cur_spot_notls: dict[str, float] = {}
+        cur_perp_notls: dict[str, float] = {}
+        basis_drift_flags: dict[str, bool] = {}
         drift_flags: dict[str, bool] = {}
         for swap_id, pos in surviving_carry.items():
             spot_id = str(pos.get("spot_symbol") or f"{swap_id.split('-')[0]}-USDT")
@@ -466,13 +468,15 @@ def build_engine2_action_plan(
             s_notl = float(pos.get("spot_qty") or 0.0) * s_px
             p_notl = float(pos.get("swap_sz") or 0.0) * ct_val * p_px
             cur_spot_notls[swap_id] = s_notl
-            b_drift = abs(p_notl - s_notl) / s_notl if s_notl > 0 else 0.0
+            cur_perp_notls[swap_id] = p_notl
+            b_drift = abs(p_notl - s_notl) / s_notl if s_notl > 0 else 1.0
             a_drift = (
                 max(abs(s_notl - slot_target) / slot_target, abs(p_notl - slot_target) / slot_target)
                 if slot_target >= CARRY_MIN_NOTIONAL_USDT
                 else 0.0
             )
-            drift_flags[swap_id] = (b_drift > CARRY_DRIFT_THRESH) or (a_drift > CARRY_DRIFT_THRESH)
+            basis_drift_flags[swap_id] = b_drift > CARRY_DRIFT_THRESH
+            drift_flags[swap_id] = basis_drift_flags[swap_id] or (a_drift > CARRY_DRIFT_THRESH)
 
         cur_carry_tot = sum(cur_spot_notls.values())
         need_scaledown = cur_carry_tot > allowed_carry_cap + 1.0
@@ -480,7 +484,11 @@ def build_engine2_action_plan(
         desired_notl: dict[str, float] = {}
         reasons: dict[str, Optional[str]] = {}
         for swap_id in sorted(surviving_carry.keys()):
-            if drift_flags[swap_id]:
+            if basis_drift_flags[swap_id]:
+                # Trim larger leg DOWN to smaller leg (capped at slot_target) to guarantee delta neutrality
+                desired_notl[swap_id] = min(slot_target, min(cur_spot_notls[swap_id], cur_perp_notls[swap_id]))
+                reasons[swap_id] = "REBAL_DELTA"
+            elif drift_flags[swap_id]:
                 desired_notl[swap_id] = slot_target
                 reasons[swap_id] = "REBAL_DRIFT"
             else:

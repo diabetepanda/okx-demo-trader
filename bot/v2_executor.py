@@ -1142,7 +1142,7 @@ def _adjust_carry_on_okx(
 
     if swap_ord_sz > 0:
         try:
-            _place_swap_market_order(
+            swap_fill = _place_swap_market_order(
                 client=client,
                 ledger=ledger,
                 inst_id=swap_id,
@@ -1155,12 +1155,14 @@ def _adjust_carry_on_okx(
                 dry_run=dry_run,
                 tag_info={"engine": "engine2_carry", "action": f"CARRY_{item['reason']}"},
             )
-            if not dry_run:
-                pos["swap_sz"] = round_size_to_lot(old_swap + d_swap, swap_lot)
+            if not dry_run and swap_fill:
+                filled_swap = float(swap_fill["filled_sz"])
+                signed_filled = filled_swap if d_swap > 0 else -filled_swap
+                pos["swap_sz"] = max(0.0, round_size_to_lot(old_swap + signed_filled, swap_lot))
         except OKXAPIError as exc:
             errors.append(f"引擎二套利調整永續腿失敗 {swap_id}: {exc}")
 
-    if spot_ord_qty > 0:
+    if spot_ord_qty > 0 and spot_ord_qty * float(item["spot_px"]) >= 5.0:
         try:
             fill = _place_spot_market_order(
                 client=client,
@@ -1485,11 +1487,39 @@ def execute_engine2_plan(
                     pass
             continue
 
+        # Immediately trim excess Short SWAP if Spot only partially filled (prevents unhedged short!)
+        filled_spot_net = float(spot_fill["net_base_qty"])
+        swap_lot = float(swap_meta_map.get(swap_id, {}).get("lotSz") or 1.0)
+        matched_swap_sz = round_size_to_lot(filled_spot_net / ct_val, swap_lot)
+        excess_swap_sz = round_size_to_lot(actual_swap_sz - matched_swap_sz, swap_lot)
+        if not dry_run and excess_swap_sz >= swap_lot and excess_swap_sz > 0:
+            logger.warning(
+                "引擎二套利現貨部分成交 (%s 實得 %.6g vs 目標 %.6g)，立即減倉多餘永續空單 %g 張保持 delta 中性",
+                spot_id, filled_spot_net, matched_spot_qty, excess_swap_sz,
+            )
+            try:
+                _place_swap_market_order(
+                    client=client,
+                    ledger=ledger,
+                    inst_id=swap_id,
+                    side="buy",
+                    pos_side="short",
+                    sz=excess_swap_sz,
+                    ref_price=float(item["perp_px"]),
+                    reduce_only=True,
+                    cl_ord_id=_make_cl_id("E2TR", swap_id, tag_base),
+                    dry_run=False,
+                    tag_info={"engine": "engine2_carry", "action": "CARRY_PARTIAL_TRIM"},
+                )
+                actual_swap_sz = max(0.0, round_size_to_lot(actual_swap_sz - excess_swap_sz, swap_lot))
+            except OKXAPIError as trim_exc:
+                errors.append(f"引擎二套利部分成交回補永續空單失敗 {swap_id}: {trim_exc}")
+
         if not dry_run:
             e2["carry_positions"][swap_id] = {
                 "swap_symbol": swap_id,
                 "spot_symbol": spot_id,
-                "spot_qty": float(spot_fill["net_base_qty"]),
+                "spot_qty": filled_spot_net,
                 "swap_sz": actual_swap_sz,
                 "ct_val": ct_val,
                 "entry_spot_px": float(spot_fill["avg_px"]),
