@@ -13482,6 +13482,11 @@
       "ts": 1797742126066,
       "equity": 62082.6173,
       "phase": "v2"
+    },
+    {
+      "ts": 1797742165937,
+      "equity": 62076.0672,
+      "phase": "v2"
     }
   ],
   "dry_run_orders": [
@@ -14308,10 +14313,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797742126066,
-    "equity": 62082.617298,
+    "ts": 1797742165937,
+    "equity": 62076.067198,
     "realized_pnl": -1332.160855,
-    "unrealized_pnl": 6.62735
+    "unrealized_pnl": -1.662206
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -14398,7 +14403,7 @@
     "allocation_ratio": 0.5,
     "started_at_utc": "2026-12-19T09:11:31Z",
     "initial_equity_usdt": 31244.491452,
-    "equity_usdt": 31012.165868,
+    "equity_usdt": 31004.772458,
     "peak_equity_usdt": 70526.904078,
     "max_drawdown_pct": 56.041,
     "realized_pnl_usdt": 0.0,
@@ -14836,7 +14841,7 @@
     "stop_events": [],
     "unscaled_1x": {
       "initial_equity_usd": 31207.123281,
-      "equity_usd": 31170.666512747746,
+      "equity_usd": 31162.362908128493,
       "prev_daily_equity_usd": 31221.52097980973,
       "positions": {
         "ACT-USDT-SWAP": {
@@ -14869,7 +14874,7 @@
         "BTC-USDT-SWAP": {
           "qty": -0.0432799204014226,
           "entry_px": 47011.2,
-          "last_mark": 46399.07,
+          "last_mark": 46462.9,
           "stop_px": 63465.12,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797724800000,
@@ -14878,7 +14883,7 @@
         "CAP-USDT-SWAP": {
           "qty": 24342.176231719317,
           "entry_px": 0.09094,
-          "last_mark": 0.09204,
+          "last_mark": 0.09184,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797739200000,
@@ -14887,7 +14892,7 @@
         "ETH-USDT-SWAP": {
           "qty": -1.222931006704557,
           "entry_px": 1565.88,
-          "last_mark": 1547.7,
+          "last_mark": 1548.25,
           "stop_px": 2113.938,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797724800000,
@@ -14997,7 +15002,7 @@
     "allocation_ratio": 0.5,
     "started_at_utc": "2026-12-19T09:11:31Z",
     "initial_equity_usdt": 31244.491452,
-    "equity_usdt": 31070.45143,
+    "equity_usdt": 31071.29474,
     "peak_equity_usdt": 70448.038438,
     "max_drawdown_pct": 55.9541,
     "realized_pnl_usdt": -1.0413366312959984,
@@ -15046,7 +15051,7 @@
     "last_spot_daily_date": "2026-12-20",
     "last_spot_rebal_utc": "2026-12-20T04:03:21Z",
     "last_daily_date": "2026-12-20",
-    "last_step_utc": "2026-12-20T04:48:46Z",
+    "last_step_utc": "2026-12-20T04:49:25Z",
     "last_spot_meta": {
       "pool_top10": [
         "BTC-USDT",
@@ -15153,12 +15158,12 @@
       ]
     },
     "last_carry_meta": {
-      "allowed_carry_cap_usdt": 24842.1124,
+      "allowed_carry_cap_usdt": 24843.7676,
       "spot_notional_usdt": 3122.25,
       "carry_notional_usdt": 9171.46,
-      "free_cash_usdt": 18777.8,
-      "free_cash_pct": 60.43,
-      "total_utilization_pct": 39.57,
+      "free_cash_usdt": 18779.64,
+      "free_cash_pct": 60.44,
+      "total_utilization_pct": 39.56,
       "candidates_top": [
         {
           "swap_symbol": "BTC-USDT-SWAP",
