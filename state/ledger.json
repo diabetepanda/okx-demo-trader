@@ -13682,6 +13682,11 @@
       "ts": 1797776302206,
       "equity": 62167.9571,
       "phase": "v2"
+    },
+    {
+      "ts": 1797776691689,
+      "equity": 62116.9035,
+      "phase": "v2"
     }
   ],
   "dry_run_orders": [
@@ -14508,10 +14513,10 @@
     }
   ],
   "last_equity_snapshot": {
-    "ts": 1797776302206,
-    "equity": 62167.957053,
+    "ts": 1797776691689,
+    "equity": 62116.903457,
     "realized_pnl": -1332.160855,
-    "unrealized_pnl": -78.308159
+    "unrealized_pnl": -126.951699
   },
   "liquidity_failures": {
     "LINK-USDT-SWAP": 0,
@@ -14598,7 +14603,7 @@
     "allocation_ratio": 0.5,
     "started_at_utc": "2026-12-19T09:11:31Z",
     "initial_equity_usdt": 31244.491452,
-    "equity_usdt": 31043.492953,
+    "equity_usdt": 31014.457624,
     "peak_equity_usdt": 70526.904078,
     "max_drawdown_pct": 56.1694,
     "realized_pnl_usdt": 0.0,
@@ -15036,13 +15041,13 @@
     "stop_events": [],
     "unscaled_1x": {
       "initial_equity_usd": 31207.123281,
-      "equity_usd": 31117.80094083739,
+      "equity_usd": 31089.936447116306,
       "prev_daily_equity_usd": 31221.52097980973,
       "positions": {
         "ACT-USDT-SWAP": {
           "qty": 197713.73219218638,
           "entry_px": 0.00789,
-          "last_mark": 0.00754,
+          "last_mark": 0.00753,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797768000000,
@@ -15051,7 +15056,7 @@
         "ADA-USDT-SWAP": {
           "qty": -14802.163896156871,
           "entry_px": 0.136,
-          "last_mark": 0.1328,
+          "last_mark": 0.133,
           "stop_px": 0.1836,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797753600000,
@@ -15069,7 +15074,7 @@
         "BTC-USDT-SWAP": {
           "qty": -0.0432799204014226,
           "entry_px": 47011.2,
-          "last_mark": 46500.0,
+          "last_mark": 46470.0,
           "stop_px": 63465.12,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797753600000,
@@ -15078,7 +15083,7 @@
         "CAP-USDT-SWAP": {
           "qty": 24342.176231719317,
           "entry_px": 0.09094,
-          "last_mark": 0.0923,
+          "last_mark": 0.09204,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797768000000,
@@ -15096,7 +15101,7 @@
         "ICP-USDT-SWAP": {
           "qty": -1197.7532885673556,
           "entry_px": 1.536,
-          "last_mark": 1.52,
+          "last_mark": 1.516,
           "stop_px": 2.0736000000000003,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797768000000,
@@ -15132,7 +15137,7 @@
         "MET-USDT-SWAP": {
           "qty": 18593.127247556462,
           "entry_px": 0.1706,
-          "last_mark": 0.1665,
+          "last_mark": 0.1662,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797768000000,
@@ -15141,7 +15146,7 @@
         "PEPE-USDT-SWAP": {
           "qty": 868667837.5235083,
           "entry_px": 4.2e-06,
-          "last_mark": 4.08e-06,
+          "last_mark": 4.07e-06,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797753600000,
@@ -15150,7 +15155,7 @@
         "SOL-USDT-SWAP": {
           "qty": -32.20991818860444,
           "entry_px": 60.28,
-          "last_mark": 60.3,
+          "last_mark": 60.43,
           "stop_px": 81.378,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797753600000,
@@ -15159,7 +15164,7 @@
         "TRX-USDT-SWAP": {
           "qty": 16546.724963414636,
           "entry_px": 0.2829,
-          "last_mark": 0.2805,
+          "last_mark": 0.2804,
           "stop_px": null,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797768000000,
@@ -15168,7 +15173,7 @@
         "XRP-USDT-SWAP": {
           "qty": -2867.5446173675514,
           "entry_px": 0.7969,
-          "last_mark": 0.7843,
+          "last_mark": 0.7852,
           "stop_px": 1.0758150000000002,
           "entry_ts_ms": 1797671491855,
           "last_funding_ts_ms": 1797753600000,
@@ -15197,7 +15202,7 @@
     "allocation_ratio": 0.5,
     "started_at_utc": "2026-12-19T09:11:31Z",
     "initial_equity_usdt": 31244.491452,
-    "equity_usdt": 31124.4641,
+    "equity_usdt": 31102.445833,
     "peak_equity_usdt": 70448.038438,
     "max_drawdown_pct": 55.9541,
     "realized_pnl_usdt": -1.0413366312959984,
@@ -15208,7 +15213,7 @@
         "inst_id": "PEPE-USDT",
         "qty": 767515295.7,
         "entry_price": 4.199e-06,
-        "last_px": 4.084e-06,
+        "last_px": 4.08e-06,
         "entry_ts": 1797671532629,
         "weight_pct": 10.44
       }
@@ -15222,8 +15227,8 @@
         "ct_val": 10.0,
         "entry_spot_px": 0.0079191726935107,
         "entry_perp_px": 0.0078764148125922,
-        "last_spot_px": 0.00758,
-        "last_perp_px": 0.00754,
+        "last_spot_px": 0.00753,
+        "last_perp_px": 0.00753,
         "entry_ts": 1797671533294,
         "entry_avg_8h": 0.003058,
         "entry_fee_usdt": 2.492255175
@@ -15236,8 +15241,8 @@
         "ct_val": 0.1,
         "entry_spot_px": 187.72066277109644,
         "entry_perp_px": 188.1,
-        "last_spot_px": 185.86,
-        "last_perp_px": 185.8,
+        "last_spot_px": 185.67,
+        "last_perp_px": 185.6,
         "entry_ts": 1797671533939,
         "entry_avg_8h": 0.000401,
         "entry_fee_usdt": 2.49655725
@@ -15246,7 +15251,7 @@
     "last_spot_daily_date": "2026-12-20",
     "last_spot_rebal_utc": "2026-12-20T04:03:21Z",
     "last_daily_date": "2026-12-20",
-    "last_step_utc": "2026-12-20T14:18:22Z",
+    "last_step_utc": "2026-12-20T14:24:51Z",
     "last_spot_meta": {
       "pool_top10": [
         "BTC-USDT",
@@ -15353,12 +15358,12 @@
       ]
     },
     "last_carry_meta": {
-      "allowed_carry_cap_usdt": 24878.5508,
-      "spot_notional_usdt": 3134.53,
-      "carry_notional_usdt": 9300.01,
-      "free_cash_usdt": 18691.1,
-      "free_cash_pct": 60.05,
-      "total_utilization_pct": 39.95,
+      "allowed_carry_cap_usdt": 24863.5239,
+      "spot_notional_usdt": 3131.46,
+      "carry_notional_usdt": 9264.06,
+      "free_cash_usdt": 18710.02,
+      "free_cash_pct": 60.15,
+      "total_utilization_pct": 39.85,
       "candidates_top": [
         {
           "swap_symbol": "BTC-USDT-SWAP",
@@ -15396,7 +15401,7 @@
         {
           "swap_symbol": "SOL-USDT-SWAP",
           "spot_symbol": "SOL-USDT",
-          "listed_days": 1723.1,
+          "listed_days": 1723.2,
           "latest_rate_8h": 0.0001,
           "avg_7d_rate_8h": 0.0001,
           "funding_count_7d": 21,
@@ -15460,23 +15465,23 @@
           "held": false
         },
         {
-          "swap_symbol": "XRP-USDT-SWAP",
-          "spot_symbol": "XRP-USDT",
-          "listed_days": 1957.4,
-          "latest_rate_8h": 0.0001,
-          "avg_7d_rate_8h": 5.6e-05,
-          "funding_count_7d": 21,
-          "is_extreme_7d": false,
-          "eligible": false,
-          "held": false
-        },
-        {
           "swap_symbol": "SHIB-USDT-SWAP",
           "spot_symbol": "SHIB-USDT",
           "listed_days": 1534.3,
           "latest_rate_8h": 5e-05,
           "avg_7d_rate_8h": 0.0001,
           "funding_count_7d": 42,
+          "is_extreme_7d": false,
+          "eligible": false,
+          "held": false
+        },
+        {
+          "swap_symbol": "XRP-USDT-SWAP",
+          "spot_symbol": "XRP-USDT",
+          "listed_days": 1957.5,
+          "latest_rate_8h": 0.0001,
+          "avg_7d_rate_8h": 5.6e-05,
+          "funding_count_7d": 21,
           "is_extreme_7d": false,
           "eligible": false,
           "held": false
@@ -15517,7 +15522,7 @@
         {
           "swap_symbol": "MASK-USDT-SWAP",
           "spot_symbol": "MASK-USDT",
-          "listed_days": 1957.2,
+          "listed_days": 1957.3,
           "latest_rate_8h": 5e-05,
           "avg_7d_rate_8h": 0.0001,
           "funding_count_7d": 42,
@@ -15530,12 +15535,12 @@
     "cb_events": [],
     "unscaled_spot_1x": {
       "initial_equity_usd": 31207.123281,
-      "equity_usd": 31116.03090612946,
+      "equity_usd": 31112.96261383905,
       "prev_daily_equity_usd": 31109.16458862834,
       "positions": {
         "PEPE-USDT": {
           "qty": 767073072.6031187,
-          "last_px": 4.084e-06
+          "last_px": 4.08e-06
         }
       },
       "daily_returns": [
