@@ -8,7 +8,9 @@ from datetime import datetime, timezone
 import pytest
 
 from bot.engine1_weekly_ls import (
+    DUST_CLOSE_WEIGHT_FRAC,
     SHORT_STOP_LOSS_PCT,
+    SMOOTH_STEP_ALPHA,
     build_engine1_rebalance_plan,
     calc_capped_inv_vol_weights,
     compute_vol_target_leverage,
@@ -105,7 +107,11 @@ def test_engine1_selection_filters_weights_and_schedule():
     }
     plan = build_engine1_rebalance_plan(e1, snap, now, force_initial=True)
     assert plan["should_rebalance"] is True
+    assert plan["rebalance_mode"] == "daily_smooth_1_7"
     assert plan["week_leverage"] == pytest.approx(1.0)  # < 28d warmup uses 1.0x
+    # Fresh day-1 smooth entry builds ~1/7 of full target gross exposure (~30000 / 7 ≈ 4285.7)
+    total_target_notl = sum(t["target_notional_usdt"] for t in plan["targets"].values())
+    assert total_target_notl == pytest.approx(30000.0 * SMOOTH_STEP_ALPHA, rel=0.05)
     for tgt in plan["targets"].values():
         if tgt["pos_side"] == "long":
             assert tgt["stop_loss"] is None
@@ -115,13 +121,165 @@ def test_engine1_selection_filters_weights_and_schedule():
                 abs=0.02,
             )
 
-    # Mid-week Wednesday must NOT trigger rebalance once already rebalanced this week
+    # Same UTC day after rebalance must NOT re-trigger
+    e1["last_rebal_date"] = plan["rebal_date"]
     e1["last_rebal_week"] = plan["week_key"]
-    wed = datetime(2026, 12, 23, 8, 10, tzinfo=timezone.utc)
-    assert should_rebalance_engine1(e1, wed, force_initial=False) is False
-    # Next Monday 04:10 UTC triggers rebalance
-    next_mon = datetime(2026, 12, 28, 4, 10, tzinfo=timezone.utc)
-    assert should_rebalance_engine1(e1, next_mon, force_initial=False) is True
+    later_mon = datetime(2026, 12, 21, 8, 10, tzinfo=timezone.utc)
+    assert should_rebalance_engine1(e1, later_mon, force_initial=False) is False
+    # Next day before 04:00 UTC must NOT trigger
+    tue_early = datetime(2026, 12, 22, 3, 55, tzinfo=timezone.utc)
+    assert should_rebalance_engine1(e1, tue_early, force_initial=False) is False
+    # Next day (Tuesday!) >= 04:00 UTC MUST trigger daily_smooth_1_7 rebalance
+    tue_noon_tpe = datetime(2026, 12, 22, 4, 10, tzinfo=timezone.utc)
+    assert should_rebalance_engine1(e1, tue_noon_tpe, force_initial=False) is True
+
+    # Backward compatibility with legacy V2 state having only last_rebal_utc (no last_rebal_date)
+    legacy_e1 = {"last_rebal_utc": "2026-12-21T04:10:00Z"}
+    assert should_rebalance_engine1(legacy_e1, later_mon, force_initial=False) is False
+    assert should_rebalance_engine1(legacy_e1, tue_noon_tpe, force_initial=False) is True
+
+
+def test_engine1_daily_smooth_1_7_gradual_dust_close_micro_skip_and_same_day_stop_block():
+    """Verify daily_smooth_1_7:
+      1. Gradual 1/7 move for new, continuing, and dropped-out positions
+      2. Dropped-out residual < 0.5% of subaccount equity or < minSz closes completely
+      3. Continuing symbol with |delta| < 1 lotSz skips micro-adjustment
+      4. Short stopped out earlier today is NOT re-opened on the same UTC day
+    """
+    now = datetime(2026, 12, 22, 4, 10, tzinfo=timezone.utc)  # Tuesday 04:10 UTC
+    now_ms = int(now.timestamp() * 1000)
+    sig_ts = ((now_ms // FOUR_H_MS) - 1) * FOUR_H_MS
+
+    bundles: dict[str, SymbolMarketBundle] = {}
+    pool: list[str] = []
+    # 16 clean coins: C08..C15 strongest (LONG top 8), C00..C07 weakest (SHORT bottom 8)
+    for i in range(16):
+        sym = f"C{i:02d}-USDT-SWAP"
+        pool.append(sym)
+        drift = -0.0020 + i * 0.00028
+        ks = _make_kline_series(sym, sig_ts, 380, 100.0, drift)
+        px = 100.0  # pin perp_price=100 for exact arithmetic checks
+        meta = {"ctVal": 1.0, "lotSz": 0.1, "minSz": 0.1, "tickSz": 0.01, "lever": 5.0}
+        if sym == "C15-USDT-SWAP":
+            # Coarse lotSz=10 ($1,000/lot) to test skipping micro-adjustment < 1 lotSz
+            meta = {"ctVal": 1.0, "lotSz": 10.0, "minSz": 10.0, "tickSz": 0.01, "lever": 5.0}
+        bundles[sym] = SymbolMarketBundle(
+            symbol=sym,
+            base_ccy=f"C{i:02d}",
+            quote_volume_24h=1_000_000.0 * (20 - i),
+            onboard_ts_ms=now_ms - 365 * DAY_MS,
+            perp_klines=ks,
+            perp_price=px,
+            funding=_make_funding(sig_ts, rate=0.0001, interval_hours=8, n_points=30),
+            swap_meta=meta,
+        )
+
+    # Extra dropped-out symbols (not in pool -> ideal target = 0)
+    for extra_sym, extra_meta in (
+        ("DROP-MID-USDT-SWAP", {"ctVal": 1.0, "lotSz": 0.1, "minSz": 0.1, "tickSz": 0.01, "lever": 5.0}),
+        ("DROP-DUST-USDT-SWAP", {"ctVal": 1.0, "lotSz": 0.1, "minSz": 0.1, "tickSz": 0.01, "lever": 5.0}),
+        ("DROP-MINSZ-USDT-SWAP", {"ctVal": 1.0, "lotSz": 5.0, "minSz": 5.0, "tickSz": 0.01, "lever": 5.0}),
+    ):
+        ks = _make_kline_series(extra_sym, sig_ts, 380, 100.0, 0.0)
+        bundles[extra_sym] = SymbolMarketBundle(
+            symbol=extra_sym,
+            base_ccy=extra_sym.split("-")[0],
+            quote_volume_24h=100_000.0,
+            onboard_ts_ms=now_ms - 365 * DAY_MS,
+            perp_klines=ks,
+            perp_price=100.0,
+            funding=_make_funding(sig_ts, rate=0.0001, interval_hours=8, n_points=30),
+            swap_meta=extra_meta,
+        )
+
+    e1 = create_initial_engine1_state(30000.0, "2026-12-21T04:10:00Z")
+    e1["last_rebal_date"] = "2026-12-21"
+    e1["stopped_today_date"] = "2026-12-22"
+    e1["stopped_today"] = ["C00-USDT-SWAP"]  # Stopped out earlier today -> must NOT re-open short today!
+
+    # Compute ideal weights to know exact ideal notional of C15 and C14
+    long_w, short_w, _ = select_engine1_targets(sig_ts, pool, bundles, k_per_leg=8)
+    assert "C15-USDT-SWAP" in long_w
+    assert "C14-USDT-SWAP" in long_w
+    assert "C00-USDT-SWAP" in short_w
+
+    # Pre-populate positions:
+    # - C15: already very close to ideal target (within < 1 lotSz = 10 contracts) -> MUST skip micro-adjust!
+    c15_ideal_sz = (0.5 * long_w["C15-USDT-SWAP"] * 30000.0) / 100.0
+    c15_cur_sz = round(c15_ideal_sz / 10.0) * 10.0  # nearest 10-lot multiple (delta/7 << 10)
+    # - C14: holding half of ideal target -> MUST gradually ADD 1/7 of the gap
+    c14_ideal_sz = (0.5 * long_w["C14-USDT-SWAP"] * 30000.0) / 100.0
+    c14_cur_sz = round(c14_ideal_sz * 0.5, 1)
+
+    e1["positions"] = {
+        "C15-USDT-SWAP": {
+            "inst_id": "C15-USDT-SWAP", "pos_side": "long", "sz": c15_cur_sz,
+            "ct_val": 1.0, "lot_sz": 10.0, "tick_sz": 0.01, "entry_price": 95.0,
+        },
+        "C14-USDT-SWAP": {
+            "inst_id": "C14-USDT-SWAP", "pos_side": "long", "sz": c14_cur_sz,
+            "ct_val": 1.0, "lot_sz": 0.1, "tick_sz": 0.01, "entry_price": 95.0,
+        },
+        # Dropped out with 4% weight ($1,200 = 12 contracts) -> trims 1/7 -> ~10.2 contracts (NOT full close)
+        "DROP-MID-USDT-SWAP": {
+            "inst_id": "DROP-MID-USDT-SWAP", "pos_side": "long", "sz": 12.0,
+            "ct_val": 1.0, "lot_sz": 0.1, "tick_sz": 0.01, "entry_price": 100.0,
+        },
+        # Dropped out with 0.52% weight ($156 = 1.56 contracts) -> 6/7 * 0.52% = 0.445% < 0.5% -> FULL CLOSE!
+        "DROP-DUST-USDT-SWAP": {
+            "inst_id": "DROP-DUST-USDT-SWAP", "pos_side": "short", "sz": 1.5,
+            "ct_val": 1.0, "lot_sz": 0.1, "tick_sz": 0.01, "entry_price": 100.0,
+        },
+        # Dropped out with 5 contracts (minSz=5, $500 = 1.67% > 0.5%) -> 6/7 * 5 = 4.28 < minSz -> FULL CLOSE!
+        "DROP-MINSZ-USDT-SWAP": {
+            "inst_id": "DROP-MINSZ-USDT-SWAP", "pos_side": "long", "sz": 5.0,
+            "ct_val": 1.0, "lot_sz": 5.0, "tick_sz": 0.01, "entry_price": 100.0,
+        },
+    }
+
+    snap = {
+        "now_ms": now_ms,
+        "latest_closed_bar_ts": sig_ts,
+        "pool_top40": pool,
+        "bundles": bundles,
+        "swap_prices": {s: b.perp_price for s, b in bundles.items()},
+        "swap_meta": {s: b.swap_meta for s, b in bundles.items()},
+    }
+
+    plan = build_engine1_rebalance_plan(e1, snap, now, force_initial=False)
+    assert plan["should_rebalance"] is True
+    targets = plan["targets"]
+
+    # 1. C15 delta < 1 lotSz (10) -> skipped micro-adjustment, keeps exact old_sz
+    assert targets["C15-USDT-SWAP"]["planned_action"] == "HOLD_MICRO_SKIP"
+    assert targets["C15-USDT-SWAP"]["sz"] == pytest.approx(c15_cur_sz)
+    assert any(x["inst_id"] == "C15-USDT-SWAP" for x in plan["skipped_micro"])
+
+    # 2. C14 moves gradually by 1/7 from c14_cur_sz toward c14_ideal_sz
+    expected_c14 = c14_cur_sz + (c14_ideal_sz - c14_cur_sz) * SMOOTH_STEP_ALPHA
+    assert targets["C14-USDT-SWAP"]["planned_action"] == "ADD"
+    assert targets["C14-USDT-SWAP"]["sz"] == pytest.approx(expected_c14, abs=0.2)
+
+    # 3. Newly entering symbol (e.g. C13) opens 1/7 of ideal target
+    c13_ideal_sz = (0.5 * long_w["C13-USDT-SWAP"] * 30000.0) / 100.0
+    assert targets["C13-USDT-SWAP"]["planned_action"] == "OPEN"
+    assert targets["C13-USDT-SWAP"]["sz"] == pytest.approx(c13_ideal_sz * SMOOTH_STEP_ALPHA, abs=0.2)
+
+    # 4. DROP-MID trims by 1/7 (12 -> ~10.2)
+    assert "DROP-MID-USDT-SWAP" in targets
+    assert targets["DROP-MID-USDT-SWAP"]["planned_action"] == "REDUCE"
+    assert targets["DROP-MID-USDT-SWAP"]["sz"] == pytest.approx(12.0 * (6.0 / 7.0), abs=0.2)
+
+    # 5. DROP-DUST (< 0.5% residual) and DROP-MINSZ (< minSz residual) omitted from targets -> FULL CLOSE!
+    assert "DROP-DUST-USDT-SWAP" not in targets
+    assert "DROP-MINSZ-USDT-SWAP" not in targets
+    dust_ids = {d["inst_id"]: d["reason"] for d in plan["dust_closed"]}
+    assert dust_ids["DROP-DUST-USDT-SWAP"] == "dust_below_0_5pct"
+    assert dust_ids["DROP-MINSZ-USDT-SWAP"] == "residual_below_min_sz"
+
+    # 6. C00 was stopped out earlier today -> MUST NOT be re-opened today!
+    assert "C00-USDT-SWAP" not in targets
+    assert "C00-USDT-SWAP" in plan["skipped_stopped_today"]
 
 
 def test_engine1_vol_targeting_clamps_to_03_15():

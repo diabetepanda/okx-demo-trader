@@ -165,6 +165,8 @@ def test_reconcile_detects_e1_short_stop_without_touching_e2_carry():
     )
     assert res["reconciled_stopped"] == 1
     assert "SOL-USDT-SWAP" not in ledger["engine1"]["positions"]
+    assert "SOL-USDT-SWAP" in ledger["engine1"]["stopped_today"]
+    assert ledger["engine1"]["stopped_today_date"] == "2026-12-22"
     assert "SOL-USDT-SWAP" in ledger["engine1"]["stopped_this_week"]
     assert "SOL-USDT-SWAP" in ledger["engine2"]["carry_positions"]
     assert len(ledger["closed_trades"]) == 1

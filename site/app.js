@@ -596,7 +596,8 @@ async function renderDashboard() {
       <span>多單名目：<strong class="pos">${fmtNum(e1s.long_notional_usdt)} USDT</strong></span>
       <span>空單名目：<strong class="neg">${fmtNum(e1s.short_notional_usdt)} USDT</strong></span>
       <span>空單 -35% 停損單：<strong>${e1s.sl_verified_count ?? 0} / ${e1s.short_count ?? 0} 已掛載</strong></span>
-      <span>最近換倉：<strong>${e1s.last_rebal_week || "-"} (${e1s.last_rebal_tpe || "-"})</strong></span>
+      <span>調倉模式：<strong>每日 12:00 依前 40 大強弱榜平滑調倉 1/7 (daily_smooth_1_7)</strong></span>
+      <span>最近平滑調倉：<strong>${e1s.last_rebal_date || e1s.last_rebal_week || "-"} (${e1s.last_rebal_tpe || "-"})</strong></span>
     `;
 
     // Engine 2 summary strip + allocation bar
@@ -622,7 +623,7 @@ async function renderDashboard() {
     const run = summary.latest_run || {};
     const errs = run.errors || [];
     document.getElementById("run-status").innerHTML = `
-      <div>執行時間：${run.time_tpe || "-"} ｜ 引擎一換倉：${run.engine1_rebalanced ? "是" : "否"} ｜ 引擎二日檢：${run.engine2_spot_checked ? "是" : "否"} ｜ 空單停損巡檢：${run.sl_checked || 0} 筆（補掛 ${run.sl_reattached || 0} 筆）｜ 觸發停損平倉：${run.reconciled_stopped || 0} 筆</div>
+      <div>執行時間：${run.time_tpe || "-"} ｜ 引擎一每日 1/7 調倉：${run.engine1_rebalanced ? "是" : "否"} ｜ 引擎二日檢：${run.engine2_spot_checked ? "是" : "否"} ｜ 空單停損巡檢：${run.sl_checked || 0} 筆（補掛 ${run.sl_reattached || 0} 筆）｜ 觸發停損平倉：${run.reconciled_stopped || 0} 筆</div>
       ${errs.length ? `<ul class="error-list">${errs.map((e) => `<li>${e}</li>`).join("")}</ul>` : `<div style="margin-top:6px;color:#3fb950;">本次執行無錯誤</div>`}
     `;
 

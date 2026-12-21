@@ -206,7 +206,7 @@ def generate_v2_site_data(
             e1_long_cnt += 1
             sl_val = None
             sl_status = "無硬停損（多單）"
-            rule_desc = "每週一 12:00 換倉；無硬停損、無止盈"
+            rule_desc = "每日 12:00 依前 40 大強弱榜平滑調倉 1/7（daily_smooth_1_7）；無硬停損、無止盈"
         else:
             e1_short_notl += notional
             e1_short_cnt += 1
@@ -217,7 +217,7 @@ def generate_v2_site_data(
                 sl_status = "已掛條件停損 (-35%)"
             else:
                 sl_status = "待補掛 (-35%)"
-            rule_desc = "空單 -35% 硬停損（進場價×1.35，觸發當週不補開）；無止盈"
+            rule_desc = "空單 -35% 硬停損（均價×1.35，加減倉自動同步更新、觸發當日不補開）；無止盈"
 
         e1_positions_out.append(
             {
@@ -353,8 +353,11 @@ def generate_v2_site_data(
         for c in reversed(cash_flows)
     ]
 
+    today_utc_str = now.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    e1_last_rebal_date = e1.get("last_rebal_date") or (str(e1.get("last_rebal_utc") or "")[:10] or "-")
     engine1_summary = {
-        "name": "引擎一：每週強弱配對合約",
+        "name": "引擎一：每日 1/7 平滑強弱配對合約",
+        "rebalance_mode": e1.get("rebalance_mode") or "daily_smooth_1_7",
         "allocation_pct": 50.0,
         "initial_equity_usdt": round(float(e1.get("initial_equity_usdt") or 0.0), 2),
         "equity_usdt": round(e1_eq, 2),
@@ -369,8 +372,10 @@ def generate_v2_site_data(
         "realized_pnl_usdt": round(float(e1.get("realized_pnl_usdt") or 0.0), 2),
         "unrealized_pnl_usdt": round(e1_unrealized, 2),
         "max_drawdown_pct": round(float(e1.get("max_drawdown_pct") or 0.0), 2),
+        "last_rebal_date": e1_last_rebal_date,
         "last_rebal_week": e1.get("last_rebal_week") or "-",
         "last_rebal_tpe": format_taipei_iso(e1.get("last_rebal_utc")),
+        "stopped_today": e1.get("stopped_today", []) if e1.get("stopped_today_date") == today_utc_str else [],
         "stopped_this_week": e1.get("stopped_this_week", []),
     }
 
@@ -443,7 +448,7 @@ def generate_v2_site_data(
     engines_out = [
         {
             "engine": "engine1",
-            "name": "引擎一：每週強弱配對合約",
+            "name": "引擎一：每日 1/7 平滑強弱配對合約",
             "allocation_pct": 50.0,
             "equity": round(e1_eq, 2),
             "positions_desc": f"{e1_long_cnt} 多 / {e1_short_cnt} 空",

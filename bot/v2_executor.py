@@ -527,24 +527,48 @@ def place_or_verify_short_sl(
         pos["sl_verified"] = True
         return {"status": "dry_run", "inst_id": inst_id, "stop_loss": sl_px, "sz": sz}
 
-    # Check if a matching conditional SL algo order already exists on OKX
+    # Check if a matching conditional SL algo order already exists on OKX (exact sz & tight trigger px)
     existing_algo_id = str(pos.get("algo_id") or "")
+    px_tol = max(tick_sz * 1.5, sl_px * 0.002)
+    stale_algo_ids: list[str] = []
+    matched_algo: Optional[dict[str, Any]] = None
     for a in pending_algos:
         if a.get("instId") != inst_id:
             continue
         if str(a.get("posSide") or "") != "short":
             continue
+        aid = str(a.get("algoId") or "")
         a_sz = float(a.get("sz") or 0.0)
         a_sl = float(a.get("slTriggerPx") or 0.0)
-        if abs(a_sz - sz) <= max(1e-6, sz * 0.01) and a_sl > 0 and abs(a_sl - sl_px) / sl_px <= 0.01:
-            pos["algo_id"] = str(a.get("algoId") or existing_algo_id)
-            pos["sl_verified"] = True
-            return {"status": "verified", "inst_id": inst_id, "algo_id": pos["algo_id"], "stop_loss": a_sl, "sz": a_sz}
+        if matched_algo is None and abs(a_sz - sz) <= 1e-6 and a_sl > 0 and abs(a_sl - sl_px) <= px_tol:
+            matched_algo = a
+            continue
+        # Track stale Engine 1 conditional SL algos on the same symbol so we never leave duplicates
+        a_cl_id = str(a.get("algoClOrdId") or "")
+        if aid and (aid == existing_algo_id or a_cl_id.startswith("V2SL")):
+            stale_algo_ids.append(aid)
 
-    # Cancel stale algo order if we had one on record
-    if existing_algo_id and existing_algo_id != "DRY_RUN_SL":
+    if matched_algo is not None:
+        if stale_algo_ids:
+            try:
+                client.cancel_algo_orders([{"algoId": aid, "instId": inst_id} for aid in stale_algo_ids])
+            except OKXAPIError:
+                pass
+        pos["algo_id"] = str(matched_algo.get("algoId") or existing_algo_id)
+        pos["sl_verified"] = True
+        return {
+            "status": "verified",
+            "inst_id": inst_id,
+            "algo_id": pos["algo_id"],
+            "stop_loss": float(matched_algo.get("slTriggerPx") or sl_px),
+            "sz": float(matched_algo.get("sz") or sz),
+        }
+
+    # Cancel stale algo order(s) before placing the updated SL order
+    to_cancel_ids = list(dict.fromkeys(([existing_algo_id] if existing_algo_id and existing_algo_id != "DRY_RUN_SL" else []) + stale_algo_ids))
+    if to_cancel_ids:
         try:
-            client.cancel_algo_orders([{"algoId": existing_algo_id, "instId": inst_id}])
+            client.cancel_algo_orders([{"algoId": aid, "instId": inst_id} for aid in to_cancel_ids])
         except OKXAPIError:
             pass
 
@@ -588,6 +612,10 @@ def reconcile_v2_and_patrol_stops(
     e1 = ledger["engine1"]
     e2 = ledger["engine2"]
     now_ms = int(now_utc.timestamp() * 1000)
+    today_str = now_utc.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    if e1.get("stopped_today_date") != today_str:
+        e1["stopped_today_date"] = today_str
+        e1["stopped_today"] = []
     swap_meta_map: dict[str, dict[str, Any]] = snapshot.get("swap_meta", {})
     swap_prices: dict[str, float] = snapshot.get("swap_prices", {})
 
@@ -648,11 +676,11 @@ def reconcile_v2_and_patrol_stops(
             net_pnl = gross - abs(float(pos.get("fee") or 0.0)) - exit_fee
             e1["realized_pnl_usdt"] = float(e1.get("realized_pnl_usdt") or 0.0) + net_pnl
 
-            reason = "空單 -35% 硬停損觸發（當週不補開）" if pos_side == "short" else "交易所對帳平倉"
+            reason = "空單 -35% 硬停損觸發（當日不補開）" if pos_side == "short" else "交易所對帳平倉"
             trade_rec = {
                 "phase": "v2",
                 "engine": "engine1",
-                "strategy": "引擎一：每週強弱配對",
+                "strategy": "引擎一：每日 1/7 平滑強弱配對",
                 "inst_id": inst_id,
                 "pos_side": pos_side,
                 "sz": pos_sz,
@@ -668,6 +696,9 @@ def reconcile_v2_and_patrol_stops(
             if pos_side == "short":
                 e1.setdefault("stop_events", []).append(trade_rec)
                 e1["stop_events"] = e1["stop_events"][-200:]
+                if inst_id not in e1.setdefault("stopped_today", []):
+                    e1["stopped_today"].append(inst_id)
+                e1["stopped_today_date"] = today_str
                 if inst_id not in e1.setdefault("stopped_this_week", []):
                     e1["stopped_this_week"].append(inst_id)
             del e1["positions"][inst_id]
@@ -715,20 +746,21 @@ def execute_engine1_rebalance(
     btc_eth_lev: int = 5,
     default_lev: int = 3,
 ) -> dict[str, Any]:
-    """Execute Engine 1 weekly rebalance (turnover-only, close/reduce first, attach -35% SL on SHORTs only)."""
+    """Execute Engine 1 daily 1/7 smooth rebalance (delta-only, close/reduce first, weighted-avg SL sync on SHORTs)."""
     if not plan.get("should_rebalance"):
         return {"did_rebalance": False, "orders_executed": [], "sl_orders": []}
 
     e1 = ledger["engine1"]
     now_ms = int(now_utc.timestamp() * 1000)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    today_str = str(plan.get("rebal_date") or now_utc.astimezone(timezone.utc).strftime("%Y-%m-%d"))
     targets: dict[str, dict[str, Any]] = plan["targets"]
-    old_positions: dict[str, dict[str, Any]] = dict(e1.get("positions", {}))
+    old_positions: dict[str, dict[str, Any]] = {k: dict(v) for k, v in e1.get("positions", {}).items()}
     swap_prices: dict[str, float] = snapshot.get("swap_prices", {})
     swap_meta_map: dict[str, dict[str, Any]] = snapshot.get("swap_meta", {})
 
     if not ensure_position_mode(client, ledger, dry_run):
-        errors.append("無法確認 OKX 雙向持倉模式，略過本次引擎一換倉")
+        errors.append("無法確認 OKX 雙向持倉模式，略過本次引擎一平滑調倉")
         return {"did_rebalance": False, "orders_executed": [], "sl_orders": []}
 
     orders_executed: list[dict[str, Any]] = []
@@ -746,19 +778,22 @@ def execute_engine1_rebalance(
                 aid = str(pos.get("algo_id") or "")
                 if aid and aid != "DRY_RUN_SL":
                     algos_to_cancel.append({"algoId": aid, "instId": inst_id})
+                pos["algo_id"] = ""
+                pos["sl_verified"] = False
         for i in range(0, len(algos_to_cancel), 10):
             try:
                 client.cancel_algo_orders(algos_to_cancel[i : i + 10])
             except OKXAPIError as exc:
-                logger.warning("換倉前撤銷舊空單停損失敗：%s", exc)
+                logger.warning("調倉前撤銷舊空單停損失敗：%s", exc)
 
-    # Step 2: Close removed or flipped positions FIRST (frees margin)
+    # Step 2: Close removed (dust / <minSz) or flipped positions FIRST (frees margin)
     new_positions: dict[str, dict[str, Any]] = {}
     for inst_id, pos in sorted(old_positions.items()):
         tgt = targets.get(inst_id)
         if tgt is not None and tgt["pos_side"] == pos["pos_side"]:
             continue  # handled in Step 3 (delta adjust)
 
+        is_flip = tgt is not None and tgt["pos_side"] != pos["pos_side"]
         pos_side = str(pos["pos_side"])
         sz = float(pos["sz"])
         close_side = "sell" if pos_side == "long" else "buy"
@@ -776,7 +811,7 @@ def execute_engine1_rebalance(
                 reduce_only=True,
                 cl_ord_id=cl_id,
                 dry_run=dry_run,
-                tag_info={"engine": "engine1", "action": "E1_WEEKLY_CLOSE"},
+                tag_info={"engine": "engine1", "action": "E1_SMOOTH_FLIP_CLOSE" if is_flip else "E1_SMOOTH_CLOSE"},
             )
             if fill and fill["filled_sz"] > 0 and not dry_run:
                 ct_val = float(pos.get("ct_val") or 1.0)
@@ -789,7 +824,7 @@ def execute_engine1_rebalance(
                     {
                         "phase": "v2",
                         "engine": "engine1",
-                        "strategy": "引擎一：每週強弱配對",
+                        "strategy": "引擎一：每日 1/7 平滑強弱配對",
                         "inst_id": inst_id,
                         "pos_side": pos_side,
                         "sz": sz,
@@ -799,7 +834,7 @@ def execute_engine1_rebalance(
                         "exit_ts": int(fill["fill_ts"]),
                         "pnl_usdt": round(net_pnl, 6),
                         "fee": round(abs(float(pos.get("fee") or 0.0)) + float(fill["fee"]), 6),
-                        "exit_reason": "每週一換倉輪出",
+                        "exit_reason": "每日 1/7 調倉多空反手平倉" if is_flip else "跌出榜平滑清倉",
                     }
                 )
             orders_executed.append(
@@ -813,12 +848,12 @@ def execute_engine1_rebalance(
                 }
             )
         except OKXAPIError as exc:
-            msg = f"引擎一換倉平倉失敗 {inst_id} {pos_side}: {exc}"
+            msg = f"引擎一平滑調倉平倉失敗 {inst_id} {pos_side}: {exc}"
             logger.error(msg)
             errors.append(msg)
             new_positions[inst_id] = pos  # retain unclosed position in ledger
 
-    # Step 3: Adjust existing same-side positions or open new target positions
+    # Step 3: Adjust existing same-side positions (delta-only) or open new 1/7 target positions
     for inst_id, tgt in sorted(targets.items()):
         pos_side = tgt["pos_side"]
         target_sz = float(tgt["sz"])
@@ -830,17 +865,19 @@ def execute_engine1_rebalance(
         meta = tgt.get("swap_meta") or swap_meta_map.get(inst_id, {})
 
         existing = old_positions.get(inst_id)
-        old_sz = float(existing["sz"]) if (existing and existing.get("pos_side") == pos_side) else 0.0
+        is_same_side = bool(existing and existing.get("pos_side") == pos_side)
+        old_sz = float(existing["sz"]) if is_same_side else 0.0
         delta_sz = target_sz - old_sz
         abs_delta = round_size_to_lot(abs(delta_sz), lot_sz)
 
-        # If unchanged or delta below minSz, keep existing position (re-updating metadata & weight)
-        if abs_delta < min_sz or abs_delta <= 0:
-            if existing and old_sz > 0:
+        # If unchanged or delta below lotSz / minSz, skip micro-adjustment and keep existing position intact
+        if abs_delta < lot_sz or abs_delta < min_sz or abs_delta <= 0:
+            if is_same_side and existing and old_sz > 0:
                 kept = dict(existing)
                 kept["weight_leg"] = tgt["weight_leg"]
                 kept["weight_gross"] = tgt["weight_gross"]
                 kept["tick_sz"] = tick_sz
+                kept["notional_usdt"] = round(old_sz * ct_val * px, 4)
                 new_positions[inst_id] = kept
             continue
 
@@ -890,25 +927,85 @@ def execute_engine1_rebalance(
             msg = f"引擎一下單失敗 {inst_id} {pos_side} {action_lbl} sz={abs_delta}: {exc}"
             logger.error(msg)
             errors.append(msg)
-            if existing and old_sz > 0:
+            if is_same_side and existing and old_sz > 0:
                 new_positions[inst_id] = existing
             continue
 
         filled = float(fill["filled_sz"]) if fill else 0.0
         fill_px = float(fill["avg_px"]) if fill else px
+        fill_fee = abs(float(fill["fee"])) if fill else 0.0
+        fill_ts = int(fill["fill_ts"]) if fill else now_ms
         if filled <= 0:
             msg = f"引擎一 {inst_id} {pos_side} 市價單未成交（模擬盤流動性不足）"
             logger.warning(msg)
             errors.append(msg)
-            if existing and old_sz > 0:
+            if is_same_side and existing and old_sz > 0:
                 new_positions[inst_id] = existing
             continue
 
         final_sz = round_size_to_lot(old_sz + filled if delta_sz > 0 else max(0.0, old_sz - filled), lot_sz)
+
+        # True weighted-average entry_px on additions; preserved entry_px on trims (prevents SL drift!)
+        if not is_same_side or old_sz <= 0:
+            new_entry_px = fill_px
+            new_entry_ts = fill_ts
+            new_fee = fill_fee
+        elif delta_sz > 0:
+            old_entry_px = float(existing["entry_price"])
+            new_entry_px = (old_sz * old_entry_px + filled * fill_px) / max(final_sz, 1e-12)
+            new_entry_ts = int(existing.get("entry_ts") or fill_ts)
+            new_fee = abs(float(existing.get("fee") or 0.0)) + fill_fee
+        else:
+            old_entry_px = float(existing["entry_price"])
+            old_fee = abs(float(existing.get("fee") or 0.0))
+            trim_ratio = min(1.0, filled / max(old_sz, 1e-12))
+            keep_ratio = max(0.0, 1.0 - trim_ratio)
+            new_entry_px = old_entry_px
+            new_entry_ts = int(existing.get("entry_ts") or fill_ts)
+            new_fee = old_fee * keep_ratio
+            if not dry_run:
+                gross = (
+                    (fill_px - old_entry_px) * filled * ct_val
+                    if pos_side == "long"
+                    else (old_entry_px - fill_px) * filled * ct_val
+                )
+                net_pnl = gross - (old_fee * trim_ratio) - fill_fee
+                e1["realized_pnl_usdt"] = float(e1.get("realized_pnl_usdt") or 0.0) + net_pnl
+                if final_sz <= 0:
+                    ledger.setdefault("closed_trades", []).append(
+                        {
+                            "phase": "v2",
+                            "engine": "engine1",
+                            "strategy": "引擎一：每日 1/7 平滑強弱配對",
+                            "inst_id": inst_id,
+                            "pos_side": pos_side,
+                            "sz": filled,
+                            "entry_price": old_entry_px,
+                            "exit_price": fill_px,
+                            "entry_ts": new_entry_ts,
+                            "exit_ts": fill_ts,
+                            "pnl_usdt": round(net_pnl, 6),
+                            "fee": round((old_fee * trim_ratio) + fill_fee, 6),
+                            "exit_reason": "跌出榜平滑清倉",
+                        }
+                    )
+
         if final_sz <= 0:
+            orders_executed.append(
+                {
+                    "engine": "engine1",
+                    "action": "CLOSE",
+                    "inst_id": inst_id,
+                    "pos_side": pos_side,
+                    "sz": filled,
+                    "final_sz": 0.0,
+                    "avg_px": fill_px,
+                    "notional_usdt": round(filled * ct_val * fill_px, 2),
+                    "stop_loss": None,
+                }
+            )
             continue
 
-        # For new or rebalanced positions, anchor entry_price to fill_px on fresh weekly rebalance
         new_positions[inst_id] = {
             "inst_id": inst_id,
             "pos_side": pos_side,
@@ -916,15 +1013,15 @@ def execute_engine1_rebalance(
             "ct_val": ct_val,
             "lot_sz": lot_sz,
             "tick_sz": tick_sz,
-            "entry_price": fill_px,
-            "entry_ts": int(fill["fill_ts"]) if fill else now_ms,
+            "entry_price": new_entry_px,
+            "entry_ts": new_entry_ts,
             "weight_leg": tgt["weight_leg"],
             "weight_gross": tgt["weight_gross"],
             "notional_usdt": round(final_sz * ct_val * fill_px, 4),
-            "stop_loss": calc_short_stop_loss_price(fill_px, tick_sz, SHORT_STOP_LOSS_PCT) if pos_side == "short" else None,
+            "stop_loss": calc_short_stop_loss_price(new_entry_px, tick_sz, SHORT_STOP_LOSS_PCT) if pos_side == "short" else None,
             "algo_id": "",
             "sl_verified": False,
-            "fee": float(fill["fee"]) if fill else 0.0,
+            "fee": new_fee,
         }
         orders_executed.append(
             {
@@ -935,6 +1032,7 @@ def execute_engine1_rebalance(
                 "sz": filled,
                 "final_sz": final_sz,
                 "avg_px": fill_px,
+                "entry_price": round(new_entry_px, 8),
                 "notional_usdt": round(filled * ct_val * fill_px, 2),
                 "stop_loss": new_positions[inst_id]["stop_loss"],
             }
@@ -971,12 +1069,17 @@ def execute_engine1_rebalance(
 
     if not dry_run:
         e1["positions"] = new_positions
+        e1["rebalance_mode"] = "daily_smooth_1_7"
+        e1["name_zh"] = "引擎一：每日 1/7 平滑強弱配對合約"
         e1["current_week_leverage"] = float(plan["week_leverage"])
         e1["current_ref_vol_28d"] = plan["ref_vol_28d"]
+        e1["last_rebal_date"] = today_str
         e1["last_rebal_week"] = plan["week_key"]
         e1["last_rebal_utc"] = now_iso
         e1["last_selection_meta"] = plan["selection_meta"]
-        e1["stopped_this_week"] = []
+        if e1.get("stopped_today_date") != today_str:
+            e1["stopped_today_date"] = today_str
+            e1["stopped_today"] = []
         rebalance_unscaled_1x_reference(
             state=e1,
             long_weights=plan["long_weights"],
@@ -988,11 +1091,16 @@ def execute_engine1_rebalance(
 
     return {
         "did_rebalance": True,
+        "rebalance_mode": "daily_smooth_1_7",
+        "rebal_date": today_str,
         "week_leverage": plan["week_leverage"],
         "orders_executed": orders_executed,
         "sl_orders": sl_orders,
         "targets_count": len(targets),
         "skipped_small": plan.get("skipped_small", []),
+        "skipped_micro": plan.get("skipped_micro", []),
+        "dust_closed": plan.get("dust_closed", []),
+        "skipped_stopped_today": plan.get("skipped_stopped_today", []),
     }
 
 

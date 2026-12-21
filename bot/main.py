@@ -366,7 +366,7 @@ def run_cycle(
             ledger["engine1"]["positions"] = {}
             ledger["engine2"]["carry_positions"] = {}
     elif not cfg.control.paused:
-        # 6. Build & execute Engine 1 weekly rebalance (Monday 04:00 UTC or bootstrap)
+        # 6. Build & execute Engine 1 daily 1/7 smooth rebalance (daily 04:00 UTC or bootstrap)
         e1_plan = build_engine1_rebalance_plan(
             state=ledger["engine1"],
             snapshot=snapshot,

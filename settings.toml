@@ -9,14 +9,16 @@ btc_eth_leverage = 5
 default_leverage = 3
 
 [engine1]
-# 引擎一：OKX 永續合約每週強弱配對（50% 額度）
+# 引擎一：OKX 永續合約每日 1/7 平滑強弱配對（50% 額度，Phase 12 daily_smooth_1_7）
+rebalance_mode = "daily_smooth_1_7"
 pool_top_n = 40
 k_per_leg = 8
+smooth_step_alpha = 0.14285714285714285
+dust_close_weight_frac = 0.005
 inv_vol_cap_gross = 0.15
 vol_target_ann = 0.20
 lev_min = 0.30
 lev_max = 1.50
-rebalance_weekday_utc = 0
 rebalance_hour_utc = 4
 short_stop_loss_pct = 0.35
 extreme_funding_abs = 0.005
