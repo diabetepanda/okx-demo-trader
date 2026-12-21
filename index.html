@@ -76,13 +76,13 @@
       </div>
     </section>
 
-    <!-- ③ 引擎一：每週強弱配對合約 (50% 額度) -->
+    <!-- ③ 引擎一：每日 1/7 平滑強弱配對合約 (50% 額度) -->
     <section class="panel">
       <div class="panel-head">
         <h2>
-          引擎一：每週強弱配對合約 <span class="count-badge">50% 額度</span>
+          引擎一：每日 1/7 平滑強弱配對合約 <span class="count-badge">50% 額度</span>
           <span class="count-badge" id="e1-count-badge">0 筆</span>
-          <button type="button" class="help-btn" data-help="OKX USDT 永續前 40 大成交額，14d/28d/60d 波動調整動能做多前 8 強、放空後 8 弱；每週一 12:00（台北時間）換倉。僅空單在交易所掛 -35% 硬停損（進場價×1.35），多單無硬停損、多空皆無止盈。">?</button>
+          <button type="button" class="help-btn" data-help="OKX USDT 永續前 40 大成交額，14d/28d/60d 波動調整動能做多前 8 強、放空後 8 弱；每日 12:00（台北時間）依前 40 大強弱榜平滑調倉 1/7（daily_smooth_1_7），跌出榜外每日減碼 1/7 至殘餘低於 0.5% 清倉。僅空單在交易所掛 -35% 硬停損（均價×1.35，加減倉同步更新、當日觸發不補開），多單無硬停損、多空皆無止盈。">?</button>
         </h2>
       </div>
       <div class="engine-meta-strip" id="e1-meta-strip">載入中...</div>
@@ -177,7 +177,7 @@
       <summary class="panel-head">
         <h2>
           雙引擎資金與績效總覽 <span class="count-badge">2 引擎 · 50% / 50%</span>
-          <button type="button" class="help-btn" data-help="V2 換代結算後將帳戶總權益以 50% / 50% 分配給引擎一（每週強弱配對合約）與引擎二（現貨 50MA ＋ 閒錢套利）。">?</button>
+          <button type="button" class="help-btn" data-help="V2 換代結算後將帳戶總權益以 50% / 50% 分配給引擎一（每日 12:00 依前 40 大強弱榜平滑調倉 1/7，daily_smooth_1_7）與引擎二（現貨 50MA ＋ 閒錢套利）。">?</button>
         </h2>
         <span class="toggle-hint">點擊展開 / 收合</span>
       </summary>
@@ -272,7 +272,7 @@
       <summary class="panel-head">
         <h2>
           最近一次排程執行狀態與錯誤摘要
-          <button type="button" class="help-btn" data-help="每 4 小時自動巡檢一次：核對引擎一空單 -35% 停損單、掃描引擎二套利機會；每日 12:00 檢查現貨 50MA，每週一 12:00 引擎一換倉。">?</button>
+          <button type="button" class="help-btn" data-help="每 4 小時自動巡檢一次：核對引擎一空單 -35% 停損單、掃描引擎二套利機會；每日 12:00（台北時間）執行引擎一依前 40 大強弱榜平滑調倉 1/7（daily_smooth_1_7）並檢查引擎二現貨 50MA。">?</button>
         </h2>
         <span class="toggle-hint">點擊展開 / 收合</span>
       </summary>
@@ -281,6 +281,6 @@
   </main>
 
   <div id="help-popover" class="help-popover" style="display:none;"></div>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
