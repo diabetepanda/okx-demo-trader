@@ -1,6 +1,17 @@
 [
   {
     "engine": "引擎二：閒錢老幣套利",
+    "inst_id": "BCH-USDT / BCH-USDT-SWAP",
+    "pos_side": "carry",
+    "entry_time_tpe": "2026-12-19 17:12",
+    "exit_time_tpe": "2026-12-22 14:48",
+    "entry_price": 187.720663,
+    "exit_price": 178.028226,
+    "pnl_usdt": -3665.41,
+    "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)"
+  },
+  {
+    "engine": "引擎二：閒錢老幣套利",
     "inst_id": "ACT-USDT / ACT-USDT-SWAP",
     "pos_side": "carry",
     "entry_time_tpe": "2026-12-19 17:12",
