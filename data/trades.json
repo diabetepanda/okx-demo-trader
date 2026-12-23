@@ -6,10 +6,12 @@
     "entry_time_tpe": "2026-12-23 12:03",
     "exit_time_tpe": "2026-12-23 12:23",
     "entry_price": 0.00654808,
-    "exit_price": 0.0134259636730575,
+    "exit_price": 0.013426,
     "pnl_usdt": -273.04,
     "exit_reason": "空單 -35% 硬停損觸發（當日不補開）",
-    "record_note": ""
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
   },
   {
     "engine": "引擎二：現貨 50 日均線",
@@ -21,7 +23,9 @@
     "exit_price": 3.86e-06,
     "pnl_usdt": -262.44,
     "exit_reason": "跌破 50 日均線轉回現金",
-    "record_note": ""
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
   },
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
@@ -33,7 +37,9 @@
     "exit_price": 0.0014787,
     "pnl_usdt": 0.58,
     "exit_reason": "跌出榜平滑清倉",
-    "record_note": ""
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -42,7 +48,7 @@
     "entry_time_tpe": "2026-12-22 15:18",
     "exit_time_tpe": "2026-12-22 15:33",
     "entry_price": 177.265282,
-    "exit_price": 176.25323055626131,
+    "exit_price": 176.253231,
     "pnl_usdt": -1601.24,
     "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
     "record_note": "",
@@ -56,7 +62,7 @@
     "entry_time_tpe": "2026-12-19 17:12",
     "exit_time_tpe": "2026-12-22 14:48",
     "entry_price": 187.720663,
-    "exit_price": 178.02822633452487,
+    "exit_price": 178.028226,
     "pnl_usdt": -179.81,
     "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
     "record_note": "永續空單已在 2026-12-20 09:00 平倉",
@@ -70,7 +76,7 @@
     "entry_time_tpe": "2026-12-19 17:12",
     "exit_time_tpe": "2026-12-22 12:03",
     "entry_price": 0.00791917,
-    "exit_price": 0.0070589280609391,
+    "exit_price": 0.00705893,
     "pnl_usdt": -70.41,
     "exit_reason": "套利平倉 (CB_EXTREME_RATE)",
     "record_note": "現貨只賣出一部分，帳戶仍留有 539047.439759 ACT",
@@ -87,6 +93,8 @@
     "exit_price": 2.284,
     "pnl_usdt": 2.49,
     "exit_reason": "跌出榜平滑清倉",
-    "record_note": ""
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
   }
 ]
