@@ -16,11 +16,7 @@ TAIPEI_TZ = timezone(timedelta(hours=8))
 
 # 2026-12-23 查出的歷史記帳疑點。只加提示，不改帳本數字；拿到交易所成交後再更正。
 # key = (inst_id, exit_ts)
-UNVERIFIED_TRADE_NOTES: dict[tuple[str, int], str] = {
-    ("CHZ-USDT-SWAP", 1797999799960): "出場價只取到其中一小筆成交，卻套用到整筆，實際均價待交易所成交核對",
-    ("BCH-USDT / BCH-USDT-SWAP", 1797922109116): "平倉時交易所回報沒有這筆永續空單，帳本仍算進永續虧損，實際損益待核對",
-    ("ACT-USDT / ACT-USDT-SWAP", 1797912208197): "中途加減倉沒有更新成本與已實現損益，實際損益待交易所成交核對",
-}
+UNVERIFIED_TRADE_NOTES: dict[tuple[str, int], str] = {}
 
 
 def round_price_sig(px: float, sig: int = 6) -> float:
@@ -504,7 +500,9 @@ def generate_v2_site_data(
                 "exit_price": round_price_sig(float(t.get("exit_price") or 0.0)),
                 "pnl_usdt": round(float(t.get("pnl_usdt") or 0.0), 2),
                 "exit_reason": mask_secrets(str(t.get("exit_reason") or ""), secrets),
-                "record_note": mask_secrets(str(note), secrets),
+                "record_note": mask_secrets(str(t.get("record_note") or note), secrets),
+                "perp_entry_price": t.get("perp_entry_price"),
+                "perp_exit_price": t.get("perp_exit_price"),
             }
         )
     save_json(data_dir / "trades.json", trades_out)

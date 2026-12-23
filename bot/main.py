@@ -119,6 +119,17 @@ def _mark_and_sync_engine_equities(
     return e1_upl, e2_upl
 
 
+
+def _account_total_eq(balance_data: list) -> float:
+    """OKX account total equity in USD, including every coin."""
+    if not balance_data:
+        return 0.0
+    try:
+        return float(balance_data[0].get("totalEq") or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _detect_external_cashflow(
     okx: OKXClient,
     ledger: dict[str, Any],
@@ -241,9 +252,11 @@ def run_cycle(
 
     usdt_eq = 0.0
     usdt_upl = 0.0
+    account_total_eq = 0.0
     if not is_public_dry:
         bal_data = okx.get_balance("")
         usdt_eq, usdt_upl, _ = _extract_all_balances(bal_data)
+        account_total_eq = _account_total_eq(bal_data)
     else:
         if virtual_equity_override is not None and virtual_equity_override > 0:
             usdt_eq = float(virtual_equity_override)
@@ -323,8 +336,23 @@ def run_cycle(
 
     # 4. Compute live V2 total equity (USDT + managed Spot market value) & detect external cash flows
     spot_val, _, carry_spot_val, _ = _compute_managed_spot_value(ledger, spot_prices)
-    live_total_equity = usdt_eq + spot_val + carry_spot_val
+    # 帳戶總值以 OKX totalEq 為準，包含基準幣 OKB、ETH，以及帳本沒跟上的現貨。
+    if account_total_eq > 0:
+        live_total_equity = account_total_eq
+    else:
+        live_total_equity = usdt_eq + spot_val + carry_spot_val
     e1_upl, e2_upl = _mark_and_sync_engine_equities(ledger, live_total_equity, swap_prices, spot_prices)
+
+    if (
+        not v1_migrated
+        and account_total_eq > 0
+        and ledger.get("equity_basis") != "okx_total_eq"
+    ):
+        # 改用交易所帳戶總值時，舊快照少算了基準幣與未入帳現貨。這不是出入金。
+        snap = ledger.get("last_equity_snapshot")
+        if isinstance(snap, dict):
+            snap["equity"] = round(live_total_equity, 6)
+        ledger["equity_basis"] = "okx_total_eq"
 
     if not v1_migrated:
         _detect_external_cashflow(
@@ -409,8 +437,12 @@ def run_cycle(
         try:
             bal_after = okx.get_balance("")
             usdt_eq_after, _, _ = _extract_all_balances(bal_after)
+            account_total_eq_after = _account_total_eq(bal_after)
             spot_val_after, _, carry_val_after, _ = _compute_managed_spot_value(ledger, spot_prices)
-            live_total_equity = usdt_eq_after + spot_val_after + carry_val_after
+            if account_total_eq_after > 0:
+                live_total_equity = account_total_eq_after
+            else:
+                live_total_equity = usdt_eq_after + spot_val_after + carry_val_after
             e1_upl, e2_upl = _mark_and_sync_engine_equities(ledger, live_total_equity, swap_prices, spot_prices)
         except OKXAPIError as exc:
             logger.warning("交易後重讀餘額失敗：%s", exc)
