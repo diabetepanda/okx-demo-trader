@@ -1,5 +1,16 @@
 [
   {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "CHZ-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-23 12:03",
+    "exit_time_tpe": "2026-12-23 12:23",
+    "entry_price": 0.00654808,
+    "exit_price": 0.01374,
+    "pnl_usdt": -285.22,
+    "exit_reason": "空單 -35% 硬停損觸發（當日不補開）"
+  },
+  {
     "engine": "引擎二：現貨 50 日均線",
     "inst_id": "PEPE-USDT",
     "pos_side": "spot",
