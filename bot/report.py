@@ -14,6 +14,15 @@ from bot.safety import mask_secrets
 TAIPEI_TZ = timezone(timedelta(hours=8))
 
 
+# 2026-12-23 查出的歷史記帳疑點。只加提示，不改帳本數字；拿到交易所成交後再更正。
+# key = (inst_id, exit_ts)
+UNVERIFIED_TRADE_NOTES: dict[tuple[str, int], str] = {
+    ("CHZ-USDT-SWAP", 1797999799960): "出場價只取到其中一小筆成交，卻套用到整筆，實際均價待交易所成交核對",
+    ("BCH-USDT / BCH-USDT-SWAP", 1797922109116): "平倉時交易所回報沒有這筆永續空單，帳本仍算進永續虧損，實際損益待核對",
+    ("ACT-USDT / ACT-USDT-SWAP", 1797912208197): "中途加減倉沒有更新成本與已實現損益，實際損益待交易所成交核對",
+}
+
+
 def round_price_sig(px: float, sig: int = 6) -> float:
     """Round price keeping at least `sig` significant digits for tiny prices."""
     if px == 0 or math.isnan(px) or math.isinf(px):
@@ -342,6 +351,9 @@ def generate_v2_site_data(
     all_closed = ledger.get("closed_trades", [])
     v2_closed = [t for t in all_closed if t.get("phase") == "v2"]
 
+    listed_closed = v2_closed[-100:]
+    listed_pnl = sum(float(t.get("pnl_usdt") or 0.0) for t in listed_closed)
+
     cash_flows_out = [
         {
             "time_tpe": format_taipei_ts(int(c.get("ts") or 0)),
@@ -407,6 +419,9 @@ def generate_v2_site_data(
         "net_deposits_usdt": round(net_deposits, 2),
         "realized_pnl_usdt": round(total_realized_pnl, 2),
         "v2_realized_pnl_usdt": round(v2_realized, 2),
+        "v1_archived_realized_pnl_usdt": round(v1_arch_realized, 2),
+        "listed_trades_pnl_usdt": round(listed_pnl, 2),
+        "unlisted_v2_realized_pnl_usdt": round(v2_realized - listed_pnl, 2),
         "unrealized_pnl_usdt": round(total_unrealized_pnl, 2),
         "total_pnl_usdt": round(total_pnl_usdt, 2),
         "total_return_pct": total_return_pct,
@@ -476,7 +491,8 @@ def generate_v2_site_data(
     save_json(data_dir / "strategies.json", engines_out)
 
     trades_out = []
-    for t in reversed(v2_closed[-100:]):
+    for t in reversed(listed_closed):
+        note = t.get("pnl_note") or UNVERIFIED_TRADE_NOTES.get((str(t.get("inst_id")), int(t.get("exit_ts") or 0)), "")
         trades_out.append(
             {
                 "engine": t.get("strategy") or t.get("engine") or "V2",
@@ -488,6 +504,7 @@ def generate_v2_site_data(
                 "exit_price": round_price_sig(float(t.get("exit_price") or 0.0)),
                 "pnl_usdt": round(float(t.get("pnl_usdt") or 0.0), 2),
                 "exit_reason": mask_secrets(str(t.get("exit_reason") or ""), secrets),
+                "record_note": mask_secrets(str(note), secrets),
             }
         )
     save_json(data_dir / "trades.json", trades_out)

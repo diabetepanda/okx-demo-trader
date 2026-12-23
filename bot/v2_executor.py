@@ -595,6 +595,65 @@ def place_or_verify_short_sl(
     return {"status": "placed", "inst_id": inst_id, "algo_id": algo_id, "stop_loss": sl_px, "sz": sz}
 
 
+def _resolve_external_exit(
+    inst_id: str,
+    pos_side: str,
+    pos_sz: float,
+    entry_ts: int,
+    fills: list[dict[str, Any]],
+    pos_history: list[dict[str, Any]],
+    own_cl_ids: set[str],
+    est_px: float,
+    now_ms: int,
+) -> tuple[float, float, int, str]:
+    """Resolve (exit_px, exit_fee, exit_ts, note) of a position closed on the exchange side.
+
+    A stop order usually fills in many small pieces, so ALL matching fills are size-weighted.
+    A non-empty note means the exit could not be fully confirmed from exchange records.
+    """
+    close_side = "sell" if pos_side == "long" else "buy"
+    matched = 0.0
+    notional = 0.0
+    fee_sum = 0.0
+    last_ts = 0
+    for f in sorted(fills, key=lambda x: int(x.get("ts") or 0), reverse=True):
+        if f.get("instId") != inst_id or f.get("side") != close_side or int(f.get("ts") or 0) < entry_ts:
+            continue
+        if str(f.get("posSide") or pos_side) not in (pos_side, "net"):
+            continue
+        # The bot's own trims / carry orders are booked elsewhere
+        if f.get("clOrdId") and str(f["clOrdId"]) in own_cl_ids:
+            continue
+        px = float(f.get("fillPx") or 0.0)
+        need = pos_sz - matched
+        if px <= 0 or need <= 1e-9:
+            continue
+        raw_sz = f.get("fillSz")
+        f_sz = float(raw_sz) if raw_sz not in (None, "") else need
+        if f_sz <= 0:
+            continue
+        use = min(f_sz, need)
+        matched += use
+        notional += use * px
+        fee_sum += abs(float(f.get("fee") or 0.0)) * (use / f_sz)
+        last_ts = max(last_ts, int(f.get("ts") or 0))
+
+    if matched >= pos_sz - 1e-9 and matched > 0:
+        return notional / matched, fee_sum, last_ts or now_ms, ""
+
+    for h in pos_history:
+        if h.get("instId") == inst_id and h.get("posSide") == pos_side and int(h.get("uTime") or 0) >= entry_ts:
+            close_px = float(h.get("closeAvgPx") or 0.0)
+            if close_px > 0:
+                note = "出場價取自交易所倉位紀錄的平倉均價，出場手續費未完整取得"
+                return close_px, fee_sum, int(h.get("uTime") or now_ms), note
+
+    if matched > 0:
+        note = f"只找到 {matched:g} / {pos_sz:g} 張的成交，出場價為這部分的均價"
+        return notional / matched, fee_sum, last_ts or now_ms, note
+    return est_px, 0.0, now_ms, "找不到交易所成交，出場價為估計值"
+
+
 def reconcile_v2_and_patrol_stops(
     client: OKXClient,
     ledger: dict[str, Any],
@@ -652,23 +711,19 @@ def reconcile_v2_and_patrol_stops(
 
         if live_sz < max(1e-9, pos_sz * 0.5):
             # Position was closed on OKX (for SHORT, -35% hard SL triggered!)
-            exit_px = float(pos.get("stop_loss") or swap_prices.get(inst_id) or pos.get("entry_price") or 0.0)
-            exit_fee = 0.0
-            exit_ts = now_ms
-            close_side = "sell" if pos_side == "long" else "buy"
             entry_ts = int(pos.get("entry_ts") or 0)
-            for f in fills:
-                if f.get("instId") == inst_id and f.get("side") == close_side and int(f.get("ts") or 0) >= entry_ts:
-                    exit_px = float(f.get("fillPx") or exit_px)
-                    exit_fee = abs(float(f.get("fee") or 0.0))
-                    exit_ts = int(f.get("ts") or exit_ts)
-                    break
-            else:
-                for h in pos_history:
-                    if h.get("instId") == inst_id and h.get("posSide") == pos_side and int(h.get("uTime") or 0) >= entry_ts:
-                        exit_px = float(h.get("closeAvgPx") or exit_px)
-                        exit_ts = int(h.get("uTime") or exit_ts)
-                        break
+            est_px = float(pos.get("stop_loss") or swap_prices.get(inst_id) or pos.get("entry_price") or 0.0)
+            exit_px, exit_fee, exit_ts, pnl_note = _resolve_external_exit(
+                inst_id=inst_id,
+                pos_side=pos_side,
+                pos_sz=pos_sz,
+                entry_ts=entry_ts,
+                fills=fills,
+                pos_history=pos_history,
+                own_cl_ids=set(ledger.get("processed_cl_ord_ids", [])),
+                est_px=est_px,
+                now_ms=now_ms,
+            )
 
             ct_val = float(pos.get("ct_val") or 1.0)
             entry_px = float(pos["entry_price"])
@@ -692,6 +747,9 @@ def reconcile_v2_and_patrol_stops(
                 "fee": round(abs(float(pos.get("fee") or 0.0)) + exit_fee, 6),
                 "exit_reason": reason,
             }
+            if pnl_note:
+                trade_rec["pnl_incomplete"] = True
+                trade_rec["pnl_note"] = pnl_note
             ledger.setdefault("closed_trades", []).append(trade_rec)
             if pos_side == "short":
                 e1.setdefault("stop_events", []).append(trade_rec)
@@ -1104,6 +1162,61 @@ def execute_engine1_rebalance(
     }
 
 
+def _live_carry_short_sz(client: OKXClient, ledger: dict[str, Any], swap_id: str) -> Optional[float]:
+    """Actual carry short size on OKX (minus Engine 1's own short). None = could not be verified."""
+    try:
+        rows = client.get_positions("SWAP")
+    except OKXAPIError as exc:
+        logger.warning("查詢套利永續實際倉位失敗 %s：%s", swap_id, exc)
+        return None
+    live = sum(
+        abs(float(p.get("pos") or 0.0))
+        for p in rows
+        if p.get("instId") == swap_id and str(p.get("posSide") or "") == "short"
+    )
+    e1_pos = ledger.get("engine1", {}).get("positions", {}).get(swap_id) or {}
+    if e1_pos.get("pos_side") == "short":
+        live -= float(e1_pos.get("sz") or 0.0)
+    return max(0.0, live)
+
+
+def _settle_carry_short_reduction(
+    client: OKXClient,
+    ledger: dict[str, Any],
+    swap_id: str,
+    pos: dict[str, Any],
+    want_sz: float,
+    fill: Optional[dict[str, Any]],
+) -> tuple[float, float]:
+    """Book ONLY the confirmed filled part of a buy-to-close; returns (net_pnl, fee).
+
+    If the order was rejected / not fully confirmed, swap_sz is re-synced to the live OKX size.
+    Contracts that disappeared without a known fill price go to unpriced_swap_sz, never into PnL.
+    """
+    old_sz = float(pos.get("swap_sz") or 0.0)
+    filled = min(old_sz, float(fill["filled_sz"])) if fill else 0.0
+    pnl = 0.0
+    fee = 0.0
+    if filled > 0 and fill:
+        fee = float(fill["fee"])
+        pnl = (float(pos["entry_perp_px"]) - float(fill["avg_px"])) * filled * float(pos.get("ct_val") or 1.0) - fee
+    left = round(max(0.0, old_sz - filled), 8)
+    if filled < want_sz - 1e-9:
+        live = _live_carry_short_sz(client, ledger, swap_id)
+        if live is not None and live < left - 1e-9:
+            pos["unpriced_swap_sz"] = float(pos.get("unpriced_swap_sz") or 0.0) + (left - live)
+            left = live
+    pos["swap_sz"] = left
+    return pnl, fee
+
+
+def _book_carry_pnl(e2: dict[str, Any], pos: dict[str, Any], pnl: float, fee: float) -> None:
+    """Add realized carry PnL once to the engine total and remember it for the final trade record."""
+    e2["realized_pnl_usdt"] = float(e2.get("realized_pnl_usdt") or 0.0) + pnl
+    pos["booked_pnl_usdt"] = float(pos.get("booked_pnl_usdt") or 0.0) + pnl
+    pos["booked_fee_usdt"] = float(pos.get("booked_fee_usdt") or 0.0) + fee
+
+
 def _close_carry_on_okx(
     client: OKXClient,
     ledger: dict[str, Any],
@@ -1127,8 +1240,8 @@ def _close_carry_on_okx(
     spot_qty = float(pos.get("spot_qty") or 0.0)
     base_ccy = spot_id.split("-")[0]
     lot_sz = float(spot_meta_map.get(spot_id, {}).get("lotSz") or 0.000001)
-    if not dry_run and base_ccy in avail_ccy_map:
-        avail = max(0.0, float(avail_ccy_map[base_ccy].get("avail") or 0.0))
+    if not dry_run and avail_ccy_map:
+        avail = max(0.0, float(avail_ccy_map.get(base_ccy, {}).get("avail") or 0.0))
         spot_qty = round_size_to_lot(min(spot_qty, avail), lot_sz)
 
     swap_fill = None
@@ -1168,18 +1281,39 @@ def _close_carry_on_okx(
             errors.append(f"引擎二套利賣現貨失敗 {spot_id}: {exc}")
 
     if not dry_run:
-        ct_val = float(pos.get("ct_val") or 1.0)
         s_exit_px = float(spot_fill["avg_px"]) if spot_fill else float(item["spot_px"])
-        p_exit_px = float(swap_fill["avg_px"]) if swap_fill else float(item["perp_px"])
-        spot_pnl = (s_exit_px - float(pos["entry_spot_px"])) * float(pos["spot_qty"])
-        perp_pnl = (float(pos["entry_perp_px"]) - p_exit_px) * swap_sz * ct_val
-        fee_tot = (
-            float(pos.get("entry_fee_usdt") or 0.0)
-            + (float(swap_fill["fee"]) if swap_fill else 0.0)
-            + (float(spot_fill["fee"]) if spot_fill and spot_fill.get("fee_ccy") == "USDT" else 0.0)
-        )
-        net_pnl = spot_pnl + perp_pnl - fee_tot
-        e2["realized_pnl_usdt"] = float(e2.get("realized_pnl_usdt") or 0.0) + net_pnl
+        # Perp leg: a rejected or unfilled order must never book PnL from a reference price
+        if swap_sz > 0:
+            perp_pnl, perp_fee = _settle_carry_short_reduction(client, ledger, swap_id, pos, swap_sz, swap_fill)
+            _book_carry_pnl(e2, pos, perp_pnl, perp_fee)
+        # Spot leg: only the quantity actually sold
+        sold = float(spot_fill["filled_sz"]) if spot_fill else 0.0
+        if sold > 0 and spot_fill:
+            spot_fee = float(spot_fill["fee"]) if spot_fill.get("fee_ccy") == "USDT" else 0.0
+            _book_carry_pnl(e2, pos, (s_exit_px - float(pos["entry_spot_px"])) * sold - spot_fee, spot_fee)
+        missing_spot = max(0.0, float(pos["spot_qty"]) - spot_qty)
+        if missing_spot * s_exit_px >= 5.0:
+            pos["unpriced_spot_qty"] = float(pos.get("unpriced_spot_qty") or 0.0) + missing_spot
+        pos["spot_qty"] = max(0.0, spot_qty - sold)
+
+        if float(pos["swap_sz"]) > 0 or float(pos["spot_qty"]) * s_exit_px >= 5.0:
+            # Keep whatever is still open so it stays tracked and is retried next run
+            errors.append(
+                f"引擎二套利未完全平倉 {swap_id}：剩永續 {float(pos['swap_sz']):g} 張、現貨 {float(pos['spot_qty']):g}，保留在帳本"
+            )
+            return {
+                "engine": "engine2_carry",
+                "action": f"CLOSE_PARTIAL_{item['reason']}",
+                "swap_id": swap_id,
+                "spot_id": spot_id,
+                "spot_qty": sold,
+                "swap_sz": float(swap_fill["filled_sz"]) if swap_fill else 0.0,
+            }
+
+        entry_fee = float(pos.get("entry_fee_usdt") or 0.0)
+        _book_carry_pnl(e2, pos, -entry_fee, entry_fee)
+        net_pnl = float(pos["booked_pnl_usdt"])
+        fee_tot = float(pos["booked_fee_usdt"])
         rec = {
             "phase": "v2",
             "engine": "engine2_carry",
@@ -1194,7 +1328,17 @@ def _close_carry_on_okx(
             "pnl_usdt": round(net_pnl, 6),
             "fee": round(fee_tot, 6),
             "exit_reason": f"套利平倉 ({item['reason']})",
+            "entry_perp_price": float(pos["entry_perp_px"]),
+            "exit_perp_price": float(swap_fill["avg_px"]) if swap_fill and swap_fill["filled_sz"] > 0 else None,
         }
+        unpriced = []
+        if float(pos.get("unpriced_swap_sz") or 0.0) > 0:
+            unpriced.append(f"永續 {float(pos['unpriced_swap_sz']):g} 張")
+        if float(pos.get("unpriced_spot_qty") or 0.0) > 0:
+            unpriced.append(f"現貨 {float(pos['unpriced_spot_qty']):g}")
+        if unpriced:
+            rec["pnl_incomplete"] = True
+            rec["pnl_note"] = "、".join(unpriced) + " 找不到成交價，未計入損益"
         ledger.setdefault("closed_trades", []).append(rec)
         if item.get("is_cb"):
             e2.setdefault("cb_events", []).append({**rec, "cb_meta": item.get("cb_meta", {})})
@@ -1248,6 +1392,7 @@ def _adjust_carry_on_okx(
         avail = max(0.0, float(avail_ccy_map[base_ccy].get("avail") or 0.0))
         spot_ord_qty = round_size_to_lot(min(spot_ord_qty, avail), spot_lot)
 
+    swap_fill = None
     if swap_ord_sz > 0:
         try:
             swap_fill = _place_swap_market_order(
@@ -1263,12 +1408,19 @@ def _adjust_carry_on_okx(
                 dry_run=dry_run,
                 tag_info={"engine": "engine2_carry", "action": f"CARRY_{item['reason']}"},
             )
-            if not dry_run and swap_fill:
-                filled_swap = float(swap_fill["filled_sz"])
-                signed_filled = filled_swap if d_swap > 0 else -filled_swap
-                pos["swap_sz"] = max(0.0, round_size_to_lot(old_swap + signed_filled, swap_lot))
         except OKXAPIError as exc:
             errors.append(f"引擎二套利調整永續腿失敗 {swap_id}: {exc}")
+
+        if not dry_run and d_swap < 0:
+            perp_pnl, perp_fee = _settle_carry_short_reduction(client, ledger, swap_id, pos, swap_ord_sz, swap_fill)
+            _book_carry_pnl(e2, pos, perp_pnl, perp_fee)
+        elif not dry_run and swap_fill and float(swap_fill["filled_sz"]) > 0:
+            added = float(swap_fill["filled_sz"])
+            pos["entry_perp_px"] = (
+                old_swap * float(pos["entry_perp_px"]) + added * float(swap_fill["avg_px"])
+            ) / (old_swap + added)
+            pos["swap_sz"] = round(old_swap + added, 8)
+            pos["entry_fee_usdt"] = float(pos.get("entry_fee_usdt") or 0.0) + float(swap_fill["fee"])
 
     if spot_ord_qty > 0 and spot_ord_qty * float(item["spot_px"]) >= 5.0:
         try:
@@ -1284,8 +1436,23 @@ def _adjust_carry_on_okx(
                 tag_info={"engine": "engine2_carry", "action": f"CARRY_{item['reason']}"},
             )
             if not dry_run and fill:
-                delta_actual = float(fill["net_base_qty"]) if d_spot > 0 else -float(fill["filled_sz"])
-                pos["spot_qty"] = max(0.0, old_spot + delta_actual)
+                spot_avg = float(fill["avg_px"])
+                spot_fee = float(fill["fee"]) if fill.get("fee_ccy") == "USDT" else 0.0
+                if d_spot > 0:
+                    bought = float(fill["net_base_qty"])
+                    if bought > 0:
+                        pos["entry_spot_px"] = (
+                            old_spot * float(pos["entry_spot_px"]) + bought * spot_avg
+                        ) / (old_spot + bought)
+                        pos["entry_fee_usdt"] = float(pos.get("entry_fee_usdt") or 0.0) + spot_fee
+                    pos["spot_qty"] = old_spot + bought
+                else:
+                    sold = min(old_spot, float(fill["filled_sz"]))
+                    if sold > 0:
+                        _book_carry_pnl(
+                            e2, pos, (spot_avg - float(pos["entry_spot_px"])) * sold - spot_fee, spot_fee
+                        )
+                    pos["spot_qty"] = max(0.0, old_spot - sold)
         except OKXAPIError as exc:
             errors.append(f"引擎二套利調整現貨腿失敗 {spot_id}: {exc}")
 

@@ -541,6 +541,11 @@ def build_engine2_action_plan(
                 swap_meta=swap_meta_map.get(swap_id, {}),
                 min_notional_usdt=10.0,
             )
+            px_gap = abs(p_px - s_px) / s_px if s_px > 0 else 1.0
+            if (new_spot_qty <= 0 or new_swap_sz <= 0) and (s_px <= 0 or p_px <= 0 or px_gap > 0.10):
+                # 模擬盤永續價若暫時脫離現貨，張數配對會失敗。這不是倉位真的小於最小張數，不能因此整筆平倉。
+                projected_carry_notl[swap_id] = cur_spot_notls[swap_id]
+                continue
             if new_spot_qty <= 0 or new_swap_sz <= 0:
                 carry_scaledowns.append(
                     {
