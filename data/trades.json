@@ -8,7 +8,8 @@
     "entry_price": 0.00654808,
     "exit_price": 0.01374,
     "pnl_usdt": -285.22,
-    "exit_reason": "空單 -35% 硬停損觸發（當日不補開）"
+    "exit_reason": "空單 -35% 硬停損觸發（當日不補開）",
+    "record_note": "出場價只取到其中一小筆成交，卻套用到整筆，實際均價待交易所成交核對"
   },
   {
     "engine": "引擎二：現貨 50 日均線",
@@ -19,7 +20,8 @@
     "entry_price": 4.12416e-06,
     "exit_price": 3.86e-06,
     "pnl_usdt": -262.44,
-    "exit_reason": "跌破 50 日均線轉回現金"
+    "exit_reason": "跌破 50 日均線轉回現金",
+    "record_note": ""
   },
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
@@ -30,7 +32,8 @@
     "entry_price": 0.0014652,
     "exit_price": 0.0014787,
     "pnl_usdt": 0.58,
-    "exit_reason": "跌出榜平滑清倉"
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": ""
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -41,7 +44,8 @@
     "entry_price": 177.265282,
     "exit_price": 176.253231,
     "pnl_usdt": -1595.83,
-    "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)"
+    "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
+    "record_note": ""
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -52,7 +56,8 @@
     "entry_price": 187.720663,
     "exit_price": 178.028226,
     "pnl_usdt": -3665.41,
-    "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)"
+    "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
+    "record_note": "平倉時交易所回報沒有這筆永續空單，帳本仍算進永續虧損，實際損益待核對"
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -63,7 +68,8 @@
     "entry_price": 0.00791917,
     "exit_price": 0.00705893,
     "pnl_usdt": -472.79,
-    "exit_reason": "套利平倉 (CB_EXTREME_RATE)"
+    "exit_reason": "套利平倉 (CB_EXTREME_RATE)",
+    "record_note": "中途加減倉沒有更新成本與已實現損益，實際損益待交易所成交核對"
   },
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
@@ -74,6 +80,7 @@
     "entry_price": 2.316,
     "exit_price": 2.284,
     "pnl_usdt": 2.49,
-    "exit_reason": "跌出榜平滑清倉"
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": ""
   }
 ]
