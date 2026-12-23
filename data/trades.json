@@ -1,5 +1,27 @@
 [
   {
+    "engine": "引擎二：現貨 50 日均線",
+    "inst_id": "PEPE-USDT",
+    "pos_side": "spot",
+    "entry_time_tpe": "2026-12-19 17:12",
+    "exit_time_tpe": "2026-12-23 12:04",
+    "entry_price": 4.12416e-06,
+    "exit_price": 3.86e-06,
+    "pnl_usdt": -262.44,
+    "exit_reason": "跌破 50 日均線轉回現金"
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ZBCN-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-19 17:12",
+    "exit_time_tpe": "2026-12-23 12:03",
+    "entry_price": 0.0014652,
+    "exit_price": 0.0014787,
+    "pnl_usdt": 0.58,
+    "exit_reason": "跌出榜平滑清倉"
+  },
+  {
     "engine": "引擎二：閒錢老幣套利",
     "inst_id": "BCH-USDT / BCH-USDT-SWAP",
     "pos_side": "carry",
