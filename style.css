@@ -1815,3 +1815,5 @@ body {
     padding: 14px;
   }
 }
+
+.history-scope-note{margin:8px 16px 0;color:var(--text-secondary,#667085);font-size:13px;line-height:1.5;}

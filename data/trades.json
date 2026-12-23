@@ -6,10 +6,10 @@
     "entry_time_tpe": "2026-12-23 12:03",
     "exit_time_tpe": "2026-12-23 12:23",
     "entry_price": 0.00654808,
-    "exit_price": 0.01374,
-    "pnl_usdt": -285.22,
+    "exit_price": 0.0134259636730575,
+    "pnl_usdt": -273.04,
     "exit_reason": "空單 -35% 硬停損觸發（當日不補開）",
-    "record_note": "出場價只取到其中一小筆成交，卻套用到整筆，實際均價待交易所成交核對"
+    "record_note": ""
   },
   {
     "engine": "引擎二：現貨 50 日均線",
@@ -42,10 +42,12 @@
     "entry_time_tpe": "2026-12-22 15:18",
     "exit_time_tpe": "2026-12-22 15:33",
     "entry_price": 177.265282,
-    "exit_price": 176.253231,
-    "pnl_usdt": -1595.83,
+    "exit_price": 176.25323055626131,
+    "pnl_usdt": -1601.24,
     "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
-    "record_note": ""
+    "record_note": "",
+    "perp_entry_price": 177.00833575249865,
+    "perp_exit_price": 241.88230066445186
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -54,10 +56,12 @@
     "entry_time_tpe": "2026-12-19 17:12",
     "exit_time_tpe": "2026-12-22 14:48",
     "entry_price": 187.720663,
-    "exit_price": 178.028226,
-    "pnl_usdt": -3665.41,
+    "exit_price": 178.02822633452487,
+    "pnl_usdt": -179.81,
     "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
-    "record_note": "平倉時交易所回報沒有這筆永續空單，帳本仍算進永續虧損，實際損益待核對"
+    "record_note": "永續空單已在 2026-12-20 09:00 平倉",
+    "perp_entry_price": 185.7141150210084,
+    "perp_exit_price": 184.4054293592437
   },
   {
     "engine": "引擎二：閒錢老幣套利",
@@ -66,10 +70,12 @@
     "entry_time_tpe": "2026-12-19 17:12",
     "exit_time_tpe": "2026-12-22 12:03",
     "entry_price": 0.00791917,
-    "exit_price": 0.00705893,
-    "pnl_usdt": -472.79,
+    "exit_price": 0.0070589280609391,
+    "pnl_usdt": -70.41,
     "exit_reason": "套利平倉 (CB_EXTREME_RATE)",
-    "record_note": "中途加減倉沒有更新成本與已實現損益，實際損益待交易所成交核對"
+    "record_note": "現貨只賣出一部分，帳戶仍留有 539047.439759 ACT",
+    "perp_entry_price": 0.0076780890487684,
+    "perp_exit_price": 0.0076899855697244
   },
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",

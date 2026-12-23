@@ -1485,9 +1485,12 @@
       "exit_price": 0.0070589280609391,
       "entry_ts": 1797671533294,
       "exit_ts": 1797912208197,
-      "pnl_usdt": -472.786198,
+      "pnl_usdt": -70.40977694244665,
       "fee": 4.574758,
-      "exit_reason": "套利平倉 (CB_EXTREME_RATE)"
+      "exit_reason": "套利平倉 (CB_EXTREME_RATE)",
+      "perp_entry_price": 0.0076780890487684,
+      "perp_exit_price": 0.0076899855697244,
+      "record_note": "現貨只賣出一部分，帳戶仍留有 539047.439759 ACT"
     },
     {
       "phase": "v2",
@@ -1500,9 +1503,12 @@
       "exit_price": 178.02822633452487,
       "entry_ts": 1797671533939,
       "exit_ts": 1797922109116,
-      "pnl_usdt": -3665.406566,
+      "pnl_usdt": -179.80922324926033,
       "fee": 6.082402,
-      "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)"
+      "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
+      "perp_entry_price": 185.7141150210084,
+      "perp_exit_price": 184.4054293592437,
+      "record_note": "永續空單已在 2026-12-20 09:00 平倉"
     },
     {
       "phase": "v2",
@@ -1515,9 +1521,12 @@
       "exit_price": 176.25323055626131,
       "entry_ts": 1797923932067,
       "exit_ts": 1797924805539,
-      "pnl_usdt": -1595.825841,
+      "pnl_usdt": -1601.2438357493397,
       "fee": 9.290544,
-      "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)"
+      "exit_reason": "套利平倉 (BELOW_MIN_SZ_CLOSE)",
+      "perp_entry_price": 177.00833575249865,
+      "perp_exit_price": 241.88230066445186,
+      "record_note": ""
     },
     {
       "phase": "v2",
@@ -1557,12 +1566,13 @@
       "pos_side": "short",
       "sz": 3964.0,
       "entry_price": 0.0065480751765894,
-      "exit_price": 0.01374,
+      "exit_price": 0.0134259636730575,
       "entry_ts": 1797998633238,
       "exit_ts": 1797999799960,
-      "pnl_usdt": -285.220912,
+      "pnl_usdt": -273.0353854499955,
       "fee": 0.133012,
-      "exit_reason": "空單 -35% 硬停損觸發（當日不補開）"
+      "exit_reason": "空單 -35% 硬停損觸發（當日不補開）",
+      "record_note": ""
     }
   ],
   "processed_cl_ord_ids": [
@@ -16298,7 +16308,7 @@
     "equity_usdt": 30123.096548,
     "peak_equity_usdt": 70526.904078,
     "max_drawdown_pct": 58.6374,
-    "realized_pnl_usdt": -334.9637807060415,
+    "realized_pnl_usdt": -322.778254156037,
     "current_week_leverage": 1.0,
     "current_ref_vol_28d": null,
     "positions": {
@@ -17273,7 +17283,7 @@
     "equity_usdt": 25046.997003,
     "peak_equity_usdt": 70448.038438,
     "max_drawdown_pct": 64.4579,
-    "realized_pnl_usdt": -6010.9300017716505,
+    "realized_pnl_usdt": -2128.3742327126965,
     "current_vt_scale": 1.0,
     "current_ref_vol_28d": null,
     "spot_positions": {},
@@ -17673,5 +17683,11 @@
         }
       ]
     }
-  }
+  },
+  "display_untracked_spot": [
+    {
+      "ccy": "ACT",
+      "qty": 539047.439759
+    }
+  ]
 }

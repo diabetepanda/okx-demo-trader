@@ -1106,10 +1106,10 @@ function renderHistoryTab(trades, summary) {
     winrateEl.className = "hstat-val tabular muted";
   }
 
-  const realizedVal = summary ? Number(summary.realized_pnl_usdt ?? 0) : 0;
+  const listSum = safeTrades.reduce((sum, t) => sum + Number(t.pnl_usdt || 0), 0);
   const realizedEl = document.getElementById("hist-realized");
-  realizedEl.textContent = fmtSignedUsdt(realizedVal, 2);
-  realizedEl.className = `hstat-val tabular ${pnlClass(realizedVal)}`;
+  realizedEl.textContent = fmtSignedUsdt(listSum, 2);
+  realizedEl.className = `hstat-val tabular ${pnlClass(listSum)}`;
 
   const listEl = document.getElementById("history-list");
   if (!safeTrades.length) {
@@ -1122,18 +1122,47 @@ function renderHistoryTab(trades, summary) {
     return;
   }
 
+  const scope = document.getElementById("hist-scope-note");
+  if (scope && summary) {
+    const ledgerRealized = Number(summary.realized_pnl_usdt || 0);
+    const v1 = Number(summary.v1_archived_realized_pnl_usdt || 0);
+    const unlisted = Number(summary.unlisted_v2_realized_pnl_usdt || 0);
+    if (Math.abs(ledgerRealized - listSum) > 0.005) {
+      scope.hidden = false;
+      scope.textContent = `以下清單合計 ${fmtSignedUsdt(listSum, 2)}。帳本累計已實現 ${fmtSignedUsdt(ledgerRealized, 2)}，另外包含舊版策略 ${fmtSignedUsdt(v1, 2)}，以及沒有列在這張清單裡的部分減碼 ${fmtSignedUsdt(unlisted, 2)}。`;
+    } else {
+      scope.hidden = true;
+      scope.textContent = "";
+    }
+  }
+
   listEl.innerHTML = safeTrades.map((t) => {
     const coin = extractCoin(t.inst_id);
     const sideInfo = plainSideInfo(t.pos_side);
     const entryPx = Number(t.entry_price || 0);
     const exitPx = Number(t.exit_price || 0);
     const pnl = Number(t.pnl_usdt || 0);
+    const isCarry = t.pos_side === "carry";
+    const isShort = t.pos_side === "short";
     let pct = null;
-    if (entryPx > 0 && exitPx > 0) {
-      pct = t.pos_side === "short"
+    if (!isCarry && entryPx > 0 && exitPx > 0) {
+      pct = isShort
         ? ((entryPx - exitPx) / entryPx) * 100
         : ((exitPx - entryPx) / entryPx) * 100;
     }
+    const priceLabel = isCarry
+      ? "現貨買進價 → 現貨賣出價"
+      : isShort
+        ? "開空價 → 平空價"
+        : "買進價 → 賣出價";
+    const perpEntry = Number(t.perp_entry_price || 0);
+    const perpExit = Number(t.perp_exit_price || 0);
+    const perpLine = isCarry && perpEntry > 0 && perpExit > 0
+      ? `<span class="cell-secondary">永續開空價 ${fmtPrice(perpEntry)} → 永續平空價 ${fmtPrice(perpExit)}</span>`
+      : "";
+    const note = t.record_note
+      ? `<span class="cell-secondary">${escapeHtml(t.record_note)}</span>`
+      : "";
 
     return `
       <div class="history-row">
@@ -1147,12 +1176,14 @@ function renderHistoryTab(trades, summary) {
 
         <div class="cell-stack tabular" style="text-align:left;">
           <span class="price-flow">${fmtPrice(entryPx)}<span class="price-arrow">→</span><strong>${fmtPrice(exitPx)}</strong></span>
-          <span class="cell-secondary">買進價 → 賣出價</span>
+          <span class="cell-secondary">${priceLabel}</span>
+          ${perpLine}
+          ${note}
         </div>
 
         <div class="cell-stack tabular">
           <span class="pnl-primary ${pnlClass(pnl)}">${fmtSignedUsdt(pnl, 2)}</span>
-          <span class="pnl-pct ${pct !== null ? pnlClass(pct) : "muted"}">${pct !== null ? fmtSignedPct(pct, 2) : "--"}</span>
+          <span class="pnl-pct ${pct !== null ? pnlClass(pct) : "muted"}">${pct !== null ? fmtSignedPct(pct, 2) : (isCarry ? "含兩腿" : "--")}</span>
         </div>
 
         <div class="cell-stack tabular">
