@@ -383,7 +383,7 @@ function renderHero(summary, equity) {
   const maxDd = Math.abs(Number(summary.max_drawdown_pct ?? 0));
   const ddEl = document.getElementById("metric-max-dd");
   ddEl.textContent = maxDd > 0 ? `-${fmtNum(maxDd, 2)}%` : "0.00%";
-  document.getElementById("metric-max-dd-sub").textContent = `從高點往下最多只跌過 ${fmtNum(maxDd, 2)}%`;
+  document.getElementById("metric-max-dd-sub").textContent = `資料檔最大回撤 ${fmtNum(maxDd, 2)}%。此回撤不可信：曾受帳戶值短暫跳動污染。`;
 
   document.getElementById("metric-equity").textContent = `${fmtNum(summary.total_equity_usdt, 2)} USDT`;
 
@@ -1235,7 +1235,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     const twrEl = document.getElementById("adv-twr-pct");
     twrEl.textContent = `${fmtSignedPct(summary.total_return_pct, 2)}（受口徑切換影響，不可信）`;
     twrEl.className = pnlClass(summary.total_return_pct);
-    document.getElementById("adv-max-dd").textContent = `-${fmtNum(summary.max_drawdown_pct)}%`;
+    document.getElementById("adv-max-dd").textContent = `-${fmtNum(summary.max_drawdown_pct)}%（此回撤不可信：曾受帳戶值短暫跳動污染）`;
 
     if (summary.v2_cutover && summary.v2_cutover.time_tpe) {
       const cutBadge = document.getElementById("adv-cutover-badge");
