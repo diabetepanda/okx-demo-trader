@@ -61,16 +61,17 @@
         <!-- 主成績單 -->
         <div class="hero-scorecard">
           <div class="hero-eyebrow-row">
-            <span class="hero-eyebrow">累計總報酬率</span>
+            <span class="hero-eyebrow">累計總賺賠</span>
             <span class="running-days-pill tabular" id="running-days-pill" style="display:none;"></span>
           </div>
 
-          <div class="hero-return-value tabular" id="hero-return">--</div>
+          <div class="hero-return-value tabular" id="hero-total-pnl">--</div>
 
           <div class="hero-pnl-row">
-            <span class="hero-pnl-label">累計總賺賠</span>
-            <span class="hero-pnl-value tabular" id="hero-total-pnl">--</span>
+            <span class="hero-pnl-label">資料檔報酬率</span>
+            <span class="hero-pnl-value tabular" id="hero-return">--</span>
           </div>
+          <p class="hero-return-note" id="hero-return-note">報酬率受 12/23 帳戶總值改用 OKX totalEq 的口徑切換影響，不作為可信報酬率。</p>
 
           <!-- 同期比特幣對比徽章（抓到真實報價才顯示，失敗則優雅隱藏） -->
           <div class="btc-compare-badge" id="btc-compare-badge" style="display:none;">
@@ -93,7 +94,7 @@
           </div>
           <div class="sim-10k-prompt">如果一開始放 <span class="tabular">$10,000</span></div>
           <div class="sim-10k-value tabular" id="sim-10k-value">--</div>
-          <p class="sim-10k-desc" id="sim-10k-desc">依據真實模擬實盤累計報酬率即時換算。</p>
+          <p class="sim-10k-desc" id="sim-10k-desc">報酬率受口徑切換影響，此換算不再用該報酬率推算。</p>
         </aside>
       </div>
 
@@ -411,6 +412,7 @@
         <div class="adv-block" id="adv-cashflow-block" style="display:none;">
           <div class="adv-block-head">
             <h3 class="adv-title">資金異動紀錄（入金／出金）</h3>
+            <p class="adv-note" id="adv-cashflow-note">標示「系統推算」的紀錄可能不是真實出入金。本頁只改顯示，不刪除、不改寫帳本。</p>
           </div>
           <div class="table-wrap">
             <table class="adv-table">
@@ -460,6 +462,6 @@
   <!-- 關鍵詞懸停／點擊白話浮動提示 -->
   <div class="term-popover" id="term-popover" role="tooltip" hidden></div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=20261224fix2"></script>
 </body>
 </html>
