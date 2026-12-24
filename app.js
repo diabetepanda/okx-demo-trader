@@ -1089,6 +1089,45 @@ function renderHoldingsTab() {
   });
 }
 
+
+function taipeiFromMs(ts) {
+  const n = Number(ts);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date(n));
+  const get = (type) => (parts.find((p) => p.type === type) || {}).value || "";
+  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+}
+
+function mergeEarlierClosedTrades(current, ledger) {
+  const rows = Array.isArray(current) ? current.slice() : [];
+  const earlier = ledger && Array.isArray(ledger.closed_trades) ? ledger.closed_trades : [];
+  earlier.forEach((t) => {
+    if (String(t.phase || "") !== "v1") return;
+    rows.push({
+      engine: "11/16 起",
+      inst_id: t.inst_id,
+      pos_side: t.pos_side,
+      entry_time_tpe: taipeiFromMs(t.entry_ts),
+      exit_time_tpe: taipeiFromMs(t.exit_ts),
+      entry_price: t.entry_price,
+      exit_price: t.exit_price,
+      pnl_usdt: t.pnl_usdt,
+      exit_reason: t.exit_reason,
+      record_note: "",
+    });
+  });
+  rows.sort((a, b) => String(b.exit_time_tpe || "").localeCompare(String(a.exit_time_tpe || "")));
+  return rows;
+}
+
 /* ==================== ⑤ 頁籤 2：歷史平倉戰績 ==================== */
 function renderHistoryTab(trades, summary) {
   const safeTrades = Array.isArray(trades) ? trades : [];
@@ -1107,9 +1146,10 @@ function renderHistoryTab(trades, summary) {
   }
 
   const listSum = safeTrades.reduce((sum, t) => sum + Number(t.pnl_usdt || 0), 0);
+  const ledgerRealized = summary && summary.realized_pnl_usdt != null ? Number(summary.realized_pnl_usdt) : listSum;
   const realizedEl = document.getElementById("hist-realized");
-  realizedEl.textContent = fmtSignedUsdt(listSum, 2);
-  realizedEl.className = `hstat-val tabular ${pnlClass(listSum)}`;
+  realizedEl.textContent = fmtSignedUsdt(ledgerRealized, 2);
+  realizedEl.className = `hstat-val tabular ${pnlClass(ledgerRealized)}`;
 
   const listEl = document.getElementById("history-list");
   if (!safeTrades.length) {
@@ -1127,13 +1167,8 @@ function renderHistoryTab(trades, summary) {
     const ledgerRealized = Number(summary.realized_pnl_usdt || 0);
     const v1 = Number(summary.v1_archived_realized_pnl_usdt || 0);
     const unlisted = Number(summary.unlisted_v2_realized_pnl_usdt || 0);
-    if (Math.abs(ledgerRealized - listSum) > 0.005) {
-      scope.hidden = false;
-      scope.textContent = `以下清單合計 ${fmtSignedUsdt(listSum, 2)}。帳本累計已實現 ${fmtSignedUsdt(ledgerRealized, 2)}，另外包含舊版策略 ${fmtSignedUsdt(v1, 2)}，以及沒有列在這張清單裡的部分減碼 ${fmtSignedUsdt(unlisted, 2)}。`;
-    } else {
-      scope.hidden = true;
-      scope.textContent = "";
-    }
+    scope.hidden = true;
+    scope.textContent = "";
   }
 
   listEl.innerHTML = safeTrades.map((t) => {
@@ -1812,19 +1847,20 @@ function bindControls() {
 async function initDashboard() {
   bindControls();
 
-  const [summary, equity, engines, positionsData, trades] = await Promise.all([
+  const [summary, equity, engines, positionsData, trades, ledger] = await Promise.all([
     fetchJson("data/summary.json", null),
     fetchJson("data/equity.json", []),
     fetchJson("data/engines.json", []),
     fetchJson("data/positions.json", { engine1: [], engine2_spot: [], engine2_carry: [] }),
     fetchJson("data/trades.json", []),
+    fetchJson("state/ledger.json", null),
   ]);
 
   STATE.summary = summary;
   STATE.equity = Array.isArray(equity) ? equity : [];
   STATE.engines = Array.isArray(engines) ? engines : [];
   STATE.positions = positionsData || { engine1: [], engine2_spot: [], engine2_carry: [] };
-  STATE.trades = Array.isArray(trades) ? trades : [];
+  STATE.trades = mergeEarlierClosedTrades(Array.isArray(trades) ? trades : [], ledger);
   STATE.unifiedHoldings = buildUnifiedHoldings(STATE.positions, STATE.summary);
 
   renderTopbar(STATE.summary);

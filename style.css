@@ -1951,3 +1951,13 @@ body {
     padding: 1px 6px;
   }
 }
+
+@media (max-width: 720px) {
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .adv-table {
+    min-width: 760px;
+  }
+}
