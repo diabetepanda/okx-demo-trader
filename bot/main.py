@@ -165,6 +165,7 @@ def _detect_external_cashflow(
     cf_amount = round(unexplained, 6)
     cf_source = "inferred"
     cf_note = "系統推算資金異動（無法由交易盈虧解釋）"
+    confirmed_bill = False
 
     if not dry_run and okx.api_key:
         try:
@@ -183,9 +184,14 @@ def _detect_external_cashflow(
                     cf_amount = round(b_chg, 6)
                     cf_source = "okx_bills"
                     cf_note = f"OKX 帳單紀錄 ({b_inst or '資金劃轉'})"
+                    confirmed_bill = True
                     break
         except Exception:
             pass
+
+    # 沒有交易所帳單佐證的跳動不當成出入金，也不改引擎執行預算，避免下一輪誤調倉。
+    if not confirmed_bill:
+        return None
 
     existing_ts = {int(c.get("ts") or 0) for c in ledger.get("cash_flows", [])}
     if cf_ts in existing_ts:
@@ -504,6 +510,15 @@ def run_cycle(
         "errors": safe_errors,
     }
     append_run_log(run_log_path, run_entry, max_lines=500)
+    run_log_rows: list[dict[str, Any]] = []
+    if run_log_path.exists():
+        for line in run_log_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                run_log_rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
     generate_v2_site_data(
         data_dir=data_dir,
         ledger=ledger,
@@ -513,6 +528,7 @@ def run_cycle(
         cfg=cfg,
         run_entry=run_entry,
         now=dt_now,
+        run_log_rows=run_log_rows,
     )
 
     return run_entry
