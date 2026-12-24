@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -72,6 +73,145 @@ def compute_max_drawdown_pct(equities: list[float]) -> float:
             if dd > max_dd:
                 max_dd = dd
     return round(max_dd, 2)
+
+
+def is_confirmed_cash_flow(cf: dict[str, Any]) -> bool:
+    """Only exchange-confirmed cash flows are treated as real deposits or withdrawals."""
+    return str(cf.get("source") or "") == "okx_bills"
+
+
+def drop_measurement_spike_points(
+    eq_history: list[dict[str, Any]],
+    jump_ratio: float = 1.8,
+    revert_ratio: float = 1.15,
+    lookahead: int = 8,
+) -> list[dict[str, Any]]:
+    """Drop brief equity readings that jump far above the last accepted value and then revert.
+
+    These spikes are measurement glitches in the original equity history, not trading results.
+    """
+    if not eq_history:
+        return []
+
+    kept: list[dict[str, Any]] = [eq_history[0]]
+    last_good = float(eq_history[0].get("equity") or 0.0)
+    i = 1
+    n = len(eq_history)
+    while i < n:
+        curr = float(eq_history[i].get("equity") or 0.0)
+        if last_good > 0 and curr > last_good * jump_ratio:
+            reverted_at: int | None = None
+            for j in range(i, min(n, i + lookahead)):
+                if float(eq_history[j].get("equity") or 0.0) <= last_good * revert_ratio:
+                    reverted_at = j
+                    break
+            if reverted_at is not None:
+                i = reverted_at
+                continue
+        kept.append(eq_history[i])
+        last_good = curr
+        i += 1
+    return kept
+
+
+def display_cash_flows_for_twr(
+    eq_history: list[dict[str, Any]],
+    cash_flows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Cash flows used only for displayed TWR.
+
+    Confirmed exchange bills stay in. Inferred jumps stay out. A persistent upward
+    rebase that is not a confirmed deposit is neutralized so it is not counted as profit.
+    """
+    confirmed = [c for c in cash_flows if is_confirmed_cash_flow(c)]
+    display_cfs = list(confirmed)
+    if len(eq_history) < 2:
+        return display_cfs
+
+    for i in range(1, len(eq_history)):
+        prev_eq = float(eq_history[i - 1].get("equity") or 0.0)
+        curr_eq = float(eq_history[i].get("equity") or 0.0)
+        if prev_eq <= 0 or curr_eq <= prev_eq * 1.15:
+            continue
+        later_idx = min(len(eq_history) - 1, i + 4)
+        later_eq = float(eq_history[later_idx].get("equity") or 0.0)
+        if later_eq <= prev_eq * 1.10:
+            continue
+        ts = int(eq_history[i].get("ts") or 0)
+        covered_by_confirmed_deposit = False
+        for cf in confirmed:
+            cf_ts = int(cf.get("ts") or 0)
+            cf_amt = float(cf.get("amount_usdt") or 0.0)
+            if cf_amt > 0 and abs(cf_ts - ts) <= 12 * 3600 * 1000:
+                covered_by_confirmed_deposit = True
+                break
+        if covered_by_confirmed_deposit:
+            continue
+        display_cfs.append(
+            {
+                "ts": ts,
+                "amount_usdt": curr_eq - prev_eq,
+                "type": "basis_rebase",
+                "source": "display_rebase",
+                "note": "帳戶總值口徑切換，不計入報酬",
+            }
+        )
+    return display_cfs
+
+
+def display_engine_initials(
+    engine1_initial: float,
+    engine2_initial: float,
+    cash_flows: list[dict[str, Any]],
+) -> tuple[float, float]:
+    """Undo inferred cash-flow budget changes so displayed starting capital matches the cutover record."""
+    e1 = float(engine1_initial)
+    e2 = float(engine2_initial)
+    for cf in cash_flows:
+        if is_confirmed_cash_flow(cf):
+            continue
+        amount = float(cf.get("amount_usdt") or 0.0)
+        half = amount * 0.5
+        e1 -= half
+        e2 -= amount - half
+    return e1, e2
+
+
+def load_run_log_rows(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
+def compute_engine_max_drawdown_from_run_log(
+    run_log_rows: list[dict[str, Any]],
+    engine_key: str,
+) -> float | None:
+    """Recompute engine max drawdown from run-log equity, skipping account-value spikes."""
+    usable: list[float] = []
+    last_good_total: float | None = None
+    for row in run_log_rows:
+        if engine_key not in row or "equity_usdt" not in row:
+            continue
+        total = float(row.get("equity_usdt") or 0.0)
+        engine_eq = float(row.get(engine_key) or 0.0)
+        if total <= 0 or engine_eq <= 0:
+            continue
+        if last_good_total is not None and total > last_good_total * 1.8:
+            continue
+        usable.append(engine_eq)
+        last_good_total = total
+    if len(usable) < 2:
+        return None
+    return compute_max_drawdown_pct(usable)
 
 
 def compute_twr_series(
@@ -157,18 +297,32 @@ def generate_v2_site_data(
     cfg: AppConfig,
     run_entry: dict[str, Any],
     now: datetime,
+    run_log_rows: list[dict[str, Any]] | None = None,
 ) -> None:
     """Write all V2 JSON files consumed by the static GitHub Pages dashboard."""
     secrets = [cfg.api_key, cfg.api_secret, cfg.api_passphrase]
 
     initial_eq = float(ledger.get("initial_equity_usdt") or 0.0)
-    eq_history = ledger.get("equity_history", [])
+    raw_eq_history = ledger.get("equity_history", [])
     cash_flows = ledger.get("cash_flows", [])
-    net_deposits = sum(float(c.get("amount_usdt") or 0.0) for c in cash_flows)
-
-    equity_out, total_return_pct, max_dd_pct = compute_twr_series(
-        initial_eq, eq_history, cash_flows
+    confirmed_cash_flows = [c for c in cash_flows if is_confirmed_cash_flow(c)]
+    net_deposits = sum(float(c.get("amount_usdt") or 0.0) for c in confirmed_cash_flows)
+    e1_initial_display, e2_initial_display = display_engine_initials(
+        float((ledger.get("engine1") or {}).get("initial_equity_usdt") or 0.0),
+        float((ledger.get("engine2") or {}).get("initial_equity_usdt") or 0.0),
+        cash_flows,
     )
+
+    display_eq_history = drop_measurement_spike_points(raw_eq_history)
+    display_cfs = display_cash_flows_for_twr(display_eq_history, cash_flows)
+    equity_out, total_return_pct, max_dd_pct = compute_twr_series(
+        initial_eq, display_eq_history, display_cfs
+    )
+
+    if run_log_rows is None:
+        run_log_rows = load_run_log_rows(data_dir.parent / "state" / "run_log.jsonl")
+    e1_dd_display = compute_engine_max_drawdown_from_run_log(run_log_rows, "engine1_equity_usdt")
+    e2_dd_display = compute_engine_max_drawdown_from_run_log(run_log_rows, "engine2_equity_usdt")
 
     if cfg.control.close_all:
         mode_label = "緊急全平 (close_all)"
@@ -355,10 +509,10 @@ def generate_v2_site_data(
             "time_tpe": format_taipei_ts(int(c.get("ts") or 0)),
             "type": "入金" if float(c.get("amount_usdt") or 0.0) >= 0 else "出金",
             "amount_usdt": round(float(c.get("amount_usdt") or 0.0), 2),
-            "source": "OKX 帳單" if c.get("source") == "okx_bills" else "系統推算",
+            "source": "OKX 帳單",
             "note": str(c.get("note") or ""),
         }
-        for c in reversed(cash_flows)
+        for c in reversed(confirmed_cash_flows)
     ]
 
     today_utc_str = now.astimezone(timezone.utc).strftime("%Y-%m-%d")
@@ -367,7 +521,7 @@ def generate_v2_site_data(
         "name": "引擎一：每日 1/7 平滑強弱配對合約",
         "rebalance_mode": e1.get("rebalance_mode") or "daily_smooth_1_7",
         "allocation_pct": 50.0,
-        "initial_equity_usdt": round(float(e1.get("initial_equity_usdt") or 0.0), 2),
+        "initial_equity_usdt": round(e1_initial_display, 2),
         "equity_usdt": round(e1_eq, 2),
         "week_leverage": round(float(e1.get("current_week_leverage") or 1.0), 2),
         "eff_leverage": round(e1_eff_lev, 2),
@@ -379,7 +533,10 @@ def generate_v2_site_data(
         "sl_verified_count": e1_sl_verified,
         "realized_pnl_usdt": round(float(e1.get("realized_pnl_usdt") or 0.0), 2),
         "unrealized_pnl_usdt": round(e1_unrealized, 2),
-        "max_drawdown_pct": round(float(e1.get("max_drawdown_pct") or 0.0), 2),
+        "max_drawdown_pct": round(
+            float(e1_dd_display if e1_dd_display is not None else e1.get("max_drawdown_pct") or 0.0),
+            2,
+        ),
         "last_rebal_date": e1_last_rebal_date,
         "last_rebal_week": e1.get("last_rebal_week") or "-",
         "last_rebal_tpe": format_taipei_iso(e1.get("last_rebal_utc")),
@@ -390,7 +547,7 @@ def generate_v2_site_data(
     engine2_summary = {
         "name": "引擎二：現貨 50 日均線＋閒錢套利",
         "allocation_pct": 50.0,
-        "initial_equity_usdt": round(float(e2.get("initial_equity_usdt") or 0.0), 2),
+        "initial_equity_usdt": round(e2_initial_display, 2),
         "equity_usdt": round(e2_eq, 2),
         "vt_scale": round(float(e2.get("current_vt_scale") or 1.0), 2),
         "spot_count": len(e2_spot_out),
@@ -404,7 +561,10 @@ def generate_v2_site_data(
         "utilization_pct": round(e2_util_pct, 1),
         "realized_pnl_usdt": round(float(e2.get("realized_pnl_usdt") or 0.0), 2),
         "unrealized_pnl_usdt": round(e2_unrealized, 2),
-        "max_drawdown_pct": round(float(e2.get("max_drawdown_pct") or 0.0), 2),
+        "max_drawdown_pct": round(
+            float(e2_dd_display if e2_dd_display is not None else e2.get("max_drawdown_pct") or 0.0),
+            2,
+        ),
         "last_spot_rebal_tpe": format_taipei_iso(e2.get("last_spot_rebal_utc")),
     }
 
