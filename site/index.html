@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <!-- ① 極簡頂部狀態列 -->
@@ -414,20 +414,7 @@
             <h3 class="adv-title">資金異動紀錄（入金／出金）</h3>
             <p class="adv-note" id="adv-cashflow-note">只列出交易所帳單確認的入金與出金。</p>
           </div>
-          <div class="table-wrap">
-            <table class="adv-table">
-              <thead>
-                <tr>
-                  <th>時間 (台北)</th>
-                  <th>類型</th>
-                  <th>金額 (USDT)</th>
-                  <th>來源</th>
-                  <th>備註</th>
-                </tr>
-              </thead>
-              <tbody id="adv-cashflow-body"></tbody>
-            </table>
-          </div>
+          <div class="cashflow-list" id="adv-cashflow-body"></div>
         </div>
 
         <!-- E. 排程巡檢狀態與錯誤摘要 -->
@@ -462,6 +449,6 @@
   <!-- 關鍵詞懸停／點擊白話浮動提示 -->
   <div class="term-popover" id="term-popover" role="tooltip" hidden></div>
 
-  <script src="app.js?v=20261224fix5"></script>
+  <script src="app.js?v=20261224fix7"></script>
 </body>
 </html>

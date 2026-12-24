@@ -160,7 +160,8 @@ function shortTimeLabel(pt, includeHour) {
 
 function extractCoin(instId) {
   if (!instId) return "--";
-  return String(instId).replace(/-USDT-SWAP$/, "").replace(/-USDT$/, "");
+  const raw = String(instId).split("/")[0].trim();
+  return raw.replace(/-USDT-SWAP$/i, "").replace(/-USDT$/i, "") || raw;
 }
 
 function plainSideInfo(side) {
@@ -1248,15 +1249,20 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     const cfs = summary.cash_flows || [];
     if (cfs.length > 0) {
       document.getElementById("adv-cashflow-block").style.display = "block";
-      document.getElementById("adv-cashflow-body").innerHTML = cfs.map((c) => `
-        <tr>
-          <td>${escapeHtml(c.time_tpe)}</td>
-          <td class="${Number(c.amount_usdt) >= 0 ? "pos" : "neg"}">${escapeHtml(c.type)}</td>
-          <td class="${Number(c.amount_usdt) >= 0 ? "pos" : "neg"}">${Number(c.amount_usdt) >= 0 ? "+" : ""}${fmtNum(c.amount_usdt)}</td>
-          <td>${escapeHtml(c.source)}</td>
-          <td class="wrap">${escapeHtml(c.note || "")}</td>
-        </tr>
-      `).join("");
+      document.getElementById("adv-cashflow-body").innerHTML = cfs.map((c) => {
+        const amount = Number(c.amount_usdt) || 0;
+        const cls = amount >= 0 ? "pos" : "neg";
+        return `
+        <article class="cashflow-item">
+          <div class="cashflow-top">
+            <span class="cashflow-time tabular">${escapeHtml(c.time_tpe)}</span>
+            <span class="${cls}">${escapeHtml(c.type)}</span>
+            <strong class="tabular ${cls}">${amount >= 0 ? "+" : ""}${fmtNum(amount)} USDT</strong>
+          </div>
+          <div class="cashflow-meta">${escapeHtml(c.source || "")}${c.note ? ` · ${escapeHtml(c.note)}` : ""}</div>
+        </article>
+      `;
+      }).join("");
     }
 
     // 排程巡檢狀態與錯誤摘要
@@ -1279,7 +1285,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
         <td>${fmtNum(e.allocation_pct, 0)}%</td>
         <td>${fmtNum(e.equity)}</td>
         <td>${escapeHtml(e.positions_desc)}</td>
-        <td class="wrap">${escapeHtml(e.exposure_desc)}</td>
+        <td class="wrap">${escapeHtml(plainExposure(e.exposure_desc))}</td>
         <td class="${pnlClass(e.realized_pnl)}">${fmtSignedUsdt(e.realized_pnl)}</td>
         <td class="${pnlClass(e.unrealized_pnl)}">${fmtSignedUsdt(e.unrealized_pnl)}</td>
         <td>-${fmtNum(e.max_drawdown_pct)}%</td>
@@ -1380,6 +1386,10 @@ function plainRebalanceMode(mode) {
   const text = String(mode || "");
   if (!text || text.includes("daily_smooth_1_7") || text.includes("1/7")) return "每天調整七分之一";
   return text;
+}
+
+function plainExposure(text) {
+  return String(text || "").replace(/(\d+(?:\.\d+)?)x\b/g, "$1 倍");
 }
 
 function plainRuleText(text) {

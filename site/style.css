@@ -1453,6 +1453,40 @@ body {
   white-space: nowrap;
 }
 
+.cashflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cashflow-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.cashflow-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cashflow-time {
+  white-space: nowrap;
+}
+
+.cashflow-meta {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
 .adv-note {
   margin: -4px 0 12px;
   font-size: 0.8rem;
@@ -1896,6 +1930,15 @@ body {
 }
 
 .history-scope-note{margin:8px 16px 0;color:var(--text-secondary,#667085);font-size:13px;line-height:1.5;}
+
+@media (max-width: 720px) {
+  .cashflow-table th,
+  .cashflow-table td {
+    white-space: normal;
+    padding: 8px 6px;
+    font-size: 0.75rem;
+  }
+}
 
 @media (max-width: 420px) {
   .tab-btn {
