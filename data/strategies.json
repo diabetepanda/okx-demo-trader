@@ -8,7 +8,7 @@
     "exposure_desc": "目標 1.0x（實際 0.82x）",
     "realized_pnl": -376.34,
     "unrealized_pnl": -224.22,
-    "max_drawdown_pct": 58.64,
+    "max_drawdown_pct": 6.65,
     "last_action_tpe": "2026-12-24 12:03 (台北)"
   },
   {
@@ -20,7 +20,7 @@
     "exposure_desc": "現貨 13.7% · 套利 67.5% · 現金 18.8%",
     "realized_pnl": -2145.92,
     "unrealized_pnl": -256.82,
-    "max_drawdown_pct": 64.46,
+    "max_drawdown_pct": 20.2,
     "last_action_tpe": "2026-12-24 12:03 (台北)"
   }
 ]

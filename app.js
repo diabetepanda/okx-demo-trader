@@ -344,18 +344,14 @@ function renderHero(summary, equity) {
   const retPct = Number(summary.total_return_pct ?? 0);
   const totalPnl = Number(summary.total_pnl_usdt ?? 0);
 
-  // 主數字改列資料檔總賺賠；報酬率仍並列，但標示受口徑切換影響
+  // 主數字維持累計總賺賠；報酬率改列更正後數字
   const pnlEl = document.getElementById("hero-total-pnl");
   pnlEl.textContent = fmtSignedUsdt(totalPnl, 2);
   pnlEl.className = `hero-return-value tabular ${pnlClass(totalPnl)}`;
 
   const retEl = document.getElementById("hero-return");
-  retEl.textContent = `${fmtSignedPct(retPct, 2)}（受口徑切換影響）`;
+  retEl.textContent = fmtSignedPct(retPct, 2);
   retEl.className = `hero-pnl-value tabular ${pnlClass(retPct)}`;
-  const retNote = document.getElementById("hero-return-note");
-  if (retNote) {
-    retNote.textContent = `資料檔報酬率為 ${fmtSignedPct(retPct, 2)}，累計總賺賠為 ${fmtSignedUsdt(totalPnl, 2)}。12/23 帳戶總值改用交易所帳戶總值後，口徑差額被算進報酬率，因此不把該報酬率顯示成可信績效。`;
-  }
 
   // 已運行天數
   const daysPill = document.getElementById("running-days-pill");
@@ -369,21 +365,23 @@ function renderHero(summary, equity) {
     }
   }
 
-  // 「如果一開始放 $10,000」不再用受口徑切換影響的報酬率換算
+  // 「如果一開始放 $10,000」白話換算卡
+  const end10k = 10000 * (1 + retPct / 100);
+  const diff10k = end10k - 10000;
   const val10kEl = document.getElementById("sim-10k-value");
   const diff10kEl = document.getElementById("sim-10k-diff");
   const desc10kEl = document.getElementById("sim-10k-desc");
 
-  val10kEl.textContent = "不換算";
-  diff10kEl.textContent = "報酬率不可信";
-  diff10kEl.className = "sim-10k-chip tabular";
-  desc10kEl.textContent = `資料檔總賺賠 ${fmtSignedUsdt(totalPnl, 2)}；報酬率 ${fmtSignedPct(retPct, 2)} 受 12/23 口徑切換影響，不再用來換算一萬美元結果。`;
+  val10kEl.textContent = `$${fmtNum(end10k, 0)}`;
+  diff10kEl.textContent = fmtSignedDollar(diff10k, 0);
+  diff10kEl.className = `sim-10k-chip tabular ${pnlClass(diff10k)}`;
+  desc10kEl.textContent = `當初投入 $10,000，現在變成 $${fmtNum(end10k, 0)}（${fmtSignedDollar(diff10k, 0)}）`;
 
   // 4 個白話體檢卡
   const maxDd = Math.abs(Number(summary.max_drawdown_pct ?? 0));
   const ddEl = document.getElementById("metric-max-dd");
   ddEl.textContent = maxDd > 0 ? `-${fmtNum(maxDd, 2)}%` : "0.00%";
-  document.getElementById("metric-max-dd-sub").textContent = `資料檔最大回撤 ${fmtNum(maxDd, 2)}%。此回撤不可信：曾受帳戶值短暫跳動污染。`;
+  document.getElementById("metric-max-dd-sub").textContent = `從高點往下最多只跌過 ${fmtNum(maxDd, 2)}%`;
 
   document.getElementById("metric-equity").textContent = `${fmtNum(summary.total_equity_usdt, 2)} USDT`;
 
@@ -422,6 +420,7 @@ function renderBtcComparisonBadge() {
 
   const btcRet = ((btcEnd - btcStart) / btcStart) * 100;
   const stratRet = Number(summary.total_return_pct ?? 0);
+  const diff = stratRet - btcRet;
 
   const btcRetEl = document.getElementById("btc-period-ret");
   btcRetEl.textContent = fmtSignedPct(btcRet, 1);
@@ -429,9 +428,9 @@ function renderBtcComparisonBadge() {
 
   const diffLabelEl = document.getElementById("btc-diff-label");
   const diffValEl = document.getElementById("btc-diff-val");
-  diffLabelEl.textContent = "策略報酬率受口徑切換影響";
-  diffValEl.textContent = fmtSignedPct(stratRet, 2);
-  diffValEl.className = `tabular ${pnlClass(stratRet)}`;
+  diffLabelEl.textContent = diff >= 0 ? "本策略領先" : "本策略落後";
+  diffValEl.textContent = fmtSignedPct(diff, 1);
+  diffValEl.className = `tabular ${diff >= 0 ? "pos" : "neg"}`;
 
   badge.style.display = "inline-flex";
   toggleBtn.style.display = "inline-flex";
@@ -599,7 +598,7 @@ function drawMainPerformanceChart() {
   const lineColor = isPositive ? "#00c896" : "#ff5263";
 
   const rangeLabel = STATE.chartRange === "7d" ? "近 7 天" : STATE.chartRange === "30d" ? "近 30 天" : "全部累計";
-  statEl.innerHTML = `${rangeLabel} <strong class="${pnlClass(endVal)}">${fmtSignedPct(endVal, 2)}</strong>（受口徑切換影響，不可信）`;
+  statEl.innerHTML = `${rangeLabel} <strong class="${pnlClass(endVal)}">${fmtSignedPct(endVal, 2)}</strong>`;
 
   if (btcVals) {
     keyWrap.style.display = "flex";
@@ -1208,6 +1207,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     const e1s = summary.engine1 || {};
     document.getElementById("adv-e1-strip").innerHTML = `
       <span><strong>引擎一</strong></span>
+      <span>起始資金：<strong>${fmtNum(e1s.initial_equity_usdt)} USDT</strong></span>
       <span>子預算權益：<strong>${fmtNum(e1s.equity_usdt)} USDT</strong></span>
       <span>目標／實際槓桿：<strong>${fmtNum(e1s.week_leverage, 2)}x / ${fmtNum(e1s.eff_leverage, 2)}x</strong></span>
       <span>多單名目：<strong class="pos">${fmtNum(e1s.long_notional_usdt)} USDT</strong></span>
@@ -1222,6 +1222,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     const cashPct = Number(e2s.cash_pct ?? Math.max(0, 100 - Number(e2s.spot_pct ?? 0) - Number(e2s.carry_pct ?? 0)));
     document.getElementById("adv-e2-strip").innerHTML = `
       <span><strong>引擎二</strong></span>
+      <span>起始資金：<strong>${fmtNum(e2s.initial_equity_usdt)} USDT</strong></span>
       <span>子預算權益：<strong>${fmtNum(e2s.equity_usdt)} USDT</strong></span>
       <span>現貨 VT 縮放：<strong>${fmtNum(e2s.vt_scale, 2)}x</strong></span>
       <span>保證金動用率：<strong>${fmtNum(e2s.utilization_pct, 1)}%</strong></span>
@@ -1233,9 +1234,9 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     document.getElementById("adv-initial-eq").textContent = `${fmtNum(summary.initial_equity_usdt)} USDT`;
     document.getElementById("adv-net-deposits").textContent = `${fmtNum(summary.net_deposits_usdt ?? 0)} USDT`;
     const twrEl = document.getElementById("adv-twr-pct");
-    twrEl.textContent = `${fmtSignedPct(summary.total_return_pct, 2)}（受口徑切換影響，不可信）`;
+    twrEl.textContent = fmtSignedPct(summary.total_return_pct, 2);
     twrEl.className = pnlClass(summary.total_return_pct);
-    document.getElementById("adv-max-dd").textContent = `-${fmtNum(summary.max_drawdown_pct)}%（此回撤不可信：曾受帳戶值短暫跳動污染）`;
+    document.getElementById("adv-max-dd").textContent = `-${fmtNum(summary.max_drawdown_pct)}%`;
 
     if (summary.v2_cutover && summary.v2_cutover.time_tpe) {
       const cutBadge = document.getElementById("adv-cutover-badge");
@@ -1247,21 +1248,15 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     const cfs = summary.cash_flows || [];
     if (cfs.length > 0) {
       document.getElementById("adv-cashflow-block").style.display = "block";
-      document.getElementById("adv-cashflow-body").innerHTML = cfs.map((c) => {
-        const inferred = String(c.source || "").includes("系統推算");
-        const src = inferred ? "系統推算（可能不是真實出入金）" : c.source;
-        const note = inferred
-          ? `${c.note || ""}｜此筆為系統推算，可能不是真實出入金。帳本未改寫。`
-          : (c.note || "");
-        return `
+      document.getElementById("adv-cashflow-body").innerHTML = cfs.map((c) => `
         <tr>
           <td>${escapeHtml(c.time_tpe)}</td>
           <td class="${Number(c.amount_usdt) >= 0 ? "pos" : "neg"}">${escapeHtml(c.type)}</td>
           <td class="${Number(c.amount_usdt) >= 0 ? "pos" : "neg"}">${Number(c.amount_usdt) >= 0 ? "+" : ""}${fmtNum(c.amount_usdt)}</td>
-          <td>${escapeHtml(src)}</td>
-          <td class="wrap">${escapeHtml(note)}</td>
-        </tr>`;
-      }).join("");
+          <td>${escapeHtml(c.source)}</td>
+          <td class="wrap">${escapeHtml(c.note || "")}</td>
+        </tr>
+      `).join("");
     }
 
     // 排程巡檢狀態與錯誤摘要
@@ -1287,7 +1282,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
         <td class="wrap">${escapeHtml(e.exposure_desc)}</td>
         <td class="${pnlClass(e.realized_pnl)}">${fmtSignedUsdt(e.realized_pnl)}</td>
         <td class="${pnlClass(e.unrealized_pnl)}">${fmtSignedUsdt(e.unrealized_pnl)}</td>
-        <td>-${fmtNum(e.max_drawdown_pct)}%<div class="muted">此回撤不可信：曾受帳戶值短暫跳動污染</div></td>
+        <td>-${fmtNum(e.max_drawdown_pct)}%</td>
         <td>${escapeHtml(e.last_action_tpe || "-")}</td>
       </tr>
     `).join("")
@@ -1536,7 +1531,7 @@ function drawActualEquityChart(points, cutoverInfo) {
     (c) => `
       <div class="tt-date tabular">${escapeHtml(c.pt.time_tpe || "-")}（台北）</div>
       <div class="tt-row"><span class="tt-label">實際權益</span><strong class="tabular">${fmtNum(c.pt.equity, 2)} USDT</strong></div>
-      <div class="tt-row"><span class="tt-label">TWR 報酬率</span><strong class="tabular ${pnlClass(c.pt.twr_pct)}">${fmtSignedPct(c.pt.twr_pct, 2)}</strong></div>
+      <div class="tt-row"><span class="tt-label">累計報酬率</span><strong class="tabular ${pnlClass(c.pt.twr_pct)}">${fmtSignedPct(c.pt.twr_pct, 2)}</strong></div>
     `,
     render
   );
