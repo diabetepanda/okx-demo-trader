@@ -354,7 +354,7 @@ function renderHero(summary, equity) {
   retEl.className = `hero-pnl-value tabular ${pnlClass(retPct)}`;
   const retNote = document.getElementById("hero-return-note");
   if (retNote) {
-    retNote.textContent = `資料檔 total_return_pct 為 ${fmtSignedPct(retPct, 2)}，total_pnl_usdt 為 ${fmtSignedUsdt(totalPnl, 2)}。12/23 帳戶總值改用 OKX totalEq 後，口徑差額被算進報酬率，因此不把該報酬率顯示成可信績效。`;
+    retNote.textContent = `資料檔報酬率為 ${fmtSignedPct(retPct, 2)}，累計總賺賠為 ${fmtSignedUsdt(totalPnl, 2)}。12/23 帳戶總值改用交易所帳戶總值後，口徑差額被算進報酬率，因此不把該報酬率顯示成可信績效。`;
   }
 
   // 已運行天數
