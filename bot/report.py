@@ -159,6 +159,38 @@ def display_cash_flows_for_twr(
     return display_cfs
 
 
+def align_equity_curve_for_display(
+    series: list[dict[str, Any]],
+    confirmed_cash_flows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Lift pre-rebase equity onto the later account-value basis.
+
+    A persistent jump that is not a confirmed deposit or withdrawal is a measurement
+    basis change. Shifting earlier points up by that jump keeps the curve continuous
+    and leaves real cash-flow steps visible.
+    """
+    if not series:
+        return []
+
+    confirmed_amounts = [float(c.get("amount_usdt") or 0.0) for c in confirmed_cash_flows]
+    rebase_at: list[tuple[int, float]] = []
+    for idx, point in enumerate(series):
+        cash_flow = float(point.get("cash_flow") or 0.0)
+        if cash_flow == 0.0:
+            continue
+        matched = any(abs(amount - cash_flow) < 0.05 for amount in confirmed_amounts)
+        if not matched:
+            rebase_at.append((idx, cash_flow))
+
+    aligned: list[dict[str, Any]] = []
+    for idx, point in enumerate(series):
+        shift = sum(amount for rebase_idx, amount in rebase_at if idx < rebase_idx)
+        row = dict(point)
+        row["display_equity"] = round(float(point.get("equity") or 0.0) + shift, 4)
+        aligned.append(row)
+    return aligned
+
+
 def display_engine_initials(
     engine1_initial: float,
     engine2_initial: float,
@@ -318,6 +350,7 @@ def generate_v2_site_data(
     equity_out, total_return_pct, max_dd_pct = compute_twr_series(
         initial_eq, display_eq_history, display_cfs
     )
+    equity_out = align_equity_curve_for_display(equity_out, confirmed_cash_flows)
 
     if run_log_rows is None:
         run_log_rows = load_run_log_rows(data_dir.parent / "state" / "run_log.jsonl")
@@ -325,13 +358,13 @@ def generate_v2_site_data(
     e2_dd_display = compute_engine_max_drawdown_from_run_log(run_log_rows, "engine2_equity_usdt")
 
     if cfg.control.close_all:
-        mode_label = "緊急全平 (close_all)"
+        mode_label = "緊急全部平倉"
     elif cfg.control.paused:
-        mode_label = "已暫停進場 (paused)"
+        mode_label = "已暫停新進場"
     elif cfg.dry_run:
-        mode_label = "試跑模式 (DRY_RUN)"
+        mode_label = "試跑模式"
     else:
-        mode_label = "V2 模擬盤實單"
+        mode_label = "模擬盤實單"
 
     safe_errors = [mask_secrets(str(e), secrets) for e in run_entry.get("errors", [])]
 
@@ -365,7 +398,7 @@ def generate_v2_site_data(
             e1_long_cnt += 1
             sl_val = None
             sl_status = "無硬停損（多單）"
-            rule_desc = "每日 12:00 依前 40 大強弱榜平滑調倉 1/7（daily_smooth_1_7）；無硬停損、無止盈"
+            rule_desc = "每天中午依強弱榜調整七分之一部位；多單沒有硬停損，也沒有止盈"
         else:
             e1_short_notl += notional
             e1_short_cnt += 1
@@ -477,7 +510,7 @@ def generate_v2_site_data(
                 "unrealized_pnl": round(upl, 2),
                 "entry_ts": int(pos.get("entry_ts") or 0),
                 "entry_time_tpe": format_taipei_ts(int(pos.get("entry_ts") or 0)),
-                "exit_rule_desc": "7日均費率轉弱 / 負資費 / 1h結算熔斷平倉；±20% delta再平衡；現貨加倉優先釋放",
+                "exit_rule_desc": "近 7 日平均資金費轉弱、出現負費率，或單小時費率異常時平倉；兩邊部位差距超過 20% 會再平衡",
             }
         )
 
@@ -519,7 +552,7 @@ def generate_v2_site_data(
     e1_last_rebal_date = e1.get("last_rebal_date") or (str(e1.get("last_rebal_utc") or "")[:10] or "-")
     engine1_summary = {
         "name": "引擎一：每日 1/7 平滑強弱配對合約",
-        "rebalance_mode": e1.get("rebalance_mode") or "daily_smooth_1_7",
+        "rebalance_mode": "每天調整七分之一",
         "allocation_pct": 50.0,
         "initial_equity_usdt": round(e1_initial_display, 2),
         "equity_usdt": round(e1_eq, 2),
@@ -623,7 +656,7 @@ def generate_v2_site_data(
             "allocation_pct": 50.0,
             "equity": round(e1_eq, 2),
             "positions_desc": f"{e1_long_cnt} 多 / {e1_short_cnt} 空",
-            "exposure_desc": f"目標 {engine1_summary['week_leverage']}x（實際 {engine1_summary['eff_leverage']}x）",
+            "exposure_desc": f"目標 {engine1_summary['week_leverage']} 倍（實際 {engine1_summary['eff_leverage']} 倍）",
             "realized_pnl": engine1_summary["realized_pnl_usdt"],
             "unrealized_pnl": engine1_summary["unrealized_pnl_usdt"],
             "max_drawdown_pct": engine1_summary["max_drawdown_pct"],

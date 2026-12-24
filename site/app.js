@@ -1165,7 +1165,7 @@ function renderHistoryTab(trades, summary) {
 
     return `
       <div class="history-row">
-        <div class="holding-coin-col">
+        <div class="holding-coin-col history-coin">
           <span class="coin-avatar" aria-hidden="true">${escapeHtml(coin.slice(0, 4))}</span>
           <div class="coin-title-stack">
             <span class="coin-symbol">${escapeHtml(coin)}</span>
@@ -1173,19 +1173,19 @@ function renderHistoryTab(trades, summary) {
           </div>
         </div>
 
-        <div class="cell-stack tabular" style="text-align:left;">
+        <div class="cell-stack history-prices tabular">
           <span class="price-flow">${fmtPrice(entryPx)}<span class="price-arrow">→</span><strong>${fmtPrice(exitPx)}</strong></span>
           <span class="cell-secondary">${priceLabel}</span>
           ${perpLine}
           ${note}
         </div>
 
-        <div class="cell-stack tabular">
+        <div class="cell-stack history-pnl tabular">
           <span class="pnl-primary ${pnlClass(pnl)}">${fmtSignedUsdt(pnl, 2)}</span>
           <span class="pnl-pct ${pct !== null ? pnlClass(pct) : "muted"}">${pct !== null ? fmtSignedPct(pct, 2) : (isCarry ? "含兩腿" : "--")}</span>
         </div>
 
-        <div class="cell-stack tabular">
+        <div class="cell-stack history-time tabular">
           <span class="cell-primary">${escapeHtml(t.exit_time_tpe || "--")}</span>
           <span class="cell-secondary">結算時間（台北）</span>
         </div>
@@ -1201,19 +1201,19 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
   const e2Carry = Array.isArray(positionsData) ? [] : (positionsData?.engine2_carry || []);
 
   if (summary) {
-    document.getElementById("adv-mode-badge").textContent = summary.mode || "-";
+    document.getElementById("adv-mode-badge").textContent = plainModeLabel(summary.mode);
 
     // 引擎一工程摘要條
     const e1s = summary.engine1 || {};
     document.getElementById("adv-e1-strip").innerHTML = `
       <span><strong>引擎一</strong></span>
       <span>起始資金：<strong>${fmtNum(e1s.initial_equity_usdt)} USDT</strong></span>
-      <span>子預算權益：<strong>${fmtNum(e1s.equity_usdt)} USDT</strong></span>
-      <span>目標／實際槓桿：<strong>${fmtNum(e1s.week_leverage, 2)}x / ${fmtNum(e1s.eff_leverage, 2)}x</strong></span>
-      <span>多單名目：<strong class="pos">${fmtNum(e1s.long_notional_usdt)} USDT</strong></span>
-      <span>空單名目：<strong class="neg">${fmtNum(e1s.short_notional_usdt)} USDT</strong></span>
-      <span>空單 -35% 停損單：<strong>${e1s.sl_verified_count ?? 0} / ${e1s.short_count ?? 0} 已掛載</strong></span>
-      <span>調倉模式：<strong>${escapeHtml(e1s.rebalance_mode || "daily_smooth_1_7")}</strong></span>
+      <span>目前資金：<strong>${fmtNum(e1s.equity_usdt)} USDT</strong></span>
+      <span>目標／實際槓桿：<strong>${fmtNum(e1s.week_leverage, 2)} 倍 / ${fmtNum(e1s.eff_leverage, 2)} 倍</strong></span>
+      <span>看漲部位金額：<strong class="pos">${fmtNum(e1s.long_notional_usdt)} USDT</strong></span>
+      <span>看跌部位金額：<strong class="neg">${fmtNum(e1s.short_notional_usdt)} USDT</strong></span>
+      <span>空單 -35% 停損單：<strong>${e1s.sl_verified_count ?? 0} / ${e1s.short_count ?? 0} 已掛上</strong></span>
+      <span>調倉方式：<strong>${escapeHtml(plainRebalanceMode(e1s.rebalance_mode))}</strong></span>
       <span>最近調倉：<strong>${escapeHtml(e1s.last_rebal_date || e1s.last_rebal_week || "-")} (${escapeHtml(e1s.last_rebal_tpe || "-")})</strong></span>
     `;
 
@@ -1223,8 +1223,8 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
     document.getElementById("adv-e2-strip").innerHTML = `
       <span><strong>引擎二</strong></span>
       <span>起始資金：<strong>${fmtNum(e2s.initial_equity_usdt)} USDT</strong></span>
-      <span>子預算權益：<strong>${fmtNum(e2s.equity_usdt)} USDT</strong></span>
-      <span>現貨 VT 縮放：<strong>${fmtNum(e2s.vt_scale, 2)}x</strong></span>
+      <span>目前資金：<strong>${fmtNum(e2s.equity_usdt)} USDT</strong></span>
+      <span>波動調整倍數：<strong>${fmtNum(e2s.vt_scale, 2)} 倍</strong></span>
       <span>保證金動用率：<strong>${fmtNum(e2s.utilization_pct, 1)}%</strong></span>
       <span>閒置現金：<strong>${fmtNum(e2s.free_cash_usdt)} USDT (${fmtNum(cashPct, 1)}%)</strong></span>
       <span>最近日線檢查：<strong>${escapeHtml(e2s.last_spot_rebal_tpe || "-")}</strong></span>
@@ -1240,7 +1240,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
 
     if (summary.v2_cutover && summary.v2_cutover.time_tpe) {
       const cutBadge = document.getElementById("adv-cutover-badge");
-      cutBadge.textContent = `V1 → V2 切換節點：${summary.v2_cutover.time_tpe}`;
+      cutBadge.textContent = `舊策略切換到新策略：${summary.v2_cutover.time_tpe}`;
       cutBadge.style.display = "inline-flex";
     }
 
@@ -1340,7 +1340,7 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
         <td>${fmtPrice(p.current_price)}</td>
         <td class="${pnlClass(p.unrealized_pnl)}">${fmtSignedUsdt(p.unrealized_pnl)}</td>
         <td>${escapeHtml(p.entry_time_tpe || "-")}</td>
-        <td class="wrap">${escapeHtml(p.exit_rule_desc || "-")}</td>
+        <td class="wrap">${escapeHtml(plainRuleText(p.exit_rule_desc || "-"))}</td>
       </tr>
     `).join("")
     : '<tr><td colspan="9">目前前 10 大現貨皆低於 50 日均線</td></tr>';
@@ -1366,12 +1366,59 @@ function renderAdvancedTab(summary, engines, positionsData, equity) {
   }
 }
 
+function plainModeLabel(mode) {
+  const text = String(mode || "").trim();
+  if (!text) return "-";
+  if (text.includes("close_all") || text.includes("緊急全平")) return "緊急全部平倉";
+  if (text.includes("paused") || text.includes("已暫停")) return "已暫停新進場";
+  if (text.includes("DRY_RUN") || text.includes("試跑")) return "試跑模式";
+  if (text.includes("模擬盤")) return "模擬盤實單";
+  return text.replace(/\bV2\b/g, "").replace(/\s+/g, " ").trim() || "模擬盤實單";
+}
+
+function plainRebalanceMode(mode) {
+  const text = String(mode || "");
+  if (!text || text.includes("daily_smooth_1_7") || text.includes("1/7")) return "每天調整七分之一";
+  return text;
+}
+
+function plainRuleText(text) {
+  return String(text || "")
+    .replace(/（daily_smooth_1_7）/g, "")
+    .replace(/daily_smooth_1_7/g, "每天調整七分之一")
+    .replace(/delta/gi, "兩邊部位差距")
+    .replace(/VT/g, "波動調整");
+}
+
+function alignEquityCurveForDisplay(points, confirmedFlows) {
+  const series = Array.isArray(points) ? points : [];
+  if (!series.length) return [];
+  if (series.every((pt) => isFiniteNum(pt.display_equity))) {
+    return series.map((pt) => ({ ...pt, chart_equity: Number(pt.display_equity) }));
+  }
+
+  const confirmedAmounts = (confirmedFlows || []).map((cf) => Number(cf.amount_usdt) || 0);
+  const rebaseAt = [];
+  series.forEach((pt, idx) => {
+    const cashFlow = Number(pt.cash_flow || 0);
+    if (!cashFlow) return;
+    const matched = confirmedAmounts.some((amount) => Math.abs(amount - cashFlow) < 0.05);
+    if (!matched) rebaseAt.push({ idx, cashFlow });
+  });
+
+  return series.map((pt, idx) => {
+    const shift = rebaseAt.reduce((sum, item) => (idx < item.idx ? sum + item.cashFlow : sum), 0);
+    return { ...pt, chart_equity: Number(pt.equity || 0) + shift };
+  });
+}
+
 function drawActualEquityChart(points, cutoverInfo) {
   const canvas = document.getElementById("actual-equity-canvas");
   const tooltip = document.getElementById("actual-tooltip");
   if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
 
-  const sampled = downsampleSeries(points || [], 240);
+  const aligned = alignEquityCurveForDisplay(points || [], STATE.summary ? STATE.summary.cash_flows : []);
+  const sampled = downsampleSeries(aligned, 240);
   const dpr = window.devicePixelRatio || 1;
   const width = canvas.parentElement.clientWidth || 760;
   const isMobile = width < 520;
@@ -1397,7 +1444,7 @@ function drawActualEquityChart(points, cutoverInfo) {
     return;
   }
 
-  const vals = sampled.map((p) => Number(p.equity || 0));
+  const vals = sampled.map((p) => Number(p.chart_equity ?? p.equity ?? 0));
   let minV = Math.min(...vals);
   let maxV = Math.max(...vals);
   if (minV === maxV) {
@@ -1411,7 +1458,7 @@ function drawActualEquityChart(points, cutoverInfo) {
 
   const coords = sampled.map((pt, idx) => {
     const x = sampled.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (sampled.length - 1);
-    const val = Number(pt.equity || 0);
+    const val = Number(pt.chart_equity ?? pt.equity ?? 0);
     const y = padT + plotH * (1 - (val - minV) / (maxV - minV));
     return { x, y, val, pt };
   });
@@ -1461,7 +1508,7 @@ function drawActualEquityChart(points, cutoverInfo) {
 
       ctx.fillStyle = "#a78bfa";
       ctx.font = "bold 10px Inter, sans-serif";
-      const lbl = "V1 → V2";
+      const lbl = "策略切換";
       const tw = ctx.measureText(lbl).width;
       const lx = Math.min(width - padR - tw - 2, Math.max(padL + 2, cc.x - tw / 2));
       ctx.fillText(lbl, lx, padT - 5);
@@ -1530,7 +1577,7 @@ function drawActualEquityChart(points, cutoverInfo) {
     coords,
     (c) => `
       <div class="tt-date tabular">${escapeHtml(c.pt.time_tpe || "-")}（台北）</div>
-      <div class="tt-row"><span class="tt-label">實際權益</span><strong class="tabular">${fmtNum(c.pt.equity, 2)} USDT</strong></div>
+      <div class="tt-row"><span class="tt-label">帳戶總值</span><strong class="tabular">${fmtNum(c.val, 2)} USDT</strong></div>
       <div class="tt-row"><span class="tt-label">累計報酬率</span><strong class="tabular ${pnlClass(c.pt.twr_pct)}">${fmtSignedPct(c.pt.twr_pct, 2)}</strong></div>
     `,
     render

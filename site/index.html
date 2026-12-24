@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <!-- ① 極簡頂部狀態列 -->
@@ -286,7 +286,7 @@
       <!-- 頁籤 3：進階系統資料（給開發者與進階查核用） -->
       <div class="tab-panel" id="panel-advanced" role="tabpanel">
         <div class="adv-notice">
-          此分頁保留完整工程參數、量化欄位、資金異動與排程日誌，供開發者與進階使用者查核。
+          這裡列出兩個引擎的資金、持倉明細、帳戶總值走勢、出入金，以及最近一次自動檢查結果。
         </div>
 
         <!-- A. 雙引擎詳細資金表 -->
@@ -305,10 +305,10 @@
                 <tr>
                   <th>引擎</th>
                   <th>初始比例</th>
-                  <th>目前子權益 (USDT)</th>
+                  <th>目前資金 (USDT)</th>
                   <th>持倉數</th>
-                  <th>曝險 / 資金結構</th>
-                  <th>V2 已實現損益</th>
+                  <th>部位規模 / 資金分配</th>
+                  <th>本輪已實現損益</th>
                   <th>未實現損益</th>
                   <th>最大回撤</th>
                   <th>最近調整時間</th>
@@ -322,11 +322,11 @@
         <!-- B. 工程持倉明細（保留名目、張數、Delta 偏離、8h 費率等所有欄位） -->
         <details class="adv-block adv-collapsible">
           <summary class="adv-block-head adv-summary">
-            <h3 class="adv-title">工程持倉明細（名目 USDT、張數、Delta 偏離、8h 費率）</h3>
+            <h3 class="adv-title">持倉明細（部位金額、張數、兩邊差距、資金費）</h3>
             <span class="adv-toggle-hint">展開 / 收合</span>
           </summary>
 
-          <h4 class="adv-subhead">引擎一：每日 1/7 平滑強弱配對合約（daily_smooth_1_7）</h4>
+          <h4 class="adv-subhead">引擎一：每天調整七分之一的強弱配對合約</h4>
           <div class="table-wrap">
             <table class="adv-table">
               <thead>
@@ -335,7 +335,7 @@
                   <th>方向</th>
                   <th>權重 %</th>
                   <th>張數</th>
-                  <th>名目 (USDT)</th>
+                  <th>部位金額 (USDT)</th>
                   <th>進場價</th>
                   <th>現價</th>
                   <th>空單 -35% 停損價</th>
@@ -357,7 +357,7 @@
                   <th>幣種</th>
                   <th>權重 %</th>
                   <th>持有數量</th>
-                  <th>名目 (USDT)</th>
+                  <th>部位金額 (USDT)</th>
                   <th>進場價</th>
                   <th>現價</th>
                   <th>未實現損益</th>
@@ -376,10 +376,10 @@
                 <tr>
                   <th>幣種</th>
                   <th>額度 %</th>
-                  <th>現貨多名目</th>
-                  <th>永續空名目</th>
-                  <th>Delta 偏離</th>
-                  <th>進場 7 日均 8h 費率</th>
+                  <th>現貨買進金額</th>
+                  <th>合約放空金額</th>
+                  <th>兩邊部位差距</th>
+                  <th>進場時近 7 日平均資金費</th>
                   <th>未實現損益</th>
                   <th>進場時間</th>
                 </tr>
@@ -392,7 +392,8 @@
         <!-- C. 實際權益曲線（含出入金）＋ V1 → V2 切換資訊 -->
         <div class="adv-block">
           <div class="adv-block-head">
-            <h3 class="adv-title">實際權益曲線（含出入金）</h3>
+            <h3 class="adv-title">帳戶總值走勢（含出入金）</h3>
+            <p class="adv-note" id="adv-equity-note">11 月 25 日的入金會顯示成資金增加。12 月 23 日改列交易所帳戶總值造成的跳動已接到同一標準，不會再看成入金。</p>
             <span class="adv-tag adv-tag-purple" id="adv-cutover-badge" style="display:none;"></span>
           </div>
           <div class="adv-actual-meta tabular">
@@ -461,6 +462,6 @@
   <!-- 關鍵詞懸停／點擊白話浮動提示 -->
   <div class="term-popover" id="term-popover" role="tooltip" hidden></div>
 
-  <script src="app.js?v=20261224fix4"></script>
+  <script src="app.js?v=20261224fix5"></script>
 </body>
 </html>

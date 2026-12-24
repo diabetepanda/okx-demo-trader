@@ -10,6 +10,7 @@ import pytest
 from bot.ledger import init_v2_ledger
 from bot.main import _detect_external_cashflow
 from bot.report import (
+    align_equity_curve_for_display,
     compute_engine_max_drawdown_from_run_log,
     compute_twr_series,
     display_cash_flows_for_twr,
@@ -54,6 +55,26 @@ def test_display_twr_ignores_inferred_flows_and_neutralizes_persistent_rebase():
     _, polluted_twr, _ = compute_twr_series(5000.0, history, cash_flows)
     assert twr_pct < 0
     assert polluted_twr > 0
+
+
+def test_align_equity_curve_removes_rebase_jump_but_keeps_deposit():
+    history = [
+        {"ts": 1_795_594_933_872, "equity": 5000.0},
+        {"ts": 1_795_631_820_000, "equity": 63733.4379},
+        {"ts": 1_798_013_909_481, "equity": 55170.0936},
+        {"ts": 1_798_014_805_739, "equity": 68493.4329},
+        {"ts": 1_798_094_001_079, "equity": 68518.987},
+    ]
+    confirmed = [{"ts": 1_795_604_181_991, "amount_usdt": 58745.36608, "source": "okx_bills"}]
+    display_cfs = display_cash_flows_for_twr(history, confirmed)
+    series, _, _ = compute_twr_series(5000.0, history, display_cfs)
+    aligned = align_equity_curve_for_display(series, confirmed)
+
+    deposit_step = aligned[1]["display_equity"] - aligned[0]["display_equity"]
+    assert deposit_step == pytest.approx(58733.4379)
+    assert aligned[3]["display_equity"] - aligned[2]["display_equity"] == pytest.approx(0.0, abs=0.01)
+    assert aligned[-1]["display_equity"] == pytest.approx(68518.987)
+    assert aligned[2]["display_equity"] == pytest.approx(55170.0936 + (68493.4329 - 55170.0936))
 
 
 def test_display_engine_initials_restore_cutover_budget():
