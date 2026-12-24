@@ -1443,6 +1443,57 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.history-prices {
+  text-align: left;
+}
+
+.history-time .cell-primary,
+.history-time .cell-secondary,
+.coin-symbol {
+  white-space: nowrap;
+}
+
+.cashflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cashflow-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.cashflow-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cashflow-time {
+  white-space: nowrap;
+}
+
+.cashflow-meta {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.adv-note {
+  margin: -4px 0 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
 .history-row:last-child {
   border-bottom: none;
 }
@@ -1718,8 +1769,27 @@ body {
     padding: 0;
   }
 
+  .tabs-section {
+    overflow: visible;
+  }
+
   .tabs-nav-wrap {
-    padding: 12px 14px 0;
+    padding: 12px 10px 0;
+    overflow-x: visible;
+  }
+
+  .tabs-nav {
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .tab-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 9px 8px 12px;
+    font-size: 0.8rem;
   }
 
   .tab-panel {
@@ -1806,9 +1876,52 @@ body {
   }
 
   .history-row {
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    padding: 12px 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "coin pnl"
+      "prices prices"
+      "time time";
+    gap: 8px 10px;
+    padding: 14px 2px;
+    align-items: start;
+  }
+
+  .history-coin {
+    grid-area: coin;
+    min-width: 0;
+  }
+
+  .history-coin .coin-symbol {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .history-prices {
+    grid-area: prices;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .history-prices .price-flow,
+  .history-prices .cell-secondary {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .history-pnl {
+    grid-area: pnl;
+    text-align: right;
+  }
+
+  .history-time {
+    grid-area: time;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .history-time .cell-primary,
+  .history-time .cell-secondary {
+    white-space: nowrap;
   }
 
   .adv-block {
@@ -1817,3 +1930,24 @@ body {
 }
 
 .history-scope-note{margin:8px 16px 0;color:var(--text-secondary,#667085);font-size:13px;line-height:1.5;}
+
+@media (max-width: 720px) {
+  .cashflow-table th,
+  .cashflow-table td {
+    white-space: normal;
+    padding: 8px 6px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .tab-btn {
+    font-size: 0.78rem;
+    padding: 8px 6px 10px;
+    gap: 4px;
+  }
+
+  .tab-count {
+    padding: 1px 6px;
+  }
+}
