@@ -599,7 +599,7 @@ function drawMainPerformanceChart() {
   const lineColor = isPositive ? "#00c896" : "#ff5263";
 
   const rangeLabel = STATE.chartRange === "7d" ? "近 7 天" : STATE.chartRange === "30d" ? "近 30 天" : "全部累計";
-  statEl.innerHTML = `${rangeLabel} <strong class="${pnlClass(endVal)}">${fmtSignedPct(endVal, 2)}</strong>`;
+  statEl.innerHTML = `${rangeLabel} <strong class="${pnlClass(endVal)}">${fmtSignedPct(endVal, 2)}</strong>（受口徑切換影響，不可信）`;
 
   if (btcVals) {
     keyWrap.style.display = "flex";
