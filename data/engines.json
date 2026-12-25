@@ -3,11 +3,11 @@
     "engine": "engine1",
     "name": "引擎一：每日 1/7 平滑強弱配對合約",
     "allocation_pct": 50.0,
-    "equity": 35219.3,
+    "equity": 35228.23,
     "positions_desc": "15 多 / 13 空",
     "exposure_desc": "目標 1.0 倍（實際 0.86 倍）",
     "realized_pnl": -392.97,
-    "unrealized_pnl": -242.1,
+    "unrealized_pnl": -263.05,
     "max_drawdown_pct": 10.97,
     "last_action_tpe": "2026-12-25 12:03 (台北)"
   },
@@ -15,11 +15,11 @@
     "engine": "engine2",
     "name": "引擎二：現貨 50 日均線＋閒錢套利",
     "allocation_pct": 50.0,
-    "equity": 33400.94,
+    "equity": 33438.58,
     "positions_desc": "1 現貨 / 5 套利",
-    "exposure_desc": "現貨 11.5% · 套利 65.7% · 現金 22.8%",
+    "exposure_desc": "現貨 11.4% · 套利 65.6% · 現金 22.9%",
     "realized_pnl": -2162.13,
-    "unrealized_pnl": -117.32,
+    "unrealized_pnl": -110.84,
     "max_drawdown_pct": 19.66,
     "last_action_tpe": "2026-12-25 12:03 (台北)"
   }
