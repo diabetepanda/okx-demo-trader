@@ -1,6 +1,48 @@
 [
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ZIL-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-25 12:04",
+    "exit_time_tpe": "2026-12-26 12:03",
+    "entry_price": 0.00107804,
+    "exit_price": 0.00105834,
+    "pnl_usdt": -2.22,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "XLM-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-22 12:04",
+    "exit_time_tpe": "2026-12-26 12:03",
+    "entry_price": 0.11208,
+    "exit_price": 0.116302,
+    "pnl_usdt": -7.09,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "2Z-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-22 12:03",
+    "exit_time_tpe": "2026-12-26 12:03",
+    "entry_price": 0.0132819,
+    "exit_price": 0.0138,
+    "pnl_usdt": 7.06,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
     "inst_id": "QTUM-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-23 12:03",
