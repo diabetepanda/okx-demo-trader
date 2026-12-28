@@ -1,5 +1,47 @@
 [
   {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ETH-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-19 17:12",
+    "exit_time_tpe": "2026-12-28 12:03",
+    "entry_price": 1566.010164,
+    "exit_price": 1561.78,
+    "pnl_usdt": 0.04,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "CRV-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-25 12:04",
+    "exit_time_tpe": "2026-12-28 12:03",
+    "entry_price": 0.135,
+    "exit_price": 0.131177,
+    "pnl_usdt": 5.33,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ATOM-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-24 12:03",
+    "exit_time_tpe": "2026-12-28 12:03",
+    "entry_price": 0.936174,
+    "exit_price": 0.914929,
+    "pnl_usdt": 4.55,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
     "engine": "引擎二：現貨 50 日均線",
     "inst_id": "PEPE-USDT",
     "pos_side": "spot",
