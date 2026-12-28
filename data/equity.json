@@ -42053,5 +42053,18 @@
     "phase": "v2",
     "event": "",
     "display_equity": 68508.6909
+  },
+  {
+    "ts": 1798497227266,
+    "time_tpe": "2026-12-29 06:33",
+    "time_short_tpe": "12/29 06:33",
+    "equity": 68501.0936,
+    "adjusted_equity": 4318.3481,
+    "twr_pct": -13.633,
+    "cash_flow": 0.0,
+    "cash_flow_time_tpe": "",
+    "phase": "v2",
+    "event": "",
+    "display_equity": 68501.0936
   }
 ]
