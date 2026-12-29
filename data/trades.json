@@ -1,6 +1,34 @@
 [
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ZIL-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-28 12:04",
+    "exit_time_tpe": "2026-12-29 12:01",
+    "entry_price": 0.00109998,
+    "exit_price": 0.0009605,
+    "pnl_usdt": -18.41,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "LPT-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-27 12:04",
+    "exit_time_tpe": "2026-12-29 12:01",
+    "entry_price": 0.692411,
+    "exit_price": 0.666,
+    "pnl_usdt": 6.66,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
     "inst_id": "ETH-USDT-SWAP",
     "pos_side": "short",
     "entry_time_tpe": "2026-12-19 17:12",
