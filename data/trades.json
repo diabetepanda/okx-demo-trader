@@ -1,5 +1,19 @@
 [
   {
+    "engine": "引擎二：閒錢老幣套利",
+    "inst_id": "CAT-USDT / CAT-USDT-SWAP",
+    "pos_side": "carry",
+    "entry_time_tpe": "2026-12-21 15:33",
+    "exit_time_tpe": "2027-01-01 04:03",
+    "entry_price": 1.12644e-06,
+    "exit_price": 1.15571e-06,
+    "pnl_usdt": -135.84,
+    "exit_reason": "套利平倉 (CB_NEG_FUND)",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
     "inst_id": "ZBCN-USDT-SWAP",
     "pos_side": "long",
