@@ -1,6 +1,48 @@
 [
   {
     "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "ZBCN-USDT-SWAP",
+    "pos_side": "long",
+    "entry_time_tpe": "2026-12-28 12:04",
+    "exit_time_tpe": "2026-12-31 12:03",
+    "entry_price": 0.00134941,
+    "exit_price": 0.00134894,
+    "pnl_usdt": -0.03,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "LTC-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-30 12:04",
+    "exit_time_tpe": "2026-12-31 12:03",
+    "entry_price": 39.141429,
+    "exit_price": 40.900271,
+    "pnl_usdt": -6.3,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
+    "inst_id": "COMP-USDT-SWAP",
+    "pos_side": "short",
+    "entry_time_tpe": "2026-12-29 12:01",
+    "exit_time_tpe": "2026-12-31 12:03",
+    "entry_price": 9.828157,
+    "exit_price": 10.379893,
+    "pnl_usdt": -10.53,
+    "exit_reason": "跌出榜平滑清倉",
+    "record_note": "",
+    "perp_entry_price": null,
+    "perp_exit_price": null
+  },
+  {
+    "engine": "引擎一：每日 1/7 平滑強弱配對",
     "inst_id": "LTC-USDT-SWAP",
     "pos_side": "long",
     "entry_time_tpe": "2026-12-21 12:03",
