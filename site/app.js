@@ -347,7 +347,9 @@ function renderHeaderAndKpis() {
     const e2 = sum.engine2;
     document.getElementById("em-e2-meta").innerHTML =
       `<span>帳本估資金 ${fmtNum(e2.equity_usdt)} USDT</span>` +
-      `<span>現貨 ${e2.spot_pct}% · 套利 ${e2.carry_pct}% · 現金 ${e2.cash_pct}%</span>` +
+      `<span>現貨 ${e2.spot_pct}%</span>` +
+      `<span>套利 ${e2.carry_pct}%</span>` +
+      `<span>現金 ${e2.cash_pct}%</span>` +
       `<span>帳本已實現 <strong class="${pnlCls(e2.realized_pnl_usdt)}">${fmtSignedUsdt(e2.realized_pnl_usdt)}</strong></span>`;
   }
 }
@@ -840,9 +842,9 @@ function renderReconcileTab() {
   cmpEl.innerHTML = compareRows.map((r) => `
     <div class="cmp-row tabular ${r.mismatch ? "is-mismatch" : ""}">
       <div><span class="cmp-label">${escapeHtml(r.name)}</span><span class="cmp-sub">${escapeHtml(r.sub)}</span></div>
-      <div><span class="pm-label">OKX 原值</span><strong>${escapeHtml(r.okxVal)}</strong></div>
-      <div><span class="pm-label">帳本參考</span><span class="${r.mismatch ? "neg" : "dim"}">${escapeHtml(r.ledVal)}</span></div>
-      <div><span class="pm-label">差額</span><strong class="${r.mismatch ? "neg" : "pos"}">${escapeHtml(r.diff)}</strong></div>
+      <div class="pm-cell"><span class="pm-label">OKX 原值</span><strong>${escapeHtml(r.okxVal)}</strong></div>
+      <div class="pm-cell"><span class="pm-label">帳本參考</span><span class="${r.mismatch ? "neg" : "dim"}">${escapeHtml(r.ledVal)}</span></div>
+      <div class="pm-cell"><span class="pm-label">差額</span><strong class="${r.mismatch ? "neg" : "pos"}">${escapeHtml(r.diff)}</strong></div>
       <div><span class="side-tag ${r.mismatch ? "side-short" : "side-long"}">${r.mismatch ? "對不上" : "OKX 原值"}</span></div>
     </div>`).join("");
 
@@ -1033,7 +1035,8 @@ function drawKlineCanvas() {
     ctx.fillRect(x - bodyW / 2, top, bodyW, h);
   });
 
-  // 畫價格參考線（進場價、標記價、停損價）
+  // 畫價格參考線（進場價、標記價、停損價），自動錯開相近價格的左側文字避免重疊
+  const usedLeftLabelYs = [];
   const drawHLine = (price, color, label, dashed = true) => {
     if (!isFiniteNum(price) || price <= 0) return;
     const y = yOf(price);
@@ -1057,10 +1060,21 @@ function drawKlineCanvas() {
     ctx.textBaseline = "middle";
     ctx.fillText(fmtPrice(price), width - pad.right + 5, y);
 
-    // 左側小字
-    ctx.fillStyle = color;
+    // 左側小字（避免相近價位重疊）
+    let ly = Math.max(pad.top + 10, y - 10);
+    for (let guard = 0; guard < 4; guard++) {
+      if (usedLeftLabelYs.every((prev) => Math.abs(prev - ly) >= 15)) break;
+      ly += 16;
+      if (ly > pad.top + plotH - 8) ly = Math.max(pad.top + 10, y - 26);
+    }
+    usedLeftLabelYs.push(ly);
+    ctx.fillStyle = "rgba(11, 15, 22, 0.82)";
     ctx.font = "bold 11px Noto Sans TC, sans-serif";
-    ctx.fillText(`${label} ${fmtPrice(price)}`, pad.left + 6, Math.max(pad.top + 10, y - 10));
+    const text = `${label} ${fmtPrice(price)}`;
+    const tw = ctx.measureText(text).width + 8;
+    ctx.fillRect(pad.left + 4, ly - 8, tw, 15);
+    ctx.fillStyle = color;
+    ctx.fillText(text, pad.left + 8, ly);
     ctx.restore();
   };
 
