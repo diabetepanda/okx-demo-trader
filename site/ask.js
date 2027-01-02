@@ -590,6 +590,11 @@
       if (value.trim() !== "" && Number.isFinite(n) && /^-?\d+(\.\d+)?$/.test(value.trim())) {
         out.push({ path, value: n });
       }
+      const matches = value.match(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?/g) || [];
+      matches.forEach((m) => {
+        const v = Number(m.replace(/,/g, ""));
+        if (Number.isFinite(v)) out.push({ path, value: v });
+      });
       return;
     }
     if (Array.isArray(value)) {
@@ -640,7 +645,7 @@
   function highlightMissingPrices(text, missing) {
     const bad = new Set((missing || []).map((m) => m.raw));
     const src = String(text || "");
-    const re = /-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+\.\d+|-?\d+/g;
+    const re = /(?<![A-Za-z0-9_:])-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![A-Za-z0-9_:])|(?<![A-Za-z0-9_:])-?\d+\.\d+(?![A-Za-z0-9_:])|(?<![A-Za-z0-9_:])-?\d+(?![A-Za-z0-9_:])/g;
     let html = "";
     let last = 0;
     let m;
