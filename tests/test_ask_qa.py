@@ -44,7 +44,7 @@ def test_encode_key_roundtrip() -> None:
 def test_ask_config_keys_are_empty() -> None:
     text = (ROOT / "site" / "ask_config.js").read_text(encoding="utf-8")
     import base64, re
-    for field in ("ARKA_API_KEY", "NVIDIA_API_KEY", "ZAI_API_KEY", "OPENROUTER_API_KEY"):
+    for field in ("ARKA_API_KEY", "NVIDIA_API_KEY", "ZAI_API_KEY", "OPENROUTER_API_KEY", "DAHL_API_KEY", "AGNES_API_KEY", "KILO_API_KEY"):
         m = re.search(field + r':\s*"([^"]*)"', text)
         assert m, field
         if m.group(1):
@@ -253,6 +253,9 @@ def test_model_order_failover_and_all_fail() -> None:
         """
     )
     assert out["order"] == [
+        "dahl",
+        "agnes",
+        "kilo",
         "openrouter-glm",
         "openrouter-nemotron-ultra",
         "openrouter-nemotron-lightning",
@@ -260,12 +263,12 @@ def test_model_order_failover_and_all_fail() -> None:
         "nvidia",
         "zai",
     ]
-    assert out["modelIds"][:3] == [
+    assert out["modelIds"][3:6] == [
         "z-ai/glm-5.3:free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
         "nvidia/nemotron-3.5-lightning:free",
     ]
-    assert out["keyFields"][:3] == ["OPENROUTER_API_KEY"] * 3
+    assert out["keyFields"][3:6] == ["OPENROUTER_API_KEY"] * 3
     assert out["ok"]["ok"] is True
     assert out["ok"]["model"]["id"] == "openrouter-nemotron-ultra"
     assert out["models"][0] == "z-ai/glm-5.3:free"

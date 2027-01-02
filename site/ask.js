@@ -16,6 +16,33 @@
   const BINANCE_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"];
   const MODEL_CHAIN = [
     {
+      id: "dahl",
+      name: "Dahl",
+      url: "https://inference.dahl.global/v1/chat/completions",
+      model: "deepseek-ai/DeepSeek-V4-Flash-0731",
+      keyField: "DAHL_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+      stream: true,
+    },
+    {
+      id: "agnes",
+      name: "Agnes",
+      url: "https://apihub.agnes-ai.com/v1/chat/completions",
+      model: "agnes-3.0-flash",
+      keyField: "AGNES_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+      stream: true,
+    },
+    {
+      id: "kilo",
+      name: "Kilo",
+      url: "https://api.kilo.ai/api/gateway/chat/completions",
+      model: "kilo-auto/free",
+      keyField: "KILO_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+      stream: true,
+    },
+    {
       id: "openrouter-glm",
       name: "OpenRouter",
       url: "https://openrouter.ai/api/v1/chat/completions",
@@ -198,6 +225,9 @@
       NVIDIA_API_KEY: decodeObfuscatedKey(src.NVIDIA_API_KEY),
       ZAI_API_KEY: decodeObfuscatedKey(src.ZAI_API_KEY),
       OPENROUTER_API_KEY: decodeObfuscatedKey(src.OPENROUTER_API_KEY),
+      DAHL_API_KEY: decodeObfuscatedKey(src.DAHL_API_KEY),
+      AGNES_API_KEY: decodeObfuscatedKey(src.AGNES_API_KEY),
+      KILO_API_KEY: decodeObfuscatedKey(src.KILO_API_KEY),
     };
   }
 
@@ -980,13 +1010,35 @@
     };
 
     const run = async () => {
-      const response = await fetchFn(url, Object.assign({}, init, { signal: ctrl.signal }));
-      if (!response.ok) {
+      let response = await fetchFn(url, Object.assign({}, init, { signal: ctrl.signal }));
+      let retriedNonStream = false;
+      const retryNonStream = async () => {
+        retriedNonStream = true;
+        const plainBody = JSON.parse(init.body);
+        plainBody.stream = false;
+        return fetchFn(url, Object.assign({}, init, { body: JSON.stringify(plainBody), signal: ctrl.signal }));
+      };
+      const unsupportedStream = (response) => {
+        if (!opts.fallbackNonStream || retriedNonStream || finished) return false;
+        return [400, 406, 415, 422, 501].includes(Number(response.status));
+      };
+      const checkResponse = async (current) => {
         let detail = null;
         try {
-          if (typeof response.json === "function") detail = await response.json();
+          if (typeof current.json === "function") detail = await current.json();
         } catch (_) {}
-        throw askError(response.status === 429 ? "HTTP 429 限流" : "HTTP " + response.status, response.status, detail);
+        return detail;
+      };
+      if (!response.ok) {
+        let detail = await checkResponse(response);
+        const detailText = typeof detail === "string" ? detail : JSON.stringify(detail || "");
+        if (unsupportedStream(response) && /stream|sse|event.stream/i.test(detailText)) {
+          response = await retryNonStream();
+          if (!response.ok) detail = await checkResponse(response);
+        }
+        if (!response.ok) {
+          throw askError(response.status === 429 ? "HTTP 429 限流" : "HTTP " + response.status, response.status, detail);
+        }
       }
       const ct = response.headers && typeof response.headers.get === "function"
         ? String(response.headers.get("content-type") || "")
@@ -1064,6 +1116,20 @@
         }
       } else {
         const data = await response.json();
+        if (data && data.error) {
+          const code = Number(data.error.code) || 0;
+          throw askError(code === 429 ? "HTTP 429 限流" : "模型回傳錯誤", code || undefined, data.error);
+        }
+        const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+        emit(askContentText(msg && msg.content));
+      }
+      if (!content.trim() && opts.fallbackNonStream && !retriedNonStream && !finished) {
+        const fallback = await retryNonStream();
+        if (!fallback.ok) {
+          const detail = await checkResponse(fallback);
+          throw askError(fallback.status === 429 ? "HTTP 429 限流" : "HTTP " + fallback.status, fallback.status, detail);
+        }
+        const data = await fallback.json();
         if (data && data.error) {
           const code = Number(data.error.code) || 0;
           throw askError(code === 429 ? "HTTP 429 限流" : "模型回傳錯誤", code || undefined, data.error);
@@ -1520,9 +1586,10 @@
         headers["X-Title"] = "OKX Demo Trader AI Q&A";
       }
       const body = { model: entry.model, messages: messages, temperature: 0.2 };
-      if (isOpenRouter) body.stream = true;
+      if (isOpenRouter || entry.stream) body.stream = true;
       const text = await askReadModelResponse(null, {
         corsSkip: Boolean(entry.corsSkip),
+      fallbackNonStream: Boolean(entry.stream),
         timeoutMs: timeoutMs,
         firstResponseMs: hooks && hooks.firstResponseMs,
         onDelta: hooks && hooks.onDelta,
