@@ -230,6 +230,7 @@
           <div class="empty-state">載入現貨餘額中...</div>
         </div>
         <div class="dust-note" id="spot-dust-note" hidden></div>
+        <div class="dust-note" id="non-bot-spot-note" hidden></div>
       </div>
 
       <!-- 頁籤 2：成交紀錄（全部 OKX fills.json 原值） -->
@@ -297,9 +298,17 @@
           <div class="empty-state">載入差異清單中...</div>
         </div>
 
-        <!-- OKX 端無法原生取得資料說明 -->
+        <!-- 非機器人操作紀錄 -->
         <div class="subsection-head" style="margin-top:20px;">
-          <h3 class="subsection-title">OKX API 原生資料限制說明</h3>
+          <h3 class="subsection-title">非機器人操作紀錄（已自策略基準資產移除）</h3>
+        </div>
+        <div class="disc-list" id="non-bot-ops-list">
+          <div class="empty-state">目前無非機器人操作紀錄</div>
+        </div>
+
+        <!-- 無法對帳項目（OKX API 原生資料限制，不計入不一致） -->
+        <div class="subsection-head" style="margin-top:20px;">
+          <h3 class="subsection-title">無法對帳項目（OKX API 原生資料限制，不計入不一致）</h3>
         </div>
         <ul class="limitations-list" id="okx-limitations-list"></ul>
       </div>
@@ -344,6 +353,6 @@
   <!-- 複製成功浮動提示 -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden>已複製編號</div>
 
-  <script src="app.js?v=20270102v2"></script>
+  <script src="app.js?v=20270102v3"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@
   "simulated_header": {
     "x-simulated-trading": "1"
   },
-  "fetched_at_ts": 1798863270376,
-  "fetched_at_utc": "2027-01-02T04:14:30Z",
-  "fetched_at_tpe": "2027-01-02 12:14:30 (台北時間)",
+  "fetched_at_ts": 1798868763365,
+  "fetched_at_utc": "2027-01-02T05:46:03Z",
+  "fetched_at_tpe": "2027-01-02 13:46:03 (台北時間)",
   "endpoints_called": [
     "GET /api/v5/account/balance",
     "GET /api/v5/account/config",
@@ -21,52 +21,47 @@
     "GET /api/v5/trade/orders-algo-pending?instType=SPOT&ordType=trigger",
     "GET /api/v5/account/positions-history?instType=SWAP",
     "GET /api/v5/trade/orders-history?instType=SWAP",
-    "GET /api/v5/trade/orders-history-archive?instType=SWAP",
     "GET /api/v5/trade/orders-history?instType=SPOT",
-    "GET /api/v5/trade/orders-history-archive?instType=SPOT",
     "GET /api/v5/trade/orders-algo-history?instType=SWAP&ordType=conditional&state=effective",
     "GET /api/v5/trade/orders-algo-history?instType=SWAP&ordType=oco&state=effective",
     "GET /api/v5/trade/orders-algo-history?instType=SWAP&ordType=conditional&state=canceled",
     "GET /api/v5/trade/orders-algo-history?instType=SWAP&ordType=oco&state=canceled",
     "GET /api/v5/trade/fills?instType=SWAP",
-    "GET /api/v5/trade/fills-history?instType=SWAP",
     "GET /api/v5/trade/fills?instType=SPOT",
-    "GET /api/v5/trade/fills-history?instType=SPOT",
     "GET /api/v5/account/bills",
-    "GET /api/v5/account/bills-archive",
     "GET /api/v5/public/instruments?instType=SWAP",
     "GET /api/v5/public/instruments?instType=SPOT",
     "GET /api/v5/public/mark-price?instType=SWAP",
     "GET /api/v5/market/tickers?instType=SPOT"
   ],
-  "merged_with_existing": false,
+  "merged_with_existing": true,
   "counts": {
     "account_balance": 1,
     "balance_currencies": 11,
-    "positions": 37,
+    "positions": 36,
     "pending_orders": 0,
     "pending_algos": 15,
-    "positions_history": 176,
-    "orders_history": 1057,
+    "positions_history": 177,
+    "orders_history": 1062,
     "algo_history": 301,
-    "fills": 5209,
-    "bills": 11179,
+    "fills": 5238,
+    "bills": 11231,
     "instruments": 102
   },
   "ranges": {
     "positions_history": {
-      "count": 176,
+      "count": 177,
       "earliest_ts": 1795597294823,
-      "latest_ts": 1798862642510,
+      "latest_ts": 1798868685638,
       "earliest_tpe": "2026-11-25 17:01:34 (台北時間)",
-      "latest_tpe": "2027-01-02 12:04:02 (台北時間)"
+      "latest_tpe": "2027-01-02 13:44:45 (台北時間)"
     },
     "orders_history": {
-      "count": 1057,
+      "count": 1062,
       "earliest_ts": 1795595632148,
-      "latest_ts": 1798862645265,
+      "latest_ts": 1798868696799,
       "earliest_tpe": "2026-11-25 16:33:52 (台北時間)",
-      "latest_tpe": "2027-01-02 12:04:05 (台北時間)"
+      "latest_tpe": "2027-01-02 13:44:56 (台北時間)"
     },
     "algo_history": {
       "count": 301,
@@ -76,23 +71,26 @@
       "latest_tpe": "2027-01-02 12:03:51 (台北時間)"
     },
     "fills": {
-      "count": 5209,
+      "count": 5238,
       "earliest_ts": 1795595632148,
-      "latest_ts": 1798862645265,
+      "latest_ts": 1798868696799,
       "earliest_tpe": "2026-11-25 16:33:52 (台北時間)",
-      "latest_tpe": "2027-01-02 12:04:05 (台北時間)"
+      "latest_tpe": "2027-01-02 13:44:56 (台北時間)"
     },
     "bills": {
-      "count": 11179,
+      "count": 11231,
       "earliest_ts": 1795588818258,
-      "latest_ts": 1798862645265,
+      "latest_ts": 1798868696799,
       "earliest_tpe": "2026-11-25 14:40:18 (台北時間)",
-      "latest_tpe": "2027-01-02 12:04:05 (台北時間)"
+      "latest_tpe": "2027-01-02 13:44:56 (台北時間)"
     }
   },
   "okx_retention_notes": [
     "OKX /api/v5/trade/fills-history、orders-history-archive、bills-archive、positions-history 最長可回溯 3 個月（90 天）",
     "每次抓取會與既有快照依 billId / tradeId / ordId / posId 合併保留，避免超過 90 天後歷史遺失"
   ],
-  "warnings": []
+  "warnings": [
+    "orders-algo-history(conditional,canceled) 已達分頁上限 (2 頁)，更早紀錄可能未完整抓完",
+    "bills(all) 已達分頁上限 (15 頁)，更早紀錄可能未完整抓完"
+  ]
 }

@@ -16,7 +16,7 @@ from bot.ledger import append_run_log, init_v2_ledger, load_json, save_json
 from bot.market_data import OKXMarketDataFetcher
 from bot.okx_client import OKXAPIError, OKXClient
 from bot.okx_snapshot import fetch_okx_snapshot, load_okx_snapshot, save_okx_snapshot
-from bot.reconcile import run_reconciliation
+from bot.reconcile import run_reconciliation, sync_ledger_accounting_from_snapshot
 from bot.report import generate_v2_site_data
 from bot.safety import configure_logging, enforce_demo_mode, mask_secrets
 from bot.v2_executor import (
@@ -26,6 +26,7 @@ from bot.v2_executor import (
     execute_engine2_plan,
     migrate_v1_to_v2,
     reconcile_v2_and_patrol_stops,
+    sync_ledger_with_okx,
 )
 
 logger = logging.getLogger(__name__)
@@ -260,10 +261,13 @@ def run_cycle(
 
     usdt_eq = 0.0
     usdt_upl = 0.0
+    usdt_avail_bal: Optional[float] = None
     account_total_eq = 0.0
     if not is_public_dry:
         bal_data = okx.get_balance("")
-        usdt_eq, usdt_upl, _ = _extract_all_balances(bal_data)
+        usdt_eq, usdt_upl, ccy_map_init = _extract_all_balances(bal_data)
+        if "USDT" in ccy_map_init:
+            usdt_avail_bal = float(ccy_map_init["USDT"].get("avail") or 0.0)
         account_total_eq = _account_total_eq(bal_data)
     else:
         if virtual_equity_override is not None and virtual_equity_override > 0:
@@ -440,12 +444,25 @@ def run_cycle(
             default_lev=default_lev,
         )
 
-    # 8. Refresh final post-trade OKX balance so equity_history & dashboard reflect exact settled state
+    # 8. Refresh final post-trade OKX balance & sync post-trade positions/balances with OKX
     if not is_public_dry and not cfg.dry_run and (e1_exec["orders_executed"] or e2_exec["orders_executed"]):
         try:
             bal_after = okx.get_balance("")
-            usdt_eq_after, _, _ = _extract_all_balances(bal_after)
+            usdt_eq_after, usdt_upl_after, ccy_map_after = _extract_all_balances(bal_after)
+            usdt_upl = usdt_upl_after
+            if "USDT" in ccy_map_after:
+                usdt_avail_bal = float(ccy_map_after["USDT"].get("avail") or 0.0)
             account_total_eq_after = _account_total_eq(bal_after)
+            sync_ledger_with_okx(
+                client=okx,
+                ledger=ledger,
+                snapshot=snapshot,
+                now_utc=dt_now,
+                dry_run=False,
+                errors=errors,
+                balance_data=bal_after,
+                sync_spot=True,
+            )
             spot_val_after, _, carry_val_after, _ = _compute_managed_spot_value(ledger, spot_prices)
             if account_total_eq_after > 0:
                 live_total_equity = account_total_eq_after
@@ -453,7 +470,7 @@ def run_cycle(
                 live_total_equity = usdt_eq_after + spot_val_after + carry_val_after
             e1_upl, e2_upl = _mark_and_sync_engine_equities(ledger, live_total_equity, swap_prices, spot_prices)
         except OKXAPIError as exc:
-            logger.warning("交易後重讀餘額失敗：%s", exc)
+            logger.warning("交易後重讀餘額或持倉同步失敗：%s", exc)
 
     # 9. Append continuous equity history point (NEVER reset V1 history!)
     if live_total_equity > 0 and not cfg.dry_run:
@@ -475,12 +492,25 @@ def run_cycle(
             + float(ledger["engine1"].get("realized_pnl_usdt") or 0.0)
             + float(ledger["engine2"].get("realized_pnl_usdt") or 0.0)
         )
-        ledger["last_equity_snapshot"] = {
+        # Requirement F: SWAP UPL uses OKX usdt_upl algorithm; Spot UPL is stored separately!
+        _sv, spot_trend_upl, _cv, _carry_comb_upl = _compute_managed_spot_value(ledger, spot_prices)
+        carry_spot_only_upl = sum(
+            (float(spot_prices.get(str(p.get("spot_symbol") or f"{sid.split('-')[0]}-USDT")) or p.get("last_spot_px") or 0.0) - float(p.get("entry_spot_px") or 0.0))
+            * float(p.get("spot_qty") or 0.0)
+            for sid, p in ledger["engine2"].get("carry_positions", {}).items()
+        )
+        spot_only_upl = spot_trend_upl + carry_spot_only_upl
+        swap_only_upl = usdt_upl if not is_public_dry else e1_upl
+        snap_payload: dict[str, Any] = {
             "ts": now_ms,
             "equity": round(live_total_equity, 6),
             "realized_pnl": round(final_realized, 6),
-            "unrealized_pnl": round(e1_upl + e2_upl, 6),
+            "unrealized_pnl": round(swap_only_upl, 6),
+            "spot_unrealized_pnl": round(spot_only_upl, 6),
         }
+        if usdt_avail_bal is not None:
+            snap_payload["avail_bal_usdt"] = round(usdt_avail_bal, 6)
+        ledger["last_equity_snapshot"] = snap_payload
 
     # 10. Save state & run log (never overwrite real state/ledger.json on non-local dry_run)
     if not cfg.dry_run or local_mode:
@@ -526,6 +556,9 @@ def run_cycle(
                 incremental=True,
             )
             save_okx_snapshot(okx_snap_dir, okx_snap)
+            if not cfg.dry_run:
+                sync_ledger_accounting_from_snapshot(okx_snap, ledger)
+                save_json(ledger_path, ledger)
             reconciliation = run_reconciliation(okx_snap, ledger, now_utc=dt_now)
             save_json(okx_snap_dir / "reconciliation.json", reconciliation)
             run_entry["reconciliation_status"] = reconciliation.get("status_label")

@@ -13,6 +13,43 @@ from bot.engine2_spot_carry import create_initial_engine2_state
 ENGINES: tuple[str, ...] = ("engine1", "engine2")
 
 
+def default_accounting() -> dict[str, Any]:
+    """Return default OKX-aligned accounting breakdown fields."""
+    return {
+        "swap_open_fees_usdt": 0.0,
+        "swap_close_fees_usdt": 0.0,
+        "swap_total_fees_usdt": 0.0,
+        "spot_bot_usdt_fees": 0.0,
+        "spot_non_bot_usdt_fees": 0.0,
+        "total_usdt_fees": 0.0,
+        "swap_funding_received_usdt": 0.0,
+        "swap_funding_paid_usdt": 0.0,
+        "swap_funding_net_usdt": 0.0,
+        "swap_system_settlement_pnl_usdt": 0.0,
+        "swap_closed_trades_pnl_usdt": 0.0,
+        "swap_net_realized_pnl_usdt": 0.0,
+        "spot_realized_pnl_usdt": 0.0,
+        "combined_net_realized_pnl_usdt": 0.0,
+        "avail_bal_usdt": None,
+        "cash_bal_usdt": None,
+        "frozen_bal_usdt": None,
+        "swap_unrealized_pnl_usdt": 0.0,
+        "spot_unrealized_pnl_usdt": 0.0,
+    }
+
+
+def ensure_ledger_accounting_fields(ledger: dict[str, Any]) -> dict[str, Any]:
+    """Ensure modern accounting & audit keys exist on an existing ledger dict."""
+    acc = ledger.setdefault("accounting", {})
+    for k, v in default_accounting().items():
+        acc.setdefault(k, v)
+    ledger.setdefault("non_bot_operations", [])
+    ledger.setdefault("orphan_positions", [])
+    ledger.setdefault("untracked_spot_balances", [])
+    ledger.setdefault("recorded_open_fee_ord_ids", [])
+    return acc
+
+
 def init_v2_ledger(
     initial_equity_usdt: float,
     now_utc: datetime | None = None,
@@ -29,6 +66,11 @@ def init_v2_ledger(
         "initial_equity_usdt": eq,
         "position_mode_set": False,
         "baseline_spot_balances": {},
+        "non_bot_operations": [],
+        "orphan_positions": [],
+        "untracked_spot_balances": [],
+        "recorded_open_fee_ord_ids": [],
+        "accounting": default_accounting(),
         "v2_cutover": None,
         "v1_archived_realized_pnl_usdt": 0.0,
         "engine1": create_initial_engine1_state(e1_init, now_iso),

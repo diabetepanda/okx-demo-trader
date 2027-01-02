@@ -87,9 +87,11 @@ def test_close_normal_books_both_legs(monkeypatch):
     _patch(monkeypatch, _fill(200.0, 179.0, 1.5), _fill(20.0, 178.0, 3.0))
     ledger = _ledger(swap=200.0)
     _close(_client(0), ledger)
-    rec = ledger["closed_trades"][0]
-    assert rec["pnl_usdt"] == pytest.approx(-40.0 + 2.0 * 200.0 * 0.1 - 1.5 - 3.0 - 2.0)
-    assert "pnl_incomplete" not in rec
+    assert len(ledger["closed_trades"]) == 2
+    tot_pnl = sum(r["pnl_usdt"] for r in ledger["closed_trades"])
+    assert tot_pnl == pytest.approx(-40.0 + 2.0 * 200.0 * 0.1 - 1.5 - 3.0 - 2.0)
+    assert ledger["engine2"]["realized_pnl_usdt"] == pytest.approx(tot_pnl)
+    assert all("pnl_incomplete" not in r for r in ledger["closed_trades"])
 
 
 def test_close_keeps_position_when_perp_still_open_then_finishes(monkeypatch):
@@ -98,12 +100,15 @@ def test_close_keeps_position_when_perp_still_open_then_finishes(monkeypatch):
     _, errors = _close(_client(200), ledger)
     pos = ledger["engine2"]["carry_positions"][SWAP]
     assert pos["swap_sz"] == 200.0 and pos["spot_qty"] == 0.0
-    assert ledger["closed_trades"] == [] and any("未完全平倉" in e for e in errors)
+    # Partial close MUST immediately write the filled leg to closed_trades
+    assert len(ledger["closed_trades"]) == 1 and any("未完全平倉" in e for e in errors)
+    assert ledger["engine2"]["realized_pnl_usdt"] == pytest.approx(ledger["closed_trades"][0]["pnl_usdt"])
     _patch(monkeypatch, _fill(200.0, 179.0, 1.5), None)
     _close(_client(0), ledger, avail=0.0)
-    rec = ledger["closed_trades"][0]
-    assert rec["pnl_usdt"] == pytest.approx(-40.0 + 40.0 - 1.5 - 3.0 - 2.0)
-    assert ledger["engine2"]["realized_pnl_usdt"] == pytest.approx(rec["pnl_usdt"])
+    assert len(ledger["closed_trades"]) == 2
+    tot_pnl = sum(r["pnl_usdt"] for r in ledger["closed_trades"])
+    assert tot_pnl == pytest.approx(-40.0 + 40.0 - 1.5 - 3.0 - 2.0)
+    assert ledger["engine2"]["realized_pnl_usdt"] == pytest.approx(tot_pnl)
 
 
 def test_adjust_rejected_resyncs_swap_size(monkeypatch):

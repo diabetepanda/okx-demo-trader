@@ -606,6 +606,26 @@ def generate_v2_site_data(
 
     okx_acc = (reconciliation or {}).get("okx_summary") if reconciliation else None
     has_okx = isinstance(okx_acc, dict) and bool(okx_acc)
+    rec_led_ref = (reconciliation or {}).get("ledger_reference") or {}
+    led_acc = ledger.get("accounting") or {}
+    last_snap = ledger.get("last_equity_snapshot") or {}
+
+    # Requirement F: SWAP-only UPL matches OKX; Spot UPL is listed separately
+    led_swap_upl = (
+        float(last_snap["unrealized_pnl"])
+        if isinstance(last_snap, dict) and last_snap.get("unrealized_pnl") is not None
+        else e1_unrealized
+    )
+    led_spot_upl = (
+        float(last_snap["spot_unrealized_pnl"])
+        if isinstance(last_snap, dict) and last_snap.get("spot_unrealized_pnl") is not None
+        else e2_spot_upl
+    )
+    led_avail = (
+        float(last_snap["avail_bal_usdt"])
+        if isinstance(last_snap, dict) and last_snap.get("avail_bal_usdt") is not None
+        else (float(led_acc["avail_bal_usdt"]) if led_acc.get("avail_bal_usdt") is not None else None)
+    )
 
     # Primary displayed account figures MUST come directly from OKX raw values when available.
     # Ledger figures are strictly retained side-by-side in `ledger_reference` for reconciliation.
@@ -638,16 +658,24 @@ def generate_v2_site_data(
         "okx_account": okx_acc if has_okx else None,
         "ledger_reference": {
             "total_equity_usdt": round(current_equity, 2),
-            "avail_bal_usdt": None,
+            "avail_bal_usdt": round(led_avail, 6) if led_avail is not None else None,
             "realized_pnl_usdt": round(total_realized_pnl, 2),
+            "swap_net_realized_pnl_usdt": rec_led_ref.get("swap_net_realized_pnl_usdt"),
+            "spot_realized_pnl_usdt": rec_led_ref.get("closed_trades_spot_pnl_sum_usdt"),
+            "combined_net_realized_pnl_usdt": rec_led_ref.get("combined_net_realized_pnl_usdt"),
+            "swap_open_fees_usdt": rec_led_ref.get("swap_open_fees_usdt"),
+            "swap_funding_net_usdt": rec_led_ref.get("swap_funding_net_usdt"),
+            "closed_trades_fee_sum_usdt": rec_led_ref.get("closed_trades_fee_sum_usdt"),
             "v2_realized_pnl_usdt": round(v2_realized, 2),
             "v1_archived_realized_pnl_usdt": round(v1_arch_realized, 2),
             "listed_trades_pnl_usdt": round(listed_pnl, 2),
             "unlisted_v2_realized_pnl_usdt": round(v2_realized - listed_pnl, 2),
             "closed_trades_all_sum_usdt": round(sum(float(t.get("pnl_usdt") or 0.0) for t in all_closed), 6),
             "closed_trades_all_count": len(all_closed),
-            "unrealized_pnl_usdt": round(total_unrealized_pnl, 2),
+            "unrealized_pnl_usdt": round(led_swap_upl, 6),
+            "spot_unrealized_pnl_usdt": round(led_spot_upl, 6),
             "total_pnl_usdt": round(total_pnl_usdt, 2),
+            "non_bot_operations": list(ledger.get("non_bot_operations") or []),
         },
         "reconciliation_status": (
             {
@@ -655,6 +683,7 @@ def generate_v2_site_data(
                 "checked_at_tpe": reconciliation.get("checked_at_tpe"),
                 "status": reconciliation.get("status"),
                 "status_label": reconciliation.get("status_label"),
+                "display_status_label": reconciliation.get("display_status_label"),
                 "inconsistency_count": reconciliation.get("inconsistency_count"),
                 "total_items_count": reconciliation.get("total_items_count"),
             }
