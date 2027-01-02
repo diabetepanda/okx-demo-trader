@@ -1,0 +1,207 @@
+name: Manual Order Bridge
+
+# 只能手動觸發。預設 dry_run=true，只列出會送出的請求與驗證結果，不會下單。
+on:
+  workflow_dispatch:
+    inputs:
+      exchange:
+        description: "交易所：okx 或 binance"
+        required: true
+        default: okx
+        type: choice
+        options: [okx, binance]
+      account:
+        description: "帳戶：demo（OKX 模擬盤／Binance testnet）或 live（需 LIVE_TRADING_ENABLED=true）"
+        required: true
+        default: demo
+        type: choice
+        options: [demo, live]
+      action:
+        description: "動作：place 下單、cancel 撤單、close 平倉、set_tpsl 對既有 OKX 合約持倉掛 TP/SL、balances 查餘額、positions 查持倉"
+        required: false
+        default: place
+        type: choice
+        options: [place, cancel, close, set_tpsl, balances, positions]
+      market:
+        description: "市場：auto（OKX 依代號判斷）、spot、swap（OKX 永續）、usdm（Binance USDT-M 合約）。Binance 必須明確填 spot 或 usdm"
+        required: false
+        default: auto
+        type: choice
+        options: [auto, spot, swap, usdm]
+      symbol:
+        description: "商品代號，例如 OKX：BTC-USDT-SWAP、BTC-USDT；Binance：BTCUSDT"
+        required: false
+        default: BTC-USDT-SWAP
+        type: string
+      side:
+        description: "方向：buy 或 sell"
+        required: false
+        default: buy
+        type: choice
+        options: [buy, sell]
+      order_type:
+        description: "委託類型：market 市價、limit 限價"
+        required: false
+        default: market
+        type: choice
+        options: [market, limit]
+      size:
+        description: "數量，單位由 size_unit 決定"
+        required: false
+        default: ""
+        type: string
+      size_unit:
+        description: "size 的單位：usdt＝USDT 名目價值；contracts＝OKX 合約張數；base＝基礎幣數量（如 BTC）"
+        required: false
+        default: usdt
+        type: choice
+        options: [usdt, contracts, base]
+      price:
+        description: "限價單價格（limit 必填）"
+        required: false
+        default: ""
+        type: string
+      tp:
+        description: "止盈觸發價（選填）"
+        required: false
+        default: ""
+        type: string
+      sl:
+        description: "止損觸發價（選填）"
+        required: false
+        default: ""
+        type: string
+      reduce_only:
+        description: "只減倉"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "試跑：true 只列出請求與驗證結果，不送出下單"
+        required: false
+        default: true
+        type: boolean
+      pos_side:
+        description: "OKX 雙向持倉／Binance hedge 模式平倉時指定 long 或 short（選填）"
+        required: false
+        default: ""
+        type: string
+      order_id:
+        description: "撤單用：交易所訂單編號"
+        required: false
+        default: ""
+        type: string
+      client_order_id:
+        description: "自訂 clientOrderId（選填；不填則依 run id 與輸入自動產生，重跑不會重複下單）"
+        required: false
+        default: ""
+        type: string
+      reason:
+        description: "下單理由（會寫入紀錄）"
+        required: false
+        default: ""
+        type: string
+
+# 與排程交易共用同一個 concurrency group，避免同時推送 data 分支
+concurrency:
+  group: okx-demo-trader
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  manual-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore manual order log from data branch
+        run: |
+          mkdir -p manual_orders_log
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data:data
+            git worktree add ../data-branch data
+            if [ -f ../data-branch/data/manual_orders.jsonl ]; then
+              cp ../data-branch/data/manual_orders.jsonl manual_orders_log/manual_orders.jsonl
+            fi
+          else
+            git worktree add --orphan -b data ../data-branch
+          fi
+
+      - name: Run bridge
+        id: bridge
+        env:
+          BRIDGE_EXCHANGE: ${{ inputs.exchange }}
+          BRIDGE_ACCOUNT: ${{ inputs.account }}
+          BRIDGE_ACTION: ${{ inputs.action }}
+          BRIDGE_MARKET: ${{ inputs.market }}
+          BRIDGE_SYMBOL: ${{ inputs.symbol }}
+          BRIDGE_SIDE: ${{ inputs.side }}
+          BRIDGE_ORDER_TYPE: ${{ inputs.order_type }}
+          BRIDGE_SIZE: ${{ inputs.size }}
+          BRIDGE_SIZE_UNIT: ${{ inputs.size_unit }}
+          BRIDGE_PRICE: ${{ inputs.price }}
+          BRIDGE_TP: ${{ inputs.tp }}
+          BRIDGE_SL: ${{ inputs.sl }}
+          BRIDGE_REDUCE_ONLY: ${{ inputs.reduce_only }}
+          BRIDGE_DRY_RUN: ${{ inputs.dry_run }}
+          BRIDGE_POS_SIDE: ${{ inputs.pos_side }}
+          BRIDGE_ORDER_ID: ${{ inputs.order_id }}
+          BRIDGE_CLIENT_ORDER_ID: ${{ inputs.client_order_id }}
+          BRIDGE_REASON: ${{ inputs.reason }}
+          BRIDGE_LOG_PATH: manual_orders_log/manual_orders.jsonl
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+          OKX_LIVE_API_KEY: ${{ secrets.OKX_LIVE_API_KEY }}
+          OKX_LIVE_API_SECRET: ${{ secrets.OKX_LIVE_API_SECRET }}
+          OKX_LIVE_API_PASSPHRASE: ${{ secrets.OKX_LIVE_API_PASSPHRASE }}
+          BINANCE_TESTNET_API_KEY: ${{ secrets.BINANCE_TESTNET_API_KEY }}
+          BINANCE_TESTNET_API_SECRET: ${{ secrets.BINANCE_TESTNET_API_SECRET }}
+          BINANCE_LIVE_API_KEY: ${{ secrets.BINANCE_LIVE_API_KEY }}
+          BINANCE_LIVE_API_SECRET: ${{ secrets.BINANCE_LIVE_API_SECRET }}
+          LIVE_TRADING_ENABLED: ${{ vars.LIVE_TRADING_ENABLED }}
+          LIVE_MAX_ORDER_NOTIONAL_USDT: ${{ vars.LIVE_MAX_ORDER_NOTIONAL_USDT }}
+        run: python -m bot.bridge.cli
+
+      - name: Append log to data branch
+        if: always()
+        run: |
+          if [ ! -f manual_orders_log/manual_orders.jsonl ]; then
+            echo "沒有產生紀錄檔"
+            exit 0
+          fi
+          mkdir -p ../data-branch/data
+          cp manual_orders_log/manual_orders.jsonl ../data-branch/data/manual_orders.jsonl
+          cd ../data-branch
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/manual_orders.jsonl
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: append manual order log $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for i in 1 2 3; do
+            if git push origin data; then
+              exit 0
+            fi
+            echo "Push failed, retrying with git pull --rebase ($i/3)..."
+            git pull --rebase origin data || true
+            sleep 2
+          done
+          exit 1
