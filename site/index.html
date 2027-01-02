@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20270102v2" />
+  <link rel="stylesheet" href="style.css?v=20270102v4" />
 </head>
 <body>
   <!-- 頂部帶單員標頭 -->
@@ -193,6 +193,9 @@
           對帳差異
           <span class="tab-badge tab-badge-alert tabular" id="tab-cnt-reconcile">0</span>
         </button>
+        <button type="button" class="tab-btn" data-tab="ask" role="tab" aria-selected="false">
+          AI 問答
+        </button>
       </div>
 
       <!-- 頁籤 1：目前持倉（合約＋現貨） -->
@@ -312,6 +315,27 @@
         </div>
         <ul class="limitations-list" id="okx-limitations-list"></ul>
       </div>
+
+      <!-- 頁籤 4：AI 問答 -->
+      <div class="tab-panel" id="panel-ask" role="tabpanel">
+        <div class="ask-wrap">
+          <h2 class="section-title">AI 問答</h2>
+          <p class="panel-hint">策略訊號由程式依公開資料計算；AI 判斷只能根據事實包回答。時間一律為台北時間。</p>
+          <div class="ask-key-banner" id="ask-key-banner">金鑰未設定，AI 判斷尚未啟用。策略訊號與行情仍會顯示。</div>
+          <form id="ask-form" class="ask-form">
+            <label class="ask-label" for="ask-input">請輸入問題（最多 500 字）</label>
+            <textarea id="ask-input" class="ask-input" maxlength="500" rows="3" placeholder="例如：現在能開哪個單？"></textarea>
+            <div class="ask-actions">
+              <button type="submit" class="ask-submit">送出</button>
+              <button type="button" class="pill-btn" data-ask-example="現在哪個策略有進場訊號？">現在哪個策略有進場訊號？</button>
+              <button type="button" class="pill-btn" data-ask-example="現在能開哪個單？">現在能開哪個單？</button>
+              <button type="button" class="pill-btn" data-ask-example="目前持倉和下一步？">目前持倉和下一步？</button>
+            </div>
+          </form>
+          <p class="ask-status" id="ask-status">尚未提問</p>
+          <div id="ask-answer" class="ask-answer"></div>
+        </div>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -353,6 +377,8 @@
   <!-- 複製成功浮動提示 -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden>已複製編號</div>
 
-  <script src="app.js?v=20270102v3"></script>
+  <script src="ask_config.js?v=20270102v4"></script>
+  <script src="ask.js?v=20270102v4"></script>
+  <script src="app.js?v=20270102v4"></script>
 </body>
 </html>
