@@ -109,6 +109,8 @@
     "禁止在回答中使用任何英文欄位名稱或英文狀態值，例如 close、high、low、side、volume、has_signal、stop_px、tp_px、true、false、cash；一律改用中文說法，例如收盤價、最高價、最低價、方向、成交量、停損價、停利價、是、否、現金。",
     "策略訊號段由程式計算，你不得改寫那些數字。",
     "若問題與交易無關，例如問明牌、問要不要梭哈、閒聊，請禮貌拒答，並只根據事實包列出目前策略訊號狀態。",
+    "整個回答都不要列出內部策略代號（例如 S2、S3、bt66、V2X），改用中文描述做法、商品與週期；不要使用「事實包」這個詞，改說「目前資料」。",
+    "描述停損方向時注意：空單的硬停損在進場價上方，是價格上漲造成虧損的停損；多單停損在進場價下方。資料中的 -35% 若代表虧損幅度，應稱為「虧損 35% 的停損」，不要說空單停損價比進場價低。百分比單位必須保留，例如跌幅要寫成帶有 % 的原始數字。",
     "不要下單，不要要求使用者提供金鑰。",
   ].join("\n");
 
@@ -1851,7 +1853,20 @@
         });
       });
     }
-    return copy;
+
+    const compact = (v) => {
+      if (Array.isArray(v)) return v.map(compact);
+      if (!v || typeof v !== "object") return v;
+      const out = {};
+      Object.keys(v).forEach((k) => {
+        if (k === "source" || k === "sources" || k === "source_files" || /^source_/.test(k) || /_source$/.test(k) ||
+            k === "formulas" || /^formula_/.test(k) || /_formula$/.test(k) ||
+            k === "openTime" || k === "closeTime") return;
+        out[k] = compact(v[k]);
+      });
+      return out;
+    };
+    return compact(copy);
   }
 
   function buildMessagesForTurn(question, factPack, historyTurns) {
