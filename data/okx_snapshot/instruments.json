@@ -11,8 +11,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "57.5",
-    "markTs": "1798895042173"
+    "markPx": "57.48",
+    "markTs": "1798895943785"
   },
   "DOGE-USDT-SWAP": {
     "instId": "DOGE-USDT-SWAP",
@@ -26,8 +26,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0437452",
-    "markTs": "1798895042173"
+    "markPx": "0.0436928",
+    "markTs": "1798895943785"
   },
   "BCH-USDT-SWAP": {
     "instId": "BCH-USDT-SWAP",
@@ -41,8 +41,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "177.1",
-    "markTs": "1798895042173"
+    "markPx": "176.8",
+    "markTs": "1798895943785"
   },
   "BTC-USDT-SWAP": {
     "instId": "BTC-USDT-SWAP",
@@ -56,8 +56,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "47006.97",
-    "markTs": "1798895042173"
+    "markPx": "47018.25",
+    "markTs": "1798895943785"
   },
   "ETH-USDT-SWAP": {
     "instId": "ETH-USDT-SWAP",
@@ -71,8 +71,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1527.42",
-    "markTs": "1798895042173"
+    "markPx": "1526.67",
+    "markTs": "1798895943785"
   },
   "LTC-USDT-SWAP": {
     "instId": "LTC-USDT-SWAP",
@@ -86,8 +86,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "38.6101",
-    "markTs": "1798895042173"
+    "markPx": "38.5777",
+    "markTs": "1798895943785"
   },
   "PEPE-USDT-SWAP": {
     "instId": "PEPE-USDT-SWAP",
@@ -101,8 +101,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.00000345",
-    "markTs": "1798895042173"
+    "markPx": "0.00000343",
+    "markTs": "1798895943785"
   },
   "XRP-USDT-SWAP": {
     "instId": "XRP-USDT-SWAP",
@@ -116,8 +116,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.7199",
-    "markTs": "1798895042173"
+    "markPx": "0.7203",
+    "markTs": "1798895943785"
   },
   "1INCH-USDT-SWAP": {
     "instId": "1INCH-USDT-SWAP",
@@ -132,7 +132,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.0473",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "2Z-USDT-SWAP": {
     "instId": "2Z-USDT-SWAP",
@@ -147,7 +147,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.0117",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "AAOI-USDT-SWAP": {
     "instId": "AAOI-USDT-SWAP",
@@ -161,8 +161,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "28.005",
-    "markTs": "1798895042173"
+    "markPx": "28.014",
+    "markTs": "1798895943785"
   },
   "AAVE-USDT-SWAP": {
     "instId": "AAVE-USDT-SWAP",
@@ -176,8 +176,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "97.78",
-    "markTs": "1798895042173"
+    "markPx": "97.97",
+    "markTs": "1798895943785"
   },
   "ACT-USDT-SWAP": {
     "instId": "ACT-USDT-SWAP",
@@ -192,7 +192,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.006737",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "ADA-USDT-SWAP": {
     "instId": "ADA-USDT-SWAP",
@@ -206,8 +206,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1181",
-    "markTs": "1798895042173"
+    "markPx": "0.1178",
+    "markTs": "1798895943785"
   },
   "ADBE-USDT-SWAP": {
     "instId": "ADBE-USDT-SWAP",
@@ -222,7 +222,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "201.2",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "ALGO-USDT-SWAP": {
     "instId": "ALGO-USDT-SWAP",
@@ -236,8 +236,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1074",
-    "markTs": "1798895042173"
+    "markPx": "0.106",
+    "markTs": "1798895943785"
   },
   "AMD-USDT-SWAP": {
     "instId": "AMD-USDT-SWAP",
@@ -251,8 +251,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "451",
-    "markTs": "1798895042173"
+    "markPx": "451.11",
+    "markTs": "1798895943785"
   },
   "ARB-USDT-SWAP": {
     "instId": "ARB-USDT-SWAP",
@@ -266,8 +266,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0862",
-    "markTs": "1798895042173"
+    "markPx": "0.0858",
+    "markTs": "1798895943785"
   },
   "ASML-USDT-SWAP": {
     "instId": "ASML-USDT-SWAP",
@@ -281,8 +281,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1329.5",
-    "markTs": "1798895042173"
+    "markPx": "1329.4",
+    "markTs": "1798895943785"
   },
   "ATOM-USDT-SWAP": {
     "instId": "ATOM-USDT-SWAP",
@@ -297,7 +297,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.893",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "AUCTION-USDT-SWAP": {
     "instId": "AUCTION-USDT-SWAP",
@@ -311,8 +311,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1.873",
-    "markTs": "1798895042173"
+    "markPx": "1.871",
+    "markTs": "1798895943785"
   },
   "AVAX-USDT-SWAP": {
     "instId": "AVAX-USDT-SWAP",
@@ -326,8 +326,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "5.262",
-    "markTs": "1798895042173"
+    "markPx": "5.258",
+    "markTs": "1798895943785"
   },
   "AXS-USDT-SWAP": {
     "instId": "AXS-USDT-SWAP",
@@ -341,8 +341,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.498",
-    "markTs": "1798895042173"
+    "markPx": "0.4985",
+    "markTs": "1798895943785"
   },
   "BNB-USDT-SWAP": {
     "instId": "BNB-USDT-SWAP",
@@ -356,8 +356,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "448.1",
-    "markTs": "1798895042173"
+    "markPx": "447.8",
+    "markTs": "1798895943785"
   },
   "BOME-USDT-SWAP": {
     "instId": "BOME-USDT-SWAP",
@@ -371,8 +371,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.000409",
-    "markTs": "1798895042173"
+    "markPx": "0.000408",
+    "markTs": "1798895943785"
   },
   "BZ-USDT-SWAP": {
     "instId": "BZ-USDT-SWAP",
@@ -386,8 +386,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "99.07",
-    "markTs": "1798895042173"
+    "markPx": "99.19",
+    "markTs": "1798895943785"
   },
   "CAP-USDT-SWAP": {
     "instId": "CAP-USDT-SWAP",
@@ -401,8 +401,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.08989",
-    "markTs": "1798895042173"
+    "markPx": "0.08973",
+    "markTs": "1798895943785"
   },
   "CATI-USDT-SWAP": {
     "instId": "CATI-USDT-SWAP",
@@ -417,7 +417,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.0331",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "CAT-USDT-SWAP": {
     "instId": "CAT-USDT-SWAP",
@@ -432,7 +432,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.000001111",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "CFX-USDT-SWAP": {
     "instId": "CFX-USDT-SWAP",
@@ -446,8 +446,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.02748",
-    "markTs": "1798895042173"
+    "markPx": "0.02746",
+    "markTs": "1798895943785"
   },
   "CHZ-USDT-SWAP": {
     "instId": "CHZ-USDT-SWAP",
@@ -462,7 +462,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.00598",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "COMP-USDT-SWAP": {
     "instId": "COMP-USDT-SWAP",
@@ -476,8 +476,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "9.97",
-    "markTs": "1798895042173"
+    "markPx": "9.95",
+    "markTs": "1798895943785"
   },
   "CRCL-USDT-SWAP": {
     "instId": "CRCL-USDT-SWAP",
@@ -491,8 +491,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "42.2",
-    "markTs": "1798895042173"
+    "markPx": "42.21",
+    "markTs": "1798895943785"
   },
   "CRO-USDT-SWAP": {
     "instId": "CRO-USDT-SWAP",
@@ -506,8 +506,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.03056",
-    "markTs": "1798895042173"
+    "markPx": "0.03055",
+    "markTs": "1798895943785"
   },
   "CRV-USDT-SWAP": {
     "instId": "CRV-USDT-SWAP",
@@ -521,8 +521,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1221",
-    "markTs": "1798895042173"
+    "markPx": "0.122",
+    "markTs": "1798895943785"
   },
   "CSOPSKHYNIX2L-USDT-SWAP": {
     "instId": "CSOPSKHYNIX2L-USDT-SWAP",
@@ -537,7 +537,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "1.43",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "CSOPSAMSUNG2L-USDT-SWAP": {
     "instId": "CSOPSAMSUNG2L-USDT-SWAP",
@@ -552,7 +552,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "3.39",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "DELL-USDT-SWAP": {
     "instId": "DELL-USDT-SWAP",
@@ -566,8 +566,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "343.5",
-    "markTs": "1798895042173"
+    "markPx": "343.9",
+    "markTs": "1798895943785"
   },
   "ENA-USDT-SWAP": {
     "instId": "ENA-USDT-SWAP",
@@ -581,8 +581,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1131",
-    "markTs": "1798895042173"
+    "markPx": "0.1126",
+    "markTs": "1798895943785"
   },
   "ETC-USDT-SWAP": {
     "instId": "ETC-USDT-SWAP",
@@ -596,8 +596,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "4.442",
-    "markTs": "1798895042173"
+    "markPx": "4.439",
+    "markTs": "1798895943785"
   },
   "ETHW-USDT-SWAP": {
     "instId": "ETHW-USDT-SWAP",
@@ -611,8 +611,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1202",
-    "markTs": "1798895042173"
+    "markPx": "0.1201",
+    "markTs": "1798895943785"
   },
   "ETHFI-USDT-SWAP": {
     "instId": "ETHFI-USDT-SWAP",
@@ -626,8 +626,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.2954",
-    "markTs": "1798895042173"
+    "markPx": "0.2946",
+    "markTs": "1798895943785"
   },
   "GOOGL-USDT-SWAP": {
     "instId": "GOOGL-USDT-SWAP",
@@ -641,8 +641,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "275.65",
-    "markTs": "1798895042173"
+    "markPx": "275.58",
+    "markTs": "1798895943785"
   },
   "GRASS-USDT-SWAP": {
     "instId": "GRASS-USDT-SWAP",
@@ -656,8 +656,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.3583",
-    "markTs": "1798895042173"
+    "markPx": "0.3565",
+    "markTs": "1798895943785"
   },
   "H-USDT-SWAP": {
     "instId": "H-USDT-SWAP",
@@ -671,8 +671,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.00391",
-    "markTs": "1798895042173"
+    "markPx": "0.00386",
+    "markTs": "1798895943785"
   },
   "HBAR-USDT-SWAP": {
     "instId": "HBAR-USDT-SWAP",
@@ -686,8 +686,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0411",
-    "markTs": "1798895042173"
+    "markPx": "0.041",
+    "markTs": "1798895943785"
   },
   "HIMS-USDT-SWAP": {
     "instId": "HIMS-USDT-SWAP",
@@ -702,7 +702,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "11.72",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "ICP-USDT-SWAP": {
     "instId": "ICP-USDT-SWAP",
@@ -716,8 +716,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1.314",
-    "markTs": "1798895042173"
+    "markPx": "1.311",
+    "markTs": "1798895943785"
   },
   "INJ-USDT-SWAP": {
     "instId": "INJ-USDT-SWAP",
@@ -731,8 +731,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "4.554",
-    "markTs": "1798895042173"
+    "markPx": "4.538",
+    "markTs": "1798895943785"
   },
   "IOTA-USDT-SWAP": {
     "instId": "IOTA-USDT-SWAP",
@@ -746,8 +746,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.02153",
-    "markTs": "1798895042173"
+    "markPx": "0.02151",
+    "markTs": "1798895943785"
   },
   "IRYS-USDT-SWAP": {
     "instId": "IRYS-USDT-SWAP",
@@ -761,8 +761,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.011792",
-    "markTs": "1798895042173"
+    "markPx": "0.011745",
+    "markTs": "1798895943785"
   },
   "IWM-USDT-SWAP": {
     "instId": "IWM-USDT-SWAP",
@@ -777,7 +777,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "123.9",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "JUP-USDT-SWAP": {
     "instId": "JUP-USDT-SWAP",
@@ -791,8 +791,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1795",
-    "markTs": "1798895042173"
+    "markPx": "0.1792",
+    "markTs": "1798895943785"
   },
   "KAITO-USDT-SWAP": {
     "instId": "KAITO-USDT-SWAP",
@@ -806,8 +806,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0997",
-    "markTs": "1798895042173"
+    "markPx": "0.0996",
+    "markTs": "1798895943785"
   },
   "KIOXIA-USDT-SWAP": {
     "instId": "KIOXIA-USDT-SWAP",
@@ -821,8 +821,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "53.29",
-    "markTs": "1798895042173"
+    "markPx": "53.33",
+    "markTs": "1798895943785"
   },
   "KSM-USDT-SWAP": {
     "instId": "KSM-USDT-SWAP",
@@ -836,8 +836,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1.911",
-    "markTs": "1798895042173"
+    "markPx": "1.913",
+    "markTs": "1798895943785"
   },
   "LINK-USDT-SWAP": {
     "instId": "LINK-USDT-SWAP",
@@ -851,8 +851,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "7.049",
-    "markTs": "1798895042173"
+    "markPx": "7.048",
+    "markTs": "1798895943785"
   },
   "LINEA-USDT-SWAP": {
     "instId": "LINEA-USDT-SWAP",
@@ -866,8 +866,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.001694",
-    "markTs": "1798895042173"
+    "markPx": "0.001689",
+    "markTs": "1798895943785"
   },
   "LPT-USDT-SWAP": {
     "instId": "LPT-USDT-SWAP",
@@ -882,7 +882,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.617",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "LQTY-USDT-SWAP": {
     "instId": "LQTY-USDT-SWAP",
@@ -896,8 +896,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.109",
-    "markTs": "1798895042173"
+    "markPx": "0.1093",
+    "markTs": "1798895943785"
   },
   "MAGIC-USDT-SWAP": {
     "instId": "MAGIC-USDT-SWAP",
@@ -911,8 +911,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.07246",
-    "markTs": "1798895042173"
+    "markPx": "0.07257",
+    "markTs": "1798895943785"
   },
   "MASK-USDT-SWAP": {
     "instId": "MASK-USDT-SWAP",
@@ -926,8 +926,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.2038",
-    "markTs": "1798895042173"
+    "markPx": "0.2035",
+    "markTs": "1798895943785"
   },
   "MET-USDT-SWAP": {
     "instId": "MET-USDT-SWAP",
@@ -941,8 +941,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1587",
-    "markTs": "1798895042173"
+    "markPx": "0.1588",
+    "markTs": "1798895943785"
   },
   "MINA-USDT-SWAP": {
     "instId": "MINA-USDT-SWAP",
@@ -956,8 +956,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.03711",
-    "markTs": "1798895042173"
+    "markPx": "0.0371",
+    "markTs": "1798895943785"
   },
   "MU-USDT-SWAP": {
     "instId": "MU-USDT-SWAP",
@@ -971,8 +971,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "657.15",
-    "markTs": "1798895042173"
+    "markPx": "657.52",
+    "markTs": "1798895943785"
   },
   "NEAR-USDT-SWAP": {
     "instId": "NEAR-USDT-SWAP",
@@ -986,8 +986,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "2.45",
-    "markTs": "1798895042173"
+    "markPx": "2.454",
+    "markTs": "1798895943785"
   },
   "NOT-USDT-SWAP": {
     "instId": "NOT-USDT-SWAP",
@@ -1001,8 +1001,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0002635",
-    "markTs": "1798895042173"
+    "markPx": "0.0002623",
+    "markTs": "1798895943785"
   },
   "OP-USDT-SWAP": {
     "instId": "OP-USDT-SWAP",
@@ -1016,8 +1016,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.05958",
-    "markTs": "1798895042173"
+    "markPx": "0.05954",
+    "markTs": "1798895943785"
   },
   "OPENAI-USDT-SWAP": {
     "instId": "OPENAI-USDT-SWAP",
@@ -1032,7 +1032,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "137.04",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "ORCL-USDT-SWAP": {
     "instId": "ORCL-USDT-SWAP",
@@ -1046,8 +1046,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "106.78",
-    "markTs": "1798895042173"
+    "markPx": "106.86",
+    "markTs": "1798895943785"
   },
   "PLTR-USDT-SWAP": {
     "instId": "PLTR-USDT-SWAP",
@@ -1061,8 +1061,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "205.2949",
-    "markTs": "1798895042173"
+    "markPx": "205.2999",
+    "markTs": "1798895943785"
   },
   "QTUM-USDT-SWAP": {
     "instId": "QTUM-USDT-SWAP",
@@ -1076,8 +1076,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.522",
-    "markTs": "1798895042173"
+    "markPx": "0.521",
+    "markTs": "1798895943785"
   },
   "SHIB-USDT-SWAP": {
     "instId": "SHIB-USDT-SWAP",
@@ -1092,7 +1092,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.0000029",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "SLX-USDT-SWAP": {
     "instId": "SLX-USDT-SWAP",
@@ -1106,8 +1106,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.02035",
-    "markTs": "1798895042173"
+    "markPx": "0.0203",
+    "markTs": "1798895943785"
   },
   "SPY-USDT-SWAP": {
     "instId": "SPY-USDT-SWAP",
@@ -1121,8 +1121,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "715.16",
-    "markTs": "1798895042173"
+    "markPx": "714.75",
+    "markTs": "1798895943785"
   },
   "SUSHI-USDT-SWAP": {
     "instId": "SUSHI-USDT-SWAP",
@@ -1136,8 +1136,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1228",
-    "markTs": "1798895042173"
+    "markPx": "0.1227",
+    "markTs": "1798895943785"
   },
   "GRAM-USDT-SWAP": {
     "instId": "GRAM-USDT-SWAP",
@@ -1151,8 +1151,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.6709",
-    "markTs": "1798895042173"
+    "markPx": "0.6724",
+    "markTs": "1798895943785"
   },
   "TRX-USDT-SWAP": {
     "instId": "TRX-USDT-SWAP",
@@ -1166,8 +1166,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.2836",
-    "markTs": "1798895042173"
+    "markPx": "0.2835",
+    "markTs": "1798895943785"
   },
   "TSLA-USDT-SWAP": {
     "instId": "TSLA-USDT-SWAP",
@@ -1181,8 +1181,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "386.51",
-    "markTs": "1798895042173"
+    "markPx": "386.72",
+    "markTs": "1798895943785"
   },
   "USDC-USDT-SWAP": {
     "instId": "USDC-USDT-SWAP",
@@ -1197,7 +1197,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.99116",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "XAU-USDT-SWAP": {
     "instId": "XAU-USDT-SWAP",
@@ -1212,7 +1212,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "3572.4",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "XLM-USDT-SWAP": {
     "instId": "XLM-USDT-SWAP",
@@ -1226,8 +1226,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.10273",
-    "markTs": "1798895042173"
+    "markPx": "0.10254",
+    "markTs": "1798895943785"
   },
   "XTZ-USDT-SWAP": {
     "instId": "XTZ-USDT-SWAP",
@@ -1241,8 +1241,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.1854",
-    "markTs": "1798895042173"
+    "markPx": "0.1862",
+    "markTs": "1798895943785"
   },
   "YB-USDT-SWAP": {
     "instId": "YB-USDT-SWAP",
@@ -1256,8 +1256,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0655",
-    "markTs": "1798895042173"
+    "markPx": "0.0657",
+    "markTs": "1798895943785"
   },
   "YFI-USDT-SWAP": {
     "instId": "YFI-USDT-SWAP",
@@ -1271,8 +1271,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "1376.4",
-    "markTs": "1798895042173"
+    "markPx": "1376.5",
+    "markTs": "1798895943785"
   },
   "ZBCN-USDT-SWAP": {
     "instId": "ZBCN-USDT-SWAP",
@@ -1286,8 +1286,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.0012907",
-    "markTs": "1798895042173"
+    "markPx": "0.0012872",
+    "markTs": "1798895943785"
   },
   "ZETA-USDT-SWAP": {
     "instId": "ZETA-USDT-SWAP",
@@ -1302,7 +1302,7 @@
     "quoteCcy": "",
     "settleCcy": "USDT",
     "markPx": "0.02128",
-    "markTs": "1798895042173"
+    "markTs": "1798895943785"
   },
   "ZIL-USDT-SWAP": {
     "instId": "ZIL-USDT-SWAP",
@@ -1316,8 +1316,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "0.000835",
-    "markTs": "1798895042173"
+    "markPx": "0.000858",
+    "markTs": "1798895943785"
   },
   "XAG-USDT-SWAP": {
     "instId": "XAG-USDT-SWAP",
@@ -1331,8 +1331,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "42.05",
-    "markTs": "1798895042173"
+    "markPx": "42.06",
+    "markTs": "1798895943785"
   },
   "HOOD-USDT-SWAP": {
     "instId": "HOOD-USDT-SWAP",
@@ -1346,8 +1346,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "67.54",
-    "markTs": "1798895042173"
+    "markPx": "67.56",
+    "markTs": "1798895943785"
   },
   "CRWV-USDT-SWAP": {
     "instId": "CRWV-USDT-SWAP",
@@ -1361,8 +1361,8 @@
     "baseCcy": "",
     "quoteCcy": "",
     "settleCcy": "USDT",
-    "markPx": "49.25",
-    "markTs": "1798895042173"
+    "markPx": "49.27",
+    "markTs": "1798895943785"
   },
   "OKB-USDT": {
     "instId": "OKB-USDT",
@@ -1376,8 +1376,8 @@
     "baseCcy": "OKB",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "86.13",
-    "tickerTs": "1798895041075"
+    "lastPx": "85.77",
+    "tickerTs": "1798895943662"
   },
   "BCH-USDT": {
     "instId": "BCH-USDT",
@@ -1391,8 +1391,8 @@
     "baseCcy": "BCH",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "177.26",
-    "tickerTs": "1798895041572"
+    "lastPx": "176.76",
+    "tickerTs": "1798895943065"
   },
   "BTC-USDT": {
     "instId": "BTC-USDT",
@@ -1406,8 +1406,8 @@
     "baseCcy": "BTC",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "47014.2",
-    "tickerTs": "1798895041126"
+    "lastPx": "47040.2",
+    "tickerTs": "1798895943270"
   },
   "ETH-USDT": {
     "instId": "ETH-USDT",
@@ -1421,8 +1421,8 @@
     "baseCcy": "ETH",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "1528.14",
-    "tickerTs": "1798895041477"
+    "lastPx": "1527.37",
+    "tickerTs": "1798895943629"
   },
   "PEPE-USDT": {
     "instId": "PEPE-USDT",
@@ -1436,8 +1436,8 @@
     "baseCcy": "PEPE",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "0.000003455",
-    "tickerTs": "1798895041268"
+    "lastPx": "0.000003435",
+    "tickerTs": "1798895943064"
   },
   "ACT-USDT": {
     "instId": "ACT-USDT",
@@ -1451,8 +1451,8 @@
     "baseCcy": "ACT",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "0.0068",
-    "tickerTs": "1798895041070"
+    "lastPx": "0.00673",
+    "tickerTs": "1798895943068"
   },
   "CAT-USDT": {
     "instId": "CAT-USDT",
@@ -1467,7 +1467,7 @@
     "quoteCcy": "USDT",
     "settleCcy": "",
     "lastPx": "0.000001112",
-    "tickerTs": "1798895041078"
+    "tickerTs": "1798895943070"
   },
   "HBAR-USDT": {
     "instId": "HBAR-USDT",
@@ -1481,8 +1481,8 @@
     "baseCcy": "HBAR",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "0.04113",
-    "tickerTs": "1798895041086"
+    "lastPx": "0.04109",
+    "tickerTs": "1798895943067"
   },
   "LQTY-USDT": {
     "instId": "LQTY-USDT",
@@ -1497,7 +1497,7 @@
     "quoteCcy": "USDT",
     "settleCcy": "",
     "lastPx": "0.1102",
-    "tickerTs": "1798895041070"
+    "tickerTs": "1798895943070"
   },
   "GRAM-USDT": {
     "instId": "GRAM-USDT",
@@ -1511,8 +1511,8 @@
     "baseCcy": "GRAM",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "0.671",
-    "tickerTs": "1798895041079"
+    "lastPx": "0.674",
+    "tickerTs": "1798895943069"
   },
   "XLM-USDT": {
     "instId": "XLM-USDT",
@@ -1526,7 +1526,7 @@
     "baseCcy": "XLM",
     "quoteCcy": "USDT",
     "settleCcy": "",
-    "lastPx": "0.10281",
-    "tickerTs": "1798895041076"
+    "lastPx": "0.10278",
+    "tickerTs": "1798895943068"
   }
 }
