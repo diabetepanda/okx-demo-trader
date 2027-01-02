@@ -1,41 +1,41 @@
 {
   "schema_version": 2,
-  "checked_at_ts": 1798889601508,
-  "checked_at_utc": "2027-01-02T11:33:21Z",
-  "checked_at_tpe": "2027-01-02 19:33:21 (台北時間)",
-  "snapshot_fetched_at_tpe": "2027-01-02 19:33:21 (台北時間)",
+  "checked_at_ts": 1798890503305,
+  "checked_at_utc": "2027-01-02T11:48:23Z",
+  "checked_at_tpe": "2027-01-02 19:48:23 (台北時間)",
+  "snapshot_fetched_at_tpe": "2027-01-02 19:48:23 (台北時間)",
   "status": "consistent",
   "status_label": "一致",
   "display_status_label": "已與 OKX 對帳一致",
   "inconsistency_count": 0,
   "total_items_count": 0,
   "okx_summary": {
-    "balance_u_time": 1798889628551,
-    "balance_u_time_tpe": "2027-01-02 19:33:48",
-    "total_eq_usd": 68242.7455092012,
-    "total_eq_usd_raw": "68242.7455092012",
-    "usdt_eq": 39765.91638329882,
+    "balance_u_time": 1798890531629,
+    "balance_u_time_tpe": "2027-01-02 19:48:51",
+    "total_eq_usd": 68228.779481774,
+    "total_eq_usd_raw": "68228.779481774",
+    "usdt_eq": 39753.04524929882,
     "usdt_cash_bal": 38077.81357712713,
-    "usdt_avail_bal": 23600.162780032155,
-    "usdt_avail_eq": 23600.16278003215,
-    "usdt_frozen_bal": 16165.753603266667,
-    "usdt_upl": 1688.1028061716881,
+    "usdt_avail_bal": 23586.897048032155,
+    "usdt_avail_eq": 23586.89704803215,
+    "usdt_frozen_bal": 16166.148201266667,
+    "usdt_upl": 1675.2316721716882,
     "open_positions_count": 36,
-    "open_positions_upl_sum": 1688.113641,
-    "open_positions_notional_usd": 49676.91,
+    "open_positions_upl_sum": 1675.263862,
+    "open_positions_notional_usd": 49678.08,
     "currencies": [
       {
         "ccy": "USDT",
-        "eq": 39765.91638329882,
-        "eq_raw": "39765.91638329882",
+        "eq": 39753.04524929882,
+        "eq_raw": "39753.04524929882",
         "cash_bal": 38077.81357712713,
         "cash_bal_raw": "38077.81357712713",
-        "avail_bal": 23600.162780032155,
-        "avail_bal_raw": "23600.162780032155",
-        "avail_eq": 23600.16278003215,
-        "frozen_bal": 16165.753603266667,
-        "eq_usd": 39716.60664698353,
-        "upl": 1688.1028061716881
+        "avail_bal": 23586.897048032155,
+        "avail_bal_raw": "23586.897048032155",
+        "avail_eq": 23586.89704803215,
+        "frozen_bal": 16166.148201266667,
+        "eq_usd": 39704.14900364218,
+        "upl": 1675.2316721716882
       },
       {
         "ccy": "OKB",
@@ -47,7 +47,7 @@
         "avail_bal_raw": "100",
         "avail_eq": 100.0,
         "frozen_bal": 0.0,
-        "eq_usd": 8724.6,
+        "eq_usd": 8716.1,
         "upl": 0.0
       },
       {
@@ -73,7 +73,7 @@
         "avail_bal_raw": "41497.000000377",
         "avail_eq": 41497.000000377,
         "frozen_bal": 0.0,
-        "eq_usd": 4265.0616600387475,
+        "eq_usd": 4268.796390038782,
         "upl": 0.0
       },
       {
@@ -86,7 +86,7 @@
         "avail_bal_raw": "6333.68653",
         "avail_eq": 6333.68653,
         "frozen_bal": 0.0,
-        "eq_usd": 4237.23628857,
+        "eq_usd": 4243.5699751,
         "upl": 0.0
       },
       {
@@ -99,7 +99,7 @@
         "avail_bal_raw": "102559.999999438",
         "avail_eq": 102559.999999438,
         "frozen_bal": 0.0,
-        "eq_usd": 4231.625599976812,
+        "eq_usd": 4228.548799976829,
         "upl": 0.0
       },
       {
@@ -125,7 +125,7 @@
         "avail_bal_raw": "0.000000638",
         "avail_eq": 6.38e-07,
         "frozen_bal": 0.0,
-        "eq_usd": 0.00097597412,
+        "eq_usd": 0.0009748321,
         "upl": 0.0
       },
       {
@@ -138,7 +138,7 @@
         "avail_bal_raw": "0.000001839",
         "avail_eq": 1.839e-06,
         "frozen_bal": 0.0,
-        "eq_usd": 0.00032594436,
+        "eq_usd": 0.00032645928,
         "upl": 0.0
       },
       {
@@ -151,7 +151,7 @@
         "avail_bal_raw": "2.037",
         "avail_eq": 2.037,
         "frozen_bal": 0.0,
-        "eq_usd": 7.0209279e-06,
+        "eq_usd": 7.0321314e-06,
         "upl": 0.0
       },
       {
@@ -240,7 +240,7 @@
     "swap_fills_count": 4391,
     "spot_fills_count": 847,
     "spot_realized_pnl_from_fills_usdt": -1770.981175,
-    "spot_unrealized_pnl_from_fills_usdt": -1900.729715,
+    "spot_unrealized_pnl_from_fills_usdt": -1874.228104,
     "combined_realized_swap_plus_spot_fills_usdt": -5467.16566,
     "spot_holdings_analysis": {
       "ACT": {
@@ -249,9 +249,9 @@
         "remaining_bought_qty": 729820.000684,
         "avg_cost_usdt": 0.007514998768861915,
         "remaining_cost_usdt": 5484.596407,
-        "last_px": 0.00678,
-        "market_value_usdt": 4948.179605,
-        "unrealized_pnl_usdt": -536.416802,
+        "last_px": 0.00683,
+        "market_value_usdt": 4984.670605,
+        "unrealized_pnl_usdt": -499.925802,
         "realized_pnl_usdt": -460.363414,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -262,9 +262,9 @@
         "remaining_bought_qty": 1.84e-06,
         "avg_cost_usdt": 177.44272539796168,
         "remaining_cost_usdt": 0.000326,
-        "last_px": 177.4,
-        "market_value_usdt": 0.000326,
-        "unrealized_pnl_usdt": -0.0,
+        "last_px": 177.72,
+        "market_value_usdt": 0.000327,
+        "unrealized_pnl_usdt": 1e-06,
         "realized_pnl_usdt": -300.714237,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -275,7 +275,7 @@
         "remaining_bought_qty": 0.0,
         "avg_cost_usdt": null,
         "remaining_cost_usdt": 0.0,
-        "last_px": 47194.0,
+        "last_px": 47145.4,
         "market_value_usdt": 0.0,
         "unrealized_pnl_usdt": null,
         "realized_pnl_usdt": 0.0,
@@ -301,8 +301,8 @@
         "remaining_bought_qty": 6.4e-07,
         "avg_cost_usdt": 1649.5150678592718,
         "remaining_cost_usdt": 0.001052,
-        "last_px": 1531.61,
-        "market_value_usdt": 0.000977,
+        "last_px": 1529.9,
+        "market_value_usdt": 0.000976,
         "unrealized_pnl_usdt": null,
         "realized_pnl_usdt": -152.010593,
         "grant_sold_qty": 1.0,
@@ -327,9 +327,9 @@
         "remaining_bought_qty": 102559.99999944,
         "avg_cost_usdt": 0.0458449543701001,
         "remaining_cost_usdt": 4701.85852,
-        "last_px": 0.04137,
-        "market_value_usdt": 4242.9072,
-        "unrealized_pnl_usdt": -458.95132,
+        "last_px": 0.04122,
+        "market_value_usdt": 4227.5232,
+        "unrealized_pnl_usdt": -474.33532,
         "realized_pnl_usdt": -81.160599,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -353,7 +353,7 @@
         "remaining_bought_qty": 2.03700006,
         "avg_cost_usdt": 3.8114720644544147e-06,
         "remaining_cost_usdt": 8e-06,
-        "last_px": 3.453e-06,
+        "last_px": 3.455e-06,
         "market_value_usdt": 7e-06,
         "unrealized_pnl_usdt": -1e-06,
         "realized_pnl_usdt": -804.028285,
@@ -366,9 +366,9 @@
         "remaining_bought_qty": 41497.00000038,
         "avg_cost_usdt": 0.11315544988827127,
         "remaining_cost_usdt": 4695.611704,
-        "last_px": 0.1029,
-        "market_value_usdt": 4270.0413,
-        "unrealized_pnl_usdt": -425.570404,
+        "last_px": 0.10303,
+        "market_value_usdt": 4275.43591,
+        "unrealized_pnl_usdt": -420.175794,
         "realized_pnl_usdt": -83.923517,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -452,8 +452,8 @@
     "usdt_bills_identity_diff": 0.0
   },
   "ledger_reference": {
-    "last_equity_usdt": 68242.745509,
-    "avail_bal_usdt": 23600.16278,
+    "last_equity_usdt": 68228.779482,
+    "avail_bal_usdt": 23586.897048,
     "v1_archived_realized_pnl_usdt": -1303.094327,
     "engine1_realized_pnl_usdt": -639.326846,
     "engine2_realized_pnl_usdt": -3639.600599,
@@ -470,8 +470,8 @@
     "swap_net_realized_pnl_usdt": -3696.184483,
     "combined_net_realized_pnl_usdt": -5467.165658,
     "closed_trades_fee_sum_usdt": -329.258875,
-    "last_unrealized_pnl_usdt": 1688.102806,
-    "spot_unrealized_pnl_usdt": -1900.729715,
+    "last_unrealized_pnl_usdt": 1675.231672,
+    "spot_unrealized_pnl_usdt": -1874.228104,
     "ledger_swap_positions_count": 36
   },
   "unreconcilable_items": [
