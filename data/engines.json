@@ -6,8 +6,8 @@
     "equity": 35395.1,
     "positions_desc": "19 多 / 15 空",
     "exposure_desc": "目標 1.0 倍（實際 0.84 倍）",
-    "realized_pnl": -633.65,
-    "unrealized_pnl": 40.36,
+    "realized_pnl": -639.33,
+    "unrealized_pnl": 80.21,
     "max_drawdown_pct": 2.01,
     "last_action_tpe": "2027-01-02 12:03 (台北)"
   },
@@ -17,9 +17,9 @@
     "allocation_pct": 50.0,
     "equity": 32643.43,
     "positions_desc": "0 現貨 / 5 套利",
-    "exposure_desc": "現貨 0.0% · 套利 58.6% · 現金 41.4%",
-    "realized_pnl": -2929.16,
-    "unrealized_pnl": -143.39,
+    "exposure_desc": "現貨 0.0% · 套利 60.9% · 現金 39.1%",
+    "realized_pnl": -3639.6,
+    "unrealized_pnl": -422.36,
     "max_drawdown_pct": 3.74,
     "last_action_tpe": "2027-01-02 12:03 (台北)"
   }

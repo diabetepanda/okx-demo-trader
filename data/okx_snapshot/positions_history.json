@@ -4750,5 +4750,32 @@
     "type": "1",
     "uTime": "1798862642510",
     "uly": "YFI-USDT"
+  },
+  {
+    "cTime": "1797998639654",
+    "ccy": "USDT",
+    "closeAvgPx": "0.5240214067278287",
+    "closeTotalPos": "654",
+    "direction": "long",
+    "fee": "-0.344701",
+    "fundingFee": "-1.3845659284186486",
+    "instId": "QTUM-USDT-SWAP",
+    "instType": "SWAP",
+    "lever": "3.0",
+    "liqPenalty": "0",
+    "mgnMode": "cross",
+    "nonSettleAvgPx": "",
+    "openAvgPx": "0.5800091743119267",
+    "openMaxPos": "654",
+    "pnl": "-36.616000000000092",
+    "pnlRatio": "-0.3032636855508354",
+    "posId": "4210955039751598082",
+    "posSide": "long",
+    "realizedPnl": "-38.3452669284187406",
+    "settledPnl": "",
+    "triggerPx": "",
+    "type": "2",
+    "uTime": "1798868685638",
+    "uly": "QTUM-USDT"
   }
 ]

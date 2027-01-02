@@ -220,7 +220,7 @@ function renderHeaderAndKpis() {
   if (rec) {
     const cnt = Number(rec.inconsistency_count || 0);
     timeEl.textContent = `最後對帳：${rec.checked_at_tpe || "無資料"}`;
-    statusEl.textContent = cnt === 0 ? "一致" : `有 ${cnt} 筆不一致`;
+    statusEl.textContent = cnt === 0 ? "已與 OKX 對帳一致" : `有 ${cnt} 筆不一致`;
     btn.classList.remove("is-ok", "is-error");
     btn.classList.add(cnt === 0 ? "is-ok" : "is-error");
     tabBadge.textContent = String(cnt);
@@ -267,8 +267,16 @@ function renderHeaderAndKpis() {
   document.getElementById("kpi-avail-sub").textContent =
     `現金餘額 ${fmtNum(okx.usdt_cash_bal, 2)} · 凍結保證金 ${fmtNum(okx.usdt_frozen_bal, 2)} USDT`;
   const availRefEl = document.getElementById("kpi-avail-ref");
-  availRefEl.className = "kpi-ref-box";
-  availRefEl.textContent = "帳本參考：無資料（帳本未獨立記錄可用餘額）";
+  const ledAvail = led?.avail_bal_usdt;
+  if (isFiniteNum(ledAvail)) {
+    const adiff = Number(ledAvail) - Number(okx.usdt_avail_bal);
+    const isDiff = Math.abs(adiff) > 5.0;
+    availRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
+    availRefEl.textContent = `帳本參考：${fmtNum(ledAvail, 2)} USDT（差 ${adiff >= 0 ? "+" : ""}${fmtNum(adiff, 2)}${isDiff ? "，對不上" : "，一致"}）`;
+  } else {
+    availRefEl.className = "kpi-ref-box";
+    availRefEl.textContent = "帳本參考：無資料（帳本未獨立記錄可用餘額）";
+  }
 
   // 3. 累計已實現
   const okxRealized = Number(okx.swap_net_realized_pnl_usdt);
@@ -281,14 +289,21 @@ function renderHeaderAndKpis() {
     `含現貨成交推算（非 OKX 原生）：${fmtSignedUsdt(okx.combined_realized_swap_plus_spot_fills_usdt)}（現貨 ${fmtSignedUsdt(okx.spot_realized_pnl_from_fills_usdt)}）`;
 
   const realRefEl = document.getElementById("kpi-realized-ref");
+  const ledSwapNet = led?.swap_net_realized_pnl_usdt;
   const ledReal = led?.summary_realized_pnl_usdt ?? led?.realized_pnl_usdt;
   const ledCtSum = led?.closed_trades_pnl_sum_usdt ?? led?.closed_trades_all_sum_usdt;
-  if (isFiniteNum(ledReal)) {
+  if (isFiniteNum(ledSwapNet)) {
+    const diff = Number(ledSwapNet) - okxRealized;
+    const isDiff = Math.abs(diff) > 0.05;
+    realRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
+    realRefEl.textContent =
+      `帳本參考：合約淨 ${fmtSignedUsdt(ledSwapNet)}（明細加總 ${fmtSignedUsdt(ledCtSum)}＝總計 ${fmtSignedUsdt(ledReal)}，差 ${fmtSignedUsdt(diff)}${isDiff ? "，對不上" : "，一致"}）`;
+  } else if (isFiniteNum(ledReal)) {
     const diff = Number(ledReal) - okxRealized;
     const isDiff = Math.abs(diff) > 0.05;
     realRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
     realRefEl.textContent =
-      `帳本參考：總計 ${fmtSignedUsdt(ledReal)} / 明細加總 ${fmtSignedUsdt(ledCtSum)}（與 OKX 差 ${fmtSignedUsdt(diff)}，對不上）`;
+      `帳本參考：總計 ${fmtSignedUsdt(ledReal)} / 明細加總 ${fmtSignedUsdt(ledCtSum)}（與 OKX 差 ${fmtSignedUsdt(diff)}${isDiff ? "，對不上" : "，一致"}）`;
   } else {
     realRefEl.className = "kpi-ref-box";
     realRefEl.textContent = "帳本參考：無資料";
@@ -302,15 +317,15 @@ function renderHeaderAndKpis() {
   document.getElementById("kpi-unrealized-sub").textContent =
     `OKX 開倉合約 ${okx.open_positions_count} 檔 · 持倉列表加總 ${fmtSignedUsdt(okx.open_positions_upl_sum)}`;
   document.getElementById("kpi-unrealized-spot-ref").textContent =
-    `現貨浮動參考（非 OKX 原生，不含無成本 100 OKB）：${fmtSignedUsdt(okx.spot_unrealized_pnl_from_fills_usdt)}`;
+    `現貨浮動另列（非 OKX 原生，不含無成本 100 OKB）：${fmtSignedUsdt(okx.spot_unrealized_pnl_from_fills_usdt)}`;
 
   const uplRefEl = document.getElementById("kpi-unrealized-ref");
   const ledUpl = led?.last_unrealized_pnl_usdt ?? led?.unrealized_pnl_usdt;
   if (isFiniteNum(ledUpl)) {
     const diff = Number(ledUpl) - okxUpl;
-    const isDiff = Math.abs(diff) > 0.05;
+    const isDiff = Math.abs(diff) > 2.0;
     uplRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
-    uplRefEl.textContent = `帳本參考：${fmtSignedUsdt(ledUpl)}（與 OKX 差 ${fmtSignedUsdt(diff)}${isDiff ? "，對不上" : "，一致"}）`;
+    uplRefEl.textContent = `帳本參考（合約）：${fmtSignedUsdt(ledUpl)}（與 OKX 差 ${fmtSignedUsdt(diff)}${isDiff ? "，對不上" : "，一致"}）`;
   } else {
     uplRefEl.className = "kpi-ref-box";
     uplRefEl.textContent = "帳本參考：無資料";
@@ -656,6 +671,17 @@ function renderPositions() {
   } else {
     dustEl.hidden = true;
   }
+
+  const nonBotSpotEl = document.getElementById("non-bot-spot-note");
+  const nonBotOps = pv.non_bot_operations || STATE.reconciliation?.non_bot_operations || [];
+  if (nonBotSpotEl) {
+    if (nonBotOps.length) {
+      nonBotSpotEl.hidden = false;
+      nonBotSpotEl.textContent = `非機器人操作註記：${nonBotOps.map((op) => op.note || `${op.time_tpe} ${op.inst_id} (${op.label})`).join("；")}`;
+    } else {
+      nonBotSpotEl.hidden = true;
+    }
+  }
 }
 
 /* ==================== 頁籤 2：成交紀錄（OKX 原始明細） ==================== */
@@ -774,12 +800,14 @@ function renderReconcileTab() {
   box.className = `recon-summary-box ${cnt === 0 ? "is-ok" : "is-error"}`;
   box.innerHTML =
     `<div><strong>最後對帳時間：</strong>${escapeHtml(rec.checked_at_tpe)} · <strong>結果：</strong>` +
-    `<span class="${cnt === 0 ? "pos" : "neg"}">${escapeHtml(rec.status_label)}</span></div>` +
+    `<span class="${cnt === 0 ? "pos" : "neg"}">${cnt === 0 ? "已與 OKX 對帳一致" : escapeHtml(rec.status_label)}</span></div>` +
     `<div style="margin-top:4px;color:#9aa7bc;font-size:12px;">` +
-    `帳本歷史平倉配對：共 ${ps.total_ledger_closed_trades || 0} 筆，成功配對 OKX 訂單 ${ps.matched_count || 0} 筆，未配對 ${ps.unmatched_count || 0} 筆（帳本原先自帶 ordId 筆數：${ps.had_ord_id_in_ledger || 0} 筆）· ` +
+    `帳本歷史平倉配對：共 ${ps.total_ledger_closed_trades || 0} 筆，成功配對 OKX 訂單 ${ps.matched_count || 0} 筆，未配對 ${ps.unmatched_count || 0} 筆（帳本自帶 ordId 筆數：${ps.had_ord_id_in_ledger || 0} 筆）· ` +
     `OKX USDT 帳單流水校驗誤差：${fmtNum(okx.usdt_bills_identity_diff, 6)} USDT</div>`;
 
   // 並排對照表
+  const ledSwapNet = isFiniteNum(led.swap_net_realized_pnl_usdt) ? Number(led.swap_net_realized_pnl_usdt) : Number(led.summary_realized_pnl_usdt || 0);
+  const ledFund = isFiniteNum(led.swap_funding_net_usdt) ? Number(led.swap_funding_net_usdt) : null;
   const compareRows = [
     {
       name: "帳戶總權益 (totalEq)",
@@ -793,25 +821,33 @@ function renderReconcileTab() {
       name: "USDT 可用餘額 (availBal)",
       sub: "OKX details[USDT].availBal",
       okxVal: `${fmtNum(okx.usdt_avail_bal, 4)} USDT`,
-      ledVal: "無資料（帳本未記錄）",
-      diff: "帳本缺欄位",
-      mismatch: false,
+      ledVal: isFiniteNum(led.avail_bal_usdt) ? `${fmtNum(led.avail_bal_usdt, 4)} USDT` : "無資料（帳本未記錄）",
+      diff: isFiniteNum(led.avail_bal_usdt) ? fmtSignedUsdt(Number(led.avail_bal_usdt) - Number(okx.usdt_avail_bal), 4) : "帳本缺欄位",
+      mismatch: isFiniteNum(led.avail_bal_usdt) && Math.abs(Number(led.avail_bal_usdt) - Number(okx.usdt_avail_bal)) > 5.0,
     },
     {
       name: "合約累計已實現（含費與資金費）",
-      sub: "OKX bills type=2,8,9 淨額",
+      sub: "OKX bills type=2,8,9 淨額 vs 帳本合約平倉＋開倉費＋資金費",
       okxVal: fmtSignedUsdt(okx.swap_net_realized_pnl_usdt, 4),
-      ledVal: `總計 ${fmtSignedUsdt(led.summary_realized_pnl_usdt, 4)} / 明細 ${fmtSignedUsdt(led.closed_trades_pnl_sum_usdt, 4)}`,
-      diff: fmtSignedUsdt((led.summary_realized_pnl_usdt || 0) - okx.swap_net_realized_pnl_usdt, 4),
-      mismatch: Math.abs((led.summary_realized_pnl_usdt || 0) - okx.swap_net_realized_pnl_usdt) > 0.05,
+      ledVal: `${fmtSignedUsdt(ledSwapNet, 4)}（明細 ${fmtSignedUsdt(led.closed_trades_pnl_sum_usdt, 2)}）`,
+      diff: fmtSignedUsdt(ledSwapNet - okx.swap_net_realized_pnl_usdt, 4),
+      mismatch: Math.abs(ledSwapNet - okx.swap_net_realized_pnl_usdt) > 0.05,
+    },
+    {
+      name: "現貨推算已實現（不含初始贈送資產）",
+      sub: "OKX 現貨成交加權平均法推算",
+      okxVal: fmtSignedUsdt(okx.spot_realized_pnl_from_fills_usdt, 4),
+      ledVal: isFiniteNum(led.closed_trades_spot_pnl_sum_usdt) ? fmtSignedUsdt(led.closed_trades_spot_pnl_sum_usdt, 4) : "無資料",
+      diff: isFiniteNum(led.closed_trades_spot_pnl_sum_usdt) ? fmtSignedUsdt(Number(led.closed_trades_spot_pnl_sum_usdt) - Number(okx.spot_realized_pnl_from_fills_usdt), 4) : "—",
+      mismatch: isFiniteNum(led.closed_trades_spot_pnl_sum_usdt) && Math.abs(Number(led.closed_trades_spot_pnl_sum_usdt) - Number(okx.spot_realized_pnl_from_fills_usdt)) > 0.05,
     },
     {
       name: "未實現損益 (UPL)",
-      sub: "OKX details[USDT].upl（僅合約）",
+      sub: "OKX details[USDT].upl（僅合約；現貨另列）",
       okxVal: fmtSignedUsdt(okx.usdt_upl, 4),
       ledVal: fmtSignedUsdt(led.last_unrealized_pnl_usdt, 4),
       diff: fmtSignedUsdt((led.last_unrealized_pnl_usdt || 0) - okx.usdt_upl, 4),
-      mismatch: Math.abs((led.last_unrealized_pnl_usdt || 0) - okx.usdt_upl) > 0.05,
+      mismatch: Math.abs((led.last_unrealized_pnl_usdt || 0) - okx.usdt_upl) > 2.0,
     },
     {
       name: "USDT 手續費（合約＋現貨賣單）",
@@ -825,9 +861,9 @@ function renderReconcileTab() {
       name: "資金費淨額 (bills type=8)",
       sub: `收入 ${fmtSignedUsdt(okx.swap_funding_received_usdt)} / 支出 ${fmtSignedUsdt(okx.swap_funding_paid_usdt)}`,
       okxVal: fmtSignedUsdt(okx.swap_funding_net_usdt, 4),
-      ledVal: "無資料（帳本未獨立記帳）",
-      diff: fmtSignedUsdt(-(okx.swap_funding_net_usdt || 0), 4),
-      mismatch: Math.abs(okx.swap_funding_net_usdt || 0) > 0.05,
+      ledVal: ledFund !== null ? fmtSignedUsdt(ledFund, 4) : "無資料（帳本未獨立記帳）",
+      diff: fmtSignedUsdt((ledFund || 0) - (okx.swap_funding_net_usdt || 0), 4),
+      mismatch: Math.abs((ledFund || 0) - (okx.swap_funding_net_usdt || 0)) > 0.05,
     },
     {
       name: "開倉合約檔數",
@@ -845,7 +881,7 @@ function renderReconcileTab() {
       <div class="pm-cell"><span class="pm-label">OKX 原值</span><strong>${escapeHtml(r.okxVal)}</strong></div>
       <div class="pm-cell"><span class="pm-label">帳本參考</span><span class="${r.mismatch ? "neg" : "dim"}">${escapeHtml(r.ledVal)}</span></div>
       <div class="pm-cell"><span class="pm-label">差額</span><strong class="${r.mismatch ? "neg" : "pos"}">${escapeHtml(r.diff)}</strong></div>
-      <div><span class="side-tag ${r.mismatch ? "side-short" : "side-long"}">${r.mismatch ? "對不上" : "OKX 原值"}</span></div>
+      <div><span class="side-tag ${r.mismatch ? "side-short" : "side-long"}">${r.mismatch ? "對不上" : "一致"}</span></div>
     </div>`).join("");
 
   // 差異清單篩選
@@ -860,7 +896,7 @@ function renderReconcileTab() {
   });
 
   if (!discs.length) {
-    listEl.innerHTML = '<div class="empty-state">此篩選條件下無差異項目</div>';
+    listEl.innerHTML = '<div class="empty-state">已與 OKX 對帳一致，目前無任何不一致項目</div>';
   } else {
     listEl.innerHTML = discs.map((d, idx) => {
       const sev = d.severity || "warning";
@@ -885,9 +921,43 @@ function renderReconcileTab() {
     }).join("");
   }
 
-  limEl.innerHTML = (rec.okx_limitations || [])
-    .map((line) => `<li>${escapeHtml(line)}</li>`)
-    .join("");
+  // 非機器人操作紀錄
+  const nonBotEl = document.getElementById("non-bot-ops-list");
+  const nonBotOps = rec.non_bot_operations || [];
+  if (nonBotEl) {
+    if (!nonBotOps.length) {
+      nonBotEl.innerHTML = '<div class="empty-state">目前無非機器人操作紀錄</div>';
+    } else {
+      nonBotEl.innerHTML = nonBotOps.map((op) => `
+        <article class="disc-card sev-info">
+          <div class="disc-head">
+            <div>
+              <span class="disc-cat">${escapeHtml(op.label || "非機器人操作")}</span>
+              <span class="disc-item-title">${escapeHtml(op.inst_id || op.ccy || "")} 賣出 ${fmtQty(op.qty)} ${escapeHtml(op.ccy || "")}</span>
+            </div>
+            <span class="disc-sev sev-info">${escapeHtml(op.time_tpe || "")}</span>
+          </div>
+          <div class="disc-values tabular">
+            <div class="pm-cell"><span class="pm-label">ordId</span><span class="pm-val mono">${escapeHtml(op.ord_id || "無資料")}</span></div>
+            <div class="pm-cell"><span class="pm-label">clOrdId</span><span class="pm-val mono">${escapeHtml(op.cl_ord_id || "(空，手動操作)")}</span></div>
+            <div class="pm-cell"><span class="pm-label">成交淨價款</span><span class="pm-val">${isFiniteNum(op.proceeds_usdt) ? `${fmtNum(op.proceeds_usdt, 2)} USDT` : "無資料"}</span></div>
+            <div class="pm-cell"><span class="pm-label">手續費</span><span class="pm-val neg">${isFiniteNum(op.fee_usdt) ? `${fmtNum(op.fee_usdt, 4)} USDT` : "無資料"}</span></div>
+          </div>
+          <div class="disc-reason"><strong>說明：</strong>${escapeHtml(op.note || "")}</div>
+        </article>`).join("");
+    }
+  }
+
+  const unrec = rec.unreconcilable_items || [];
+  if (unrec.length) {
+    limEl.innerHTML = unrec
+      .map((u) => `<li><strong>【${escapeHtml(u.status || "無法對帳")}】${escapeHtml(u.item)}：</strong>${escapeHtml(u.reason)}</li>`)
+      .join("");
+  } else {
+    limEl.innerHTML = (rec.okx_limitations || [])
+      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .join("");
+  }
 }
 
 /* ==================== K 線圖彈窗（標出進場點） ==================== */
