@@ -1,61 +1,28 @@
 "use strict";
 
-/* ==================== 小白名詞白話小抄 ==================== */
-const GLOSSARY_ENTRIES = [
-  {
-    key: "hedge_ls",
-    tag: "策略核心",
-    tagCls: "gtag-cyan",
-    term: "對沖／買強空弱",
-    desc: "同時買最強的幣、放空最弱的幣；大盤一起跌時，空單賺的錢能幫多單擋子彈，賺的是「強弱差距」而不是猜大盤漲跌。",
-  },
-  {
-    key: "carry",
-    tag: "穩健收息",
-    tagCls: "gtag-violet",
-    term: "套利領息（收息）",
-    desc: "同時買進現貨＋放空等值合約，幣價漲跌互相抵銷，專門穩穩領交易所每 8 小時發的利息。",
-  },
-  {
-    key: "short",
-    tag: "下跌獲利",
-    tagCls: "gtag-red",
-    term: "看跌放空",
-    desc: "覺得會跌就先借來賣、等跌低再買回，跌越多賺越多；系統全部自動掛停損保護，不會無限硬扛。",
-  },
-  {
-    key: "max_dd",
-    tag: "風險指標",
-    tagCls: "gtag-amber",
-    term: "最大回撤（最慘曾回吐）",
-    desc: "從帳戶賺最多的高點往下，最痛曾跌過幾 %；數字越小代表越抗跌、越睡得著。",
-  },
-  {
-    key: "realized_vs_unrealized",
-    tag: "損益分辨",
-    tagCls: "gtag-green",
-    term: "已落袋 vs 持倉浮動",
-    desc: "已落袋是「賣掉真正進口袋的錢」；持倉浮動是「手上還沒賣、隨市價跳動的帳面賺賠」。",
-  },
-];
-
-const GLOSSARY_MAP = Object.fromEntries(GLOSSARY_ENTRIES.map((g) => [g.key, g]));
-
 /* ==================== 全域狀態 ==================== */
 const STATE = {
   summary: null,
   equity: [],
-  engines: [],
-  positions: { engine1: [], engine2_spot: [], engine2_carry: [] },
-  trades: [],
-  unifiedHoldings: [],
-  btcCandles: null, // [{ ts, open, close, confirm }] ascending
-  chartRange: "all", // "7d" | "30d" | "all"
-  showBtcOverlay: true,
-  holdingsFilter: "all", // "all" | "long" | "short" | "carry"
-  holdingsSort: "pnl", // "pnl" | "pct" | "notional"
-  activeTab: "holdings", // "holdings" | "history" | "advanced"
-  expandedKeys: new Set(),
+  reconciliation: null,
+  positionsView: null,
+  rawFills: [],
+  parsedFills: [],
+  meta: null,
+  chartRange: "all",
+  activeTab: "positions",
+  posFilter: "all",
+  posSort: "notional",
+  posSearch: "",
+  fillsType: "all",
+  fillsSearch: "",
+  fillsPage: 1,
+  fillsPageSize: 50,
+  discCat: "all",
+  discSearch: "",
+  klineTarget: null,
+  klineBar: "4H",
+  klineCandles: [],
 };
 
 /* ==================== 工具函式 ==================== */
@@ -83,7 +50,7 @@ function isFiniteNum(v) {
 }
 
 function fmtNum(v, digits = 2) {
-  if (!isFiniteNum(v)) return "--";
+  if (!isFiniteNum(v)) return "無資料";
   return Number(v).toLocaleString("zh-TW", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -91,43 +58,52 @@ function fmtNum(v, digits = 2) {
 }
 
 function fmtSignedUsdt(v, digits = 2) {
-  if (!isFiniteNum(v)) return "--";
+  if (!isFiniteNum(v)) return "無資料";
   const n = Number(v);
   const sign = n > 0 ? "+" : "";
   return `${sign}${fmtNum(n, digits)} USDT`;
 }
 
-function fmtSignedDollar(v, digits = 0) {
-  if (!isFiniteNum(v)) return "--";
-  const n = Number(v);
-  const sign = n > 0 ? "+" : n < 0 ? "-" : "";
-  return `${sign}$${fmtNum(Math.abs(n), digits)}`;
-}
-
-function fmtSignedPct(v, digits = 2) {
-  if (!isFiniteNum(v)) return "--";
-  const n = Number(v);
-  const sign = n > 0 ? "+" : "";
-  return `${sign}${n.toFixed(digits)}%`;
-}
-
 function fmtPrice(v) {
-  if (!isFiniteNum(v)) return "--";
+  if (!isFiniteNum(v)) return "無資料";
   const n = Number(v);
   if (n === 0) return "0";
   const abs = Math.abs(n);
-  let decimals;
-  if (abs >= 1000) decimals = 2;
-  else if (abs >= 1) decimals = 4;
+  let d;
+  if (abs >= 1000) d = 2;
+  else if (abs >= 1) d = 4;
   else {
     const exp = Math.floor(Math.log10(abs));
-    decimals = Math.min(10, Math.max(4, 4 - 1 - exp));
+    d = Math.min(10, Math.max(4, 5 - exp));
   }
-  const fixed = n.toFixed(decimals);
+  const fixed = n.toFixed(d);
   return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
-function pnlClass(v) {
+function fmtQty(v) {
+  if (!isFiniteNum(v)) return "無資料";
+  const n = Number(v);
+  if (Math.abs(n) >= 1000) {
+    return n.toLocaleString("zh-TW", { maximumFractionDigits: 4 });
+  }
+  return n.toLocaleString("zh-TW", { maximumFractionDigits: 8 });
+}
+
+function fmtTaipeiMs(tsMs) {
+  if (!isFiniteNum(tsMs) || Number(tsMs) <= 0) return "無資料";
+  const d = new Date(Number(tsMs) + 8 * 3600 * 1000);
+  const pad = (x) => String(x).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}
+
+function fmtShortTaipeiMs(tsMs) {
+  if (!isFiniteNum(tsMs) || Number(tsMs) <= 0) return "-";
+  const d = new Date(Number(tsMs) + 8 * 3600 * 1000);
+  const pad = (x) => String(x).padStart(2, "0");
+  return `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+function pnlCls(v) {
   if (!isFiniteNum(v)) return "";
   const n = Number(v);
   if (n > 0) return "pos";
@@ -135,1752 +111,1283 @@ function pnlClass(v) {
   return "";
 }
 
-function shortDateFromTpe(tpeStr) {
-  if (!tpeStr) return "--";
-  const m = String(tpeStr).match(/^\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
-  return m ? `${m[1]}/${m[2]} ${m[3]}` : String(tpeStr).replace(/\s*\(台北時間\)/, "");
+function classifyClOrdId(clOrdId) {
+  const cid = String(clOrdId || "").trim();
+  if (!cid) return "系統／手動單";
+  if (cid.startsWith("E1")) return "引擎一（買強空弱）";
+  if (cid.startsWith("E2S")) return "引擎二（現貨 50 日均線）";
+  if (cid.startsWith("E2")) return "引擎二（期現套利）";
+  if (cid.startsWith("SL") || cid.startsWith("O")) return "條件停損單";
+  if (/^(S1|S2|L1|L2)/.test(cid)) return `V1 策略 (${cid.slice(0, 2)})`;
+  return cid;
 }
 
-function shortDateOnlyFromPt(pt) {
-  if (!pt) return "";
-  const full = pt.time_tpe || "";
-  const m = full.match(/^\d{4}-(\d{2})-(\d{2})/);
-  if (m) return `${m[1]}/${m[2]}`;
-  return pt.time_short_tpe || full;
+function showToast(msg) {
+  const el = document.getElementById("copy-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => {
+    el.hidden = true;
+  }, 1800);
 }
 
-function shortTimeLabel(pt, includeHour) {
-  if (!pt) return "";
-  if (includeHour) {
-    if (pt.time_short_tpe) return pt.time_short_tpe;
-    return shortDateFromTpe(pt.time_tpe);
-  }
-  return shortDateOnlyFromPt(pt);
-}
-
-function extractCoin(instId) {
-  if (!instId) return "--";
-  const raw = String(instId).split("/")[0].trim();
-  return raw.replace(/-USDT-SWAP$/i, "").replace(/-USDT$/i, "") || raw;
-}
-
-function plainSideInfo(side) {
-  if (side === "long" || side === "spot") {
-    return { label: "看漲買進", cls: "dir-long", filterKey: "long" };
-  }
-  if (side === "short") {
-    return { label: "看跌放空", cls: "dir-short", filterKey: "short" };
-  }
-  if (side === "carry") {
-    return { label: "收息套利", cls: "dir-carry", filterKey: "carry" };
-  }
-  return { label: side || "持倉", cls: "dir-long", filterKey: "long" };
-}
-
-function advDirHtml(side) {
-  if (side === "long") return '<span class="pos">做多</span>';
-  if (side === "short") return '<span class="neg">做空</span>';
-  if (side === "spot") return '<span class="accent">現貨多</span>';
-  if (side === "carry") return '<span class="purple">期現套利</span>';
-  return escapeHtml(side || "-");
-}
-
-/* ==================== OKX 公開比特幣日線擷取 ==================== */
-async function fetchOkxWithTimeout(url, timeoutMs = 6000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+async function copyText(text, label) {
   try {
-    const resp = await fetch(url, { signal: controller.signal });
-    if (!resp.ok) return null;
-    const json = await resp.json();
-    if (!json || json.code !== "0" || !Array.isArray(json.data)) return null;
-    return json.data;
+    await navigator.clipboard.writeText(text);
+    showToast(`已複製 ${label}：${text}`);
   } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
+    showToast(`${label}：${text}`);
   }
 }
 
-async function fetchBtcDailyCandles(startTs) {
-  if (!startTs) return null;
-  try {
-    const primary = await fetchOkxWithTimeout(
-      "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1D&limit=300",
-      6000
-    );
-    let rawRows = primary;
-    if (!rawRows || !rawRows.length) {
-      rawRows = await fetchOkxWithTimeout(
-        "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1D&limit=100",
-        6000
-      );
-    }
-    if (!rawRows || !rawRows.length) return null;
-
-    const byTs = new Map();
-    const ingest = (rows) => {
-      rows.forEach((r) => {
-        const ts = Number(r[0]);
-        const open = Number(r[1]);
-        const close = Number(r[4]);
-        const confirm = String(r[8] ?? "1");
-        if (Number.isFinite(ts) && Number.isFinite(open) && Number.isFinite(close) && open > 0 && close > 0) {
-          if (!byTs.has(ts)) byTs.set(ts, { ts, open, close, confirm });
-        }
-      });
-    };
-    ingest(rawRows);
-
-    // 若策略運行天數超過 300 天，往回補抓 history-candles（最多 4 頁）
-    for (let page = 0; page < 4; page++) {
-      const oldest = Math.min(...byTs.keys());
-      if (oldest <= startTs - 86400000) break;
-      const older = await fetchOkxWithTimeout(
-        `https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1D&after=${oldest}&limit=100`,
-        5000
-      );
-      if (!older || !older.length) break;
-      const prevSize = byTs.size;
-      ingest(older);
-      if (byTs.size === prevSize) break;
-    }
-
-    const sorted = Array.from(byTs.values()).sort((a, b) => a.ts - b.ts);
-    return sorted.length >= 2 ? sorted : null;
-  } catch {
-    return null;
-  }
-}
-
-function getBtcPriceAt(candles, ts) {
-  if (!candles || !candles.length || !Number.isFinite(ts)) return null;
-  const DAY = 86400000;
-  const first = candles[0];
-  const last = candles[candles.length - 1];
-
-  if (ts < first.ts - DAY) return null;
-  if (ts < first.ts) return first.open;
-  if (ts >= last.ts) return last.close;
-
-  // 二分搜尋對應的日線（OKX 1D 為 UTC+8 00:00 切日）
-  let lo = 0;
-  let hi = candles.length - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    const c = candles[mid];
-    if (ts >= c.ts && ts < c.ts + DAY) {
-      if (mid === candles.length - 1) return c.close;
-      const frac = Math.max(0, Math.min(1, (ts - c.ts) / DAY));
-      return c.open + (c.close - c.open) * frac;
-    }
-    if (ts < c.ts) hi = mid - 1;
-    else lo = mid + 1;
-  }
-
-  const idx = Math.max(0, Math.min(candles.length - 1, hi));
-  return candles[idx].close;
-}
-
-/* ==================== ① 頂部狀態列 ==================== */
-function renderTopbar(summary) {
-  const dot = document.getElementById("live-dot");
-  const statusEl = document.getElementById("live-status");
-  const updatedEl = document.getElementById("live-updated");
-  const simTag = document.getElementById("sim-tag");
-
-  if (!summary) {
-    dot.className = "live-dot warn";
-    statusEl.textContent = "等待資料";
-    updatedEl.textContent = "--";
-    return;
-  }
-
-  updatedEl.textContent = `更新 ${shortDateFromTpe(summary.last_updated_tpe)}`;
-
-  if (summary.close_all) {
-    dot.className = "live-dot err";
-    statusEl.textContent = "緊急全平中";
-    simTag.textContent = "風控保護啟動";
-    return;
-  }
-  if (summary.paused) {
-    dot.className = "live-dot warn";
-    statusEl.textContent = "已暫停新進場";
-    simTag.textContent = "模擬資金即時驗證";
-    return;
-  }
-
-  let ts = Number(summary.last_updated_ts || 0);
-  if (!ts && summary.last_updated_tpe) {
-    const clean = summary.last_updated_tpe.replace(" (台北時間)", "").replace(" ", "T") + "+08:00";
-    const parsed = Date.parse(clean);
-    if (!Number.isNaN(parsed)) ts = parsed;
-  }
-
-  if (!ts) {
-    dot.className = "live-dot warn";
-    statusEl.textContent = "狀態檢查中";
-  } else {
-    const ageMin = (Date.now() - ts) / 60000;
-    if (ageMin <= 330) {
-      dot.className = "live-dot ok";
-      statusEl.textContent = "全自動運行中";
-    } else if (ageMin <= 600) {
-      dot.className = "live-dot warn";
-      statusEl.textContent = "更新稍有延遲";
+/* ==================== 轉換原始 OKX Fills ==================== */
+function parseRawFills(rawFills) {
+  if (!Array.isArray(rawFills)) return [];
+  const rows = rawFills.map((f) => {
+    const instType = String(f.instType || "");
+    const side = String(f.side || "");
+    const posSide = String(f.posSide || "");
+    const ts = Number(f.fillTime || f.ts || 0);
+    let action = "";
+    let isClose = false;
+    let fillPnl = null;
+    if (instType === "SWAP") {
+      if (posSide === "long" && side === "buy") {
+        action = "開多";
+      } else if (posSide === "long" && side === "sell") {
+        action = "平多";
+        isClose = true;
+      } else if (posSide === "short" && side === "sell") {
+        action = "開空";
+      } else if (posSide === "short" && side === "buy") {
+        action = "平空";
+        isClose = true;
+      } else {
+        action = `${side}/${posSide}`;
+        isClose = Number(f.fillPnl || 0) !== 0;
+      }
+      fillPnl = isFiniteNum(f.fillPnl) ? Number(f.fillPnl) : 0;
     } else {
-      dot.className = "live-dot err";
-      statusEl.textContent = "排程暫時停止";
+      action = side === "buy" ? "現貨買進" : "現貨賣出";
+      isClose = side === "sell";
+      fillPnl = null; // OKX 現貨 fills 不提供已實現損益（一律 0）
     }
-  }
-
-  simTag.textContent = summary.dry_run ? "模擬試跑驗證" : "模擬資金即時驗證";
-}
-
-/* ==================== ② 首屏 Hero 績效總覽區 ==================== */
-function renderHero(summary, equity) {
-  if (!summary) return;
-
-  const retPct = Number(summary.total_return_pct ?? 0);
-  const totalPnl = Number(summary.total_pnl_usdt ?? 0);
-
-  // 主數字維持累計總賺賠；報酬率改列更正後數字
-  const pnlEl = document.getElementById("hero-total-pnl");
-  pnlEl.textContent = fmtSignedUsdt(totalPnl, 2);
-  pnlEl.className = `hero-return-value tabular ${pnlClass(totalPnl)}`;
-
-  const retEl = document.getElementById("hero-return");
-  retEl.textContent = fmtSignedPct(retPct, 2);
-  retEl.className = `hero-pnl-value tabular ${pnlClass(retPct)}`;
-
-  // 已運行天數
-  const daysPill = document.getElementById("running-days-pill");
-  if (equity && equity.length >= 2) {
-    const startTs = Number(equity[0].ts || 0);
-    const endTs = Number(equity[equity.length - 1].ts || 0);
-    if (startTs > 0 && endTs >= startTs) {
-      const days = Math.max(1, Math.round((endTs - startTs) / 86400000));
-      daysPill.textContent = `已連續運行 ${days} 天`;
-      daysPill.style.display = "inline-flex";
-    }
-  }
-
-  // 「如果一開始放 $10,000」白話換算卡
-  const end10k = 10000 * (1 + retPct / 100);
-  const diff10k = end10k - 10000;
-  const val10kEl = document.getElementById("sim-10k-value");
-  const diff10kEl = document.getElementById("sim-10k-diff");
-  const desc10kEl = document.getElementById("sim-10k-desc");
-
-  val10kEl.textContent = `$${fmtNum(end10k, 0)}`;
-  diff10kEl.textContent = fmtSignedDollar(diff10k, 0);
-  diff10kEl.className = `sim-10k-chip tabular ${pnlClass(diff10k)}`;
-  desc10kEl.textContent = `當初投入 $10,000，現在變成 $${fmtNum(end10k, 0)}（${fmtSignedDollar(diff10k, 0)}）`;
-
-  // 4 個白話體檢卡
-  const maxDd = Math.abs(Number(summary.max_drawdown_pct ?? 0));
-  const ddEl = document.getElementById("metric-max-dd");
-  ddEl.textContent = maxDd > 0 ? `-${fmtNum(maxDd, 2)}%` : "0.00%";
-  document.getElementById("metric-max-dd-sub").textContent = `從高點往下最多只跌過 ${fmtNum(maxDd, 2)}%`;
-
-  document.getElementById("metric-equity").textContent = `${fmtNum(summary.total_equity_usdt, 2)} USDT`;
-
-  const realEl = document.getElementById("metric-realized");
-  realEl.textContent = fmtSignedUsdt(summary.realized_pnl_usdt, 2);
-  realEl.className = `metric-value tabular ${pnlClass(summary.realized_pnl_usdt)}`;
-
-  const unrealEl = document.getElementById("metric-unrealized");
-  unrealEl.textContent = fmtSignedUsdt(summary.unrealized_pnl_usdt, 2);
-  unrealEl.className = `metric-value tabular ${pnlClass(summary.unrealized_pnl_usdt)}`;
-}
-
-function renderBtcComparisonBadge() {
-  const badge = document.getElementById("btc-compare-badge");
-  const toggleBtn = document.getElementById("btc-toggle-btn");
-  const candles = STATE.btcCandles;
-  const equity = STATE.equity;
-  const summary = STATE.summary;
-
-  if (!candles || !equity || equity.length < 2 || !summary) {
-    badge.style.display = "none";
-    toggleBtn.style.display = "none";
-    return;
-  }
-
-  const startTs = Number(equity[0].ts || 0);
-  const endTs = Number(equity[equity.length - 1].ts || 0);
-  const btcStart = getBtcPriceAt(candles, startTs);
-  const btcEnd = getBtcPriceAt(candles, endTs);
-
-  if (!btcStart || !btcEnd || btcStart <= 0) {
-    badge.style.display = "none";
-    toggleBtn.style.display = "none";
-    return;
-  }
-
-  const btcRet = ((btcEnd - btcStart) / btcStart) * 100;
-  const stratRet = Number(summary.total_return_pct ?? 0);
-  const diff = stratRet - btcRet;
-
-  const btcRetEl = document.getElementById("btc-period-ret");
-  btcRetEl.textContent = fmtSignedPct(btcRet, 1);
-  btcRetEl.className = `tabular ${pnlClass(btcRet)}`;
-
-  const diffLabelEl = document.getElementById("btc-diff-label");
-  const diffValEl = document.getElementById("btc-diff-val");
-  diffLabelEl.textContent = diff >= 0 ? "本策略領先" : "本策略落後";
-  diffValEl.textContent = fmtSignedPct(diff, 1);
-  diffValEl.className = `tabular ${diff >= 0 ? "pos" : "neg"}`;
-
-  badge.style.display = "inline-flex";
-  toggleBtn.style.display = "inline-flex";
-}
-
-/* ==================== ③ 乾淨高顏值績效走勢圖 ==================== */
-function getTwrPctFromPoint(pt, firstBase) {
-  if (isFiniteNum(pt.twr_pct)) return Number(pt.twr_pct);
-  const adj = Number(pt.adjusted_equity ?? pt.equity ?? firstBase);
-  return firstBase > 0 ? ((adj - firstBase) / firstBase) * 100 : 0;
-}
-
-function sliceEquityByRange(points, range) {
-  if (!points || !points.length) return [];
-  if (range === "all") return points;
-  const lastTs = Number(points[points.length - 1].ts || 0);
-  const days = range === "7d" ? 7 : 30;
-  const cutoff = lastTs - days * 86400000;
-  let startIdx = points.findIndex((p) => Number(p.ts || 0) >= cutoff);
-  if (startIdx < 0) startIdx = 0;
-  if (startIdx > 0) startIdx -= 1; // 包含區間起點前一筆，讓曲線從左邊緣順接
-  const sliced = points.slice(startIdx);
-  return sliced.length >= 2 ? sliced : points;
-}
-
-function downsampleSeries(arr, maxPoints = 260) {
-  if (arr.length <= maxPoints) return arr;
-  const result = [arr[0]];
-  const step = (arr.length - 2) / (maxPoints - 2);
-  for (let i = 1; i < maxPoints - 1; i++) {
-    const idx = Math.round(i * step);
-    result.push(arr[idx]);
-  }
-  result.push(arr[arr.length - 1]);
-  return result;
-}
-
-function chooseTickIndices(count, maxTicks = 5) {
-  if (count <= 1) return [0];
-  if (count <= maxTicks) return Array.from({ length: count }, (_, i) => i);
-  const out = [];
-  for (let i = 0; i < maxTicks; i++) {
-    out.push(Math.round((i * (count - 1)) / (maxTicks - 1)));
-  }
-  return Array.from(new Set(out));
-}
-
-function attachChartInteraction(canvas, tooltipEl, coords, formatTooltipHtml, redrawFn) {
-  if (!canvas || !tooltipEl) return;
-
-  function showAt(clientX) {
-    if (!coords.length) return;
-    const rect = canvas.getBoundingClientRect();
-    const relX = clientX - rect.left;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < coords.length; i++) {
-      const d = Math.abs(coords[i].x - relX);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
-      }
-    }
-    const chosen = coords[bestIdx];
-    redrawFn(bestIdx);
-    tooltipEl.innerHTML = formatTooltipHtml(chosen, bestIdx);
-    tooltipEl.style.display = "block";
-
-    const tipW = tooltipEl.offsetWidth || 190;
-    const tipH = tooltipEl.offsetHeight || 72;
-    let left = chosen.x + 14;
-    if (left + tipW > rect.width - 8) left = chosen.x - tipW - 14;
-    if (left < 8) left = 8;
-    let top = chosen.y - tipH - 12;
-    if (top < 8) top = chosen.y + 14;
-    if (top + tipH > rect.height - 8) top = Math.max(8, rect.height - tipH - 8);
-    tooltipEl.style.left = `${left}px`;
-    tooltipEl.style.top = `${top}px`;
-  }
-
-  function hide() {
-    tooltipEl.style.display = "none";
-    redrawFn(null);
-  }
-
-  canvas.onmousemove = (e) => showAt(e.clientX);
-  canvas.onmouseleave = hide;
-  canvas.ontouchstart = (e) => {
-    if (e.touches && e.touches[0]) showAt(e.touches[0].clientX);
-  };
-  canvas.ontouchmove = (e) => {
-    if (e.touches && e.touches[0]) showAt(e.touches[0].clientX);
-  };
-  canvas.ontouchend = hide;
-}
-
-function drawMainPerformanceChart() {
-  const canvas = document.getElementById("perf-canvas");
-  const tooltip = document.getElementById("perf-tooltip");
-  const statEl = document.getElementById("chart-period-stat");
-  const keyWrap = document.getElementById("chart-minimal-key");
-  const keyMain = document.getElementById("key-line-main");
-  if (!canvas || !canvas.parentElement) return;
-
-  const fullPoints = STATE.equity || [];
-  const slicedRaw = sliceEquityByRange(fullPoints, STATE.chartRange);
-  const sampled = downsampleSeries(slicedRaw, 260);
-
-  const dpr = window.devicePixelRatio || 1;
-  const width = canvas.parentElement.clientWidth || 800;
-  const isMobile = width < 520;
-  const height = isMobile ? 245 : 295;
-  const padL = isMobile ? 48 : 58;
-  const padR = 16;
-  const padT = 18;
-  const padB = 30;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
-
-  if (!sampled.length) {
-    const ctx = canvas.getContext("2d");
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "14px sans-serif";
-    ctx.fillText("尚無走勢資料", 20, height / 2);
-    statEl.textContent = "尚無資料";
-    return;
-  }
-
-  const firstBase = Number(fullPoints[0].adjusted_equity ?? fullPoints[0].equity ?? 1);
-  const startTwr = getTwrPctFromPoint(sampled[0], firstBase);
-  const isRebased = STATE.chartRange !== "all";
-
-  // 策略數值：全部看真實累計報酬，7天／30天以視窗起點為 0% 重設，方便與同期比特幣公平對比
-  const stratVals = sampled.map((pt) => {
-    const cumTwr = getTwrPctFromPoint(pt, firstBase);
-    if (!isRebased) return cumTwr;
-    const baseFactor = 1 + startTwr / 100;
-    const currFactor = 1 + cumTwr / 100;
-    return baseFactor > 0 ? ((currFactor / baseFactor) - 1) * 100 : cumTwr - startTwr;
+    return {
+      ordId: String(f.ordId || ""),
+      tradeId: String(f.tradeId || ""),
+      billId: String(f.billId || ""),
+      clOrdId: String(f.clOrdId || ""),
+      instId: String(f.instId || ""),
+      instType,
+      side,
+      posSide,
+      action,
+      isClose,
+      fillPx: String(f.fillPx || ""),
+      fillSz: String(f.fillSz || ""),
+      fee: String(f.fee || ""),
+      feeCcy: String(f.feeCcy || ""),
+      fillPnl,
+      ts,
+      timeTpe: fmtTaipeiMs(ts),
+      strategy: classifyClOrdId(f.clOrdId),
+    };
   });
-
-  // 同期比特幣疊加序列
-  let btcVals = null;
-  if (STATE.showBtcOverlay && STATE.btcCandles) {
-    const btcBase = getBtcPriceAt(STATE.btcCandles, Number(sampled[0].ts || 0));
-    if (btcBase && btcBase > 0) {
-      const candidate = sampled.map((pt) => {
-        const px = getBtcPriceAt(STATE.btcCandles, Number(pt.ts || 0));
-        return px && px > 0 ? ((px - btcBase) / btcBase) * 100 : null;
-      });
-      if (candidate.every((v) => v !== null)) {
-        btcVals = candidate;
-      }
-    }
-  }
-
-  const endVal = stratVals[stratVals.length - 1];
-  const isPositive = endVal >= 0;
-  const lineColor = isPositive ? "#00c896" : "#ff5263";
-
-  const rangeLabel = STATE.chartRange === "7d" ? "近 7 天" : STATE.chartRange === "30d" ? "近 30 天" : "全部累計";
-  statEl.innerHTML = `${rangeLabel} <strong class="${pnlClass(endVal)}">${fmtSignedPct(endVal, 2)}</strong>`;
-
-  if (btcVals) {
-    keyWrap.style.display = "flex";
-    keyMain.className = `key-line-main ${isPositive ? "" : "neg"}`;
-  } else {
-    keyWrap.style.display = "none";
-  }
-
-  const allVals = btcVals ? stratVals.concat(btcVals, [0]) : stratVals.concat([0]);
-  let minV = Math.min(...allVals);
-  let maxV = Math.max(...allVals);
-  const span = maxV - minV;
-  if (span < 1) {
-    minV -= 1;
-    maxV += 1;
-  } else {
-    const pad = span * 0.14;
-    minV -= pad;
-    maxV += pad;
-  }
-
-  const coords = sampled.map((pt, idx) => {
-    const x = sampled.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (sampled.length - 1);
-    const val = stratVals[idx];
-    const y = padT + plotH * (1 - (val - minV) / (maxV - minV));
-    const btcVal = btcVals ? btcVals[idx] : null;
-    const btcY = btcVal !== null ? padT + plotH * (1 - (btcVal - minV) / (maxV - minV)) : null;
-    const cumTwr = getTwrPctFromPoint(pt, firstBase);
-    return { x, y, val, btcVal, btcY, cumTwr, pt };
-  });
-
-  const zeroY = padT + plotH * (1 - (0 - minV) / (maxV - minV));
-
-  function render(highlightIdx) {
-    const ctx = canvas.getContext("2d");
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
-
-    // 柔和水平格線與 Y 軸刻度
-    const yTicks = 4;
-    ctx.font = isMobile ? "10px Inter, sans-serif" : "11px Inter, sans-serif";
-    for (let i = 0; i <= yTicks; i++) {
-      const y = padT + (plotH * i) / yTicks;
-      const val = maxV - ((maxV - minV) * i) / yTicks;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(width - padR, y);
-      ctx.stroke();
-
-      const digits = Math.abs(maxV - minV) <= 6 ? 1 : 0;
-      const sign = val > 0 ? "+" : "";
-      ctx.fillStyle = "#64748b";
-      ctx.textAlign = "right";
-      ctx.fillText(`${sign}${val.toFixed(digits)}%`, padL - 8, y + 3.5);
-    }
-    ctx.textAlign = "left";
-
-    // 0% 基準線
-    if (zeroY >= padT && zeroY <= padT + plotH) {
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, zeroY);
-      ctx.lineTo(width - padR, zeroY);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 同期比特幣細灰虛線
-    if (btcVals && coords.length > 1) {
-      ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
-      ctx.lineWidth = 1.6;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      coords.forEach((c, i) => {
-        if (i === 0) ctx.moveTo(c.x, c.btcY);
-        else ctx.lineTo(c.x, c.btcY);
-      });
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 策略平滑漸層面積填充
-    if (coords.length > 1) {
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      if (isPositive) {
-        grad.addColorStop(0, "rgba(0, 200, 150, 0.24)");
-        grad.addColorStop(1, "rgba(0, 200, 150, 0.0)");
-      } else {
-        grad.addColorStop(0, "rgba(255, 82, 99, 0.22)");
-        grad.addColorStop(1, "rgba(255, 82, 99, 0.0)");
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(coords[0].x, padT + plotH);
-      coords.forEach((c) => ctx.lineTo(c.x, c.y));
-      ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // 策略主線
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 2.4;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      coords.forEach((c, i) => {
-        if (i === 0) ctx.moveTo(c.x, c.y);
-        else ctx.lineTo(c.x, c.y);
-      });
-      ctx.stroke();
-
-      // 最新末端發光點
-      const last = coords[coords.length - 1];
-      ctx.fillStyle = isPositive ? "rgba(0, 200, 150, 0.25)" : "rgba(255, 82, 99, 0.25)";
-      ctx.beginPath();
-      ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = lineColor;
-      ctx.beginPath();
-      ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // X 軸時間刻度
-    const includeHour = STATE.chartRange === "7d";
-    const tickIndices = chooseTickIndices(coords.length, isMobile ? 4 : 6);
-    ctx.fillStyle = "#64748b";
-    ctx.font = isMobile ? "10px Inter, sans-serif" : "11px Inter, sans-serif";
-    let lastRight = -Infinity;
-    tickIndices.forEach((idx, posIdx) => {
-      const label = shortTimeLabel(coords[idx].pt, includeHour);
-      const tw = ctx.measureText(label).width;
-      let tx = coords[idx].x - tw / 2;
-      if (posIdx === 0) tx = Math.max(padL, coords[idx].x);
-      if (posIdx === tickIndices.length - 1) tx = Math.min(width - padR - tw, coords[idx].x - tw);
-      if (tx >= lastRight + 10) {
-        ctx.fillText(label, tx, height - 8);
-        lastRight = tx + tw;
-      }
-    });
-
-    // 懸停十字準線
-    if (highlightIdx !== null && coords[highlightIdx]) {
-      const c = coords[highlightIdx];
-      ctx.save();
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = "rgba(243, 246, 250, 0.28)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(c.x, padT);
-      ctx.lineTo(c.x, padT + plotH);
-      ctx.stroke();
-      ctx.restore();
-
-      if (c.btcY !== null) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.strokeStyle = "#080b10";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(c.x, c.btcY, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = lineColor;
-      ctx.strokeStyle = "#080b10";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-
-  render(null);
-  attachChartInteraction(
-    canvas,
-    tooltip,
-    coords,
-    (c) => {
-      const periodRow = isRebased
-        ? `<div class="tt-row"><span class="tt-label">${rangeLabel}報酬</span><strong class="tabular ${pnlClass(c.val)}">${fmtSignedPct(c.val, 2)}</strong></div>`
-        : "";
-      const btcRow = c.btcVal !== null
-        ? `<div class="tt-row"><span class="tt-label">同期比特幣</span><strong class="tabular ${pnlClass(c.btcVal)}">${fmtSignedPct(c.btcVal, 2)}</strong></div>`
-        : "";
-      return `
-        <div class="tt-date tabular">${escapeHtml(c.pt.time_tpe || "--")}（台北）</div>
-        ${periodRow}
-        <div class="tt-row"><span class="tt-label">累計報酬率</span><strong class="tabular ${pnlClass(c.cumTwr)}">${fmtSignedPct(c.cumTwr, 2)}</strong></div>
-        <div class="tt-row"><span class="tt-label">帳戶總值</span><strong class="tabular">${fmtNum(c.pt.equity, 2)} USDT</strong></div>
-        ${btcRow}
-      `;
-    },
-    render
-  );
-}
-
-/* ==================== ④ 兩張白話策略概念卡 ==================== */
-function renderConceptCards(summary) {
-  if (!summary) return;
-
-  const e1 = summary.engine1 || {};
-  const longCnt = Number(e1.long_count ?? 0);
-  const shortCnt = Number(e1.short_count ?? 0);
-  const e1TotalPnl = Number(e1.realized_pnl_usdt ?? 0) + Number(e1.unrealized_pnl_usdt ?? 0);
-
-  document.getElementById("c1-counts").innerHTML =
-    `<span class="pos">${longCnt} 筆看漲</span> ／ <span class="neg">${shortCnt} 筆看跌</span>`;
-  const c1PnlEl = document.getElementById("c1-pnl");
-  c1PnlEl.textContent = fmtSignedUsdt(e1TotalPnl, 2);
-  c1PnlEl.className = `concept-live-val tabular ${pnlClass(e1TotalPnl)}`;
-
-  const e2 = summary.engine2 || {};
-  const spotPct = Math.max(0, Math.min(100, Number(e2.spot_pct ?? 0)));
-  const carryPct = Math.max(0, Math.min(100, Number(e2.carry_pct ?? 0)));
-  const cashPct = Math.max(0, Math.min(100, Number(e2.cash_pct ?? Math.max(0, 100 - spotPct - carryPct))));
-
-  document.getElementById("c2-bar-spot").style.width = `${spotPct}%`;
-  document.getElementById("c2-bar-carry").style.width = `${carryPct}%`;
-  document.getElementById("c2-bar-cash").style.width = `${cashPct}%`;
-  document.getElementById("c2-pct-spot").textContent = `${fmtNum(spotPct, 1)}%`;
-  document.getElementById("c2-pct-carry").textContent = `${fmtNum(carryPct, 1)}%`;
-  document.getElementById("c2-pct-cash").textContent = `${fmtNum(cashPct, 1)}%`;
-}
-
-/* ==================== ⑤ 頁籤 1：整合持倉（目前買了什麼） ==================== */
-function buildUnifiedHoldings(positionsData, summary) {
-  const totalEquity = Number(summary?.total_equity_usdt || 0);
-  const e1Pos = Array.isArray(positionsData) ? [] : (positionsData?.engine1 || []);
-  const e2Spot = Array.isArray(positionsData) ? [] : (positionsData?.engine2_spot || []);
-  const e2Carry = Array.isArray(positionsData) ? [] : (positionsData?.engine2_carry || []);
-
-  const list = [];
-
-  // 引擎一（強弱配對合約）
-  e1Pos.forEach((p, idx) => {
-    const isShort = p.pos_side === "short";
-    const coin = p.coin || extractCoin(p.inst_id);
-    const notional = Number(p.notional_usdt || 0);
-    const entryPx = Number(p.entry_price || 0);
-    const curPx = Number(p.current_price || 0);
-    const pnl = Number(p.unrealized_pnl || 0);
-    const sz = Number(p.sz || 0);
-    const ctVal = Number(p.ct_val || 1);
-    const costBasis = entryPx > 0 && sz > 0 ? entryPx * sz * ctVal : Math.max(0, notional - pnl);
-    const retPct = costBasis > 0 ? (pnl / costBasis) * 100 : (entryPx > 0 ? ((isShort ? (entryPx - curPx) : (curPx - entryPx)) / entryPx) * 100 : 0);
-    const sharePct = totalEquity > 0 ? (notional / totalEquity) * 100 : 0;
-
-    let protectLabel = "每日強弱輪動";
-    let protectCls = "protect-rotate";
-    if (isShort) {
-      if (p.sl_verified) {
-        protectLabel = "已設停損保護";
-        protectCls = "protect-sl";
-      } else {
-        protectLabel = "停損同步中";
-        protectCls = "protect-warn";
-      }
-    }
-
-    const slDistPct = isShort && isFiniteNum(p.stop_loss) && curPx > 0
-      ? ((Number(p.stop_loss) - curPx) / curPx) * 100
-      : null;
-
-    list.push({
-      key: `e1-${p.inst_id || coin}-${idx}`,
-      coin,
-      filterKey: isShort ? "short" : "long",
-      dirLabel: isShort ? "看跌放空" : "看漲買進",
-      dirCls: isShort ? "dir-short" : "dir-long",
-      enginePlain: "買強空弱引擎",
-      invested: notional,
-      sharePct,
-      entryPrice: entryPx,
-      currentPrice: curPx,
-      pnl,
-      retPct,
-      protectLabel,
-      protectCls,
-      details: [
-        { k: "所屬引擎", v: "買強空弱引擎" },
-        { k: "持有張數", v: `${fmtNum(sz, 2)} 張` },
-        {
-          k: "停損保護價位",
-          v: isShort && isFiniteNum(p.stop_loss)
-            ? `${fmtPrice(p.stop_loss)}${slDistPct !== null ? `（距現價 +${fmtNum(slDistPct, 1)}%）` : ""}`
-            : "依每日強弱榜自動調倉",
-        },
-        { k: "進場時間（台北）", v: p.entry_time_tpe || "--" },
-      ],
-      note: isShort
-        ? "當空單虧損觸及保護價位時，交易所會自動平倉止損，防止極端軋空風險。"
-        : "系統每天中午 12:00 依市場強弱排行自動微調部位，強勢留倉、轉弱分批減碼。",
-    });
-  });
-
-  // 引擎二（趨勢現貨）
-  e2Spot.forEach((p, idx) => {
-    const coin = p.coin || extractCoin(p.inst_id);
-    const notional = Number(p.notional_usdt || 0);
-    const entryPx = Number(p.entry_price || 0);
-    const curPx = Number(p.current_price || 0);
-    const pnl = Number(p.unrealized_pnl || 0);
-    const qty = Number(p.qty || 0);
-    const costBasis = entryPx > 0 && qty > 0 ? entryPx * qty : Math.max(0, notional - pnl);
-    const retPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
-    const sharePct = totalEquity > 0 ? (notional / totalEquity) * 100 : 0;
-
-    list.push({
-      key: `e2s-${p.inst_id || coin}-${idx}`,
-      coin,
-      filterKey: "long",
-      dirLabel: "看漲買進",
-      dirCls: "dir-long",
-      enginePlain: "趨勢＋收息 · 現貨",
-      invested: notional,
-      sharePct,
-      entryPrice: entryPx,
-      currentPrice: curPx,
-      pnl,
-      retPct,
-      protectLabel: "均線守護",
-      protectCls: "protect-ma",
-      details: [
-        { k: "所屬引擎", v: "趨勢＋收息引擎（現貨）" },
-        { k: "持有數量", v: `${fmtNum(qty, qty >= 1000 ? 0 : 4)} ${coin}` },
-        { k: "防守條件", v: "收盤跌破 50 日均線自動賣出轉現金" },
-        { k: "進場時間（台北）", v: p.entry_time_tpe || "--" },
-      ],
-      note: "每天中午 12:00 檢查趨勢：站穩 50 日均線才持有現貨，轉弱就收回現金保護本金。",
-    });
-  });
-
-  // 引擎二（收息套利）
-  e2Carry.forEach((p, idx) => {
-    const coin = p.coin || extractCoin(p.spot_id || p.swap_id);
-    const spotNotl = Number(p.spot_notional_usdt || 0);
-    const entryPx = Number(p.entry_spot_px || 0);
-    const curPx = Number(p.current_spot_px || 0);
-    const pnl = Number(p.unrealized_pnl || 0);
-    const spotQty = Number(p.spot_qty || 0);
-    const costBasis = entryPx > 0 && spotQty > 0 ? entryPx * spotQty : spotNotl;
-    const retPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
-    const sharePct = totalEquity > 0 ? (spotNotl / totalEquity) * 100 : 0;
-
-    list.push({
-      key: `e2c-${p.swap_id || coin}-${idx}`,
-      coin,
-      filterKey: "carry",
-      dirLabel: "收息套利",
-      dirCls: "dir-carry",
-      enginePlain: "趨勢＋收息 · 套利",
-      invested: spotNotl,
-      sharePct,
-      entryPrice: entryPx,
-      currentPrice: curPx,
-      pnl,
-      retPct,
-      protectLabel: "對沖領息保護",
-      protectCls: "protect-carry",
-      details: [
-        { k: "所屬引擎", v: "趨勢＋收息引擎（套利領息）" },
-        { k: "買進現貨數量", v: `${fmtNum(spotQty, spotQty >= 1000 ? 0 : 4)} ${coin}` },
-        { k: "對沖放空張數", v: `${fmtNum(p.swap_sz, 2)} 張` },
-        { k: "進場時間（台北）", v: p.entry_time_tpe || "--" },
-      ],
-      note: "同時買進現貨並放空等值部位，抵銷幣價漲跌波動，專心賺取市場定時發放的利息收益。",
-    });
-  });
-
-  return list;
-}
-
-function renderHoldingsTab() {
-  const all = STATE.unifiedHoldings;
-  const countLong = all.filter((x) => x.filterKey === "long").length;
-  const countShort = all.filter((x) => x.filterKey === "short").length;
-  const countCarry = all.filter((x) => x.filterKey === "carry").length;
-
-  document.getElementById("tab-count-holdings").textContent = String(all.length);
-  document.getElementById("fc-all").textContent = String(all.length);
-  document.getElementById("fc-long").textContent = String(countLong);
-  document.getElementById("fc-short").textContent = String(countShort);
-  document.getElementById("fc-carry").textContent = String(countCarry);
-
-  let items = STATE.holdingsFilter === "all"
-    ? [...all]
-    : all.filter((x) => x.filterKey === STATE.holdingsFilter);
-
-  if (STATE.holdingsSort === "pnl") {
-    items.sort((a, b) => b.pnl - a.pnl);
-  } else if (STATE.holdingsSort === "pct") {
-    items.sort((a, b) => b.retPct - a.retPct);
-  } else if (STATE.holdingsSort === "notional") {
-    items.sort((a, b) => b.invested - a.invested);
-  }
-
-  const listEl = document.getElementById("holdings-list");
-  if (!items.length) {
-    listEl.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-title">此分類目前沒有持倉</div>
-        <div>策略會依市場行情自動配置部位，沒有好機會時保留現金。</div>
-      </div>
-    `;
-    return;
-  }
-
-  listEl.innerHTML = items.map((item) => {
-    const isOpen = STATE.expandedKeys.has(item.key);
-    const avatarText = item.coin.slice(0, 4);
-    const pCls = pnlClass(item.pnl);
-    const rCls = pnlClass(item.retPct);
-    const detailsHtml = item.details.map((d) => `
-      <div class="detail-kv">
-        <span class="detail-k">${escapeHtml(d.k)}</span>
-        <span class="detail-v tabular">${escapeHtml(d.v)}</span>
-      </div>
-    `).join("");
-
-    return `
-      <div class="holding-item ${isOpen ? "is-open" : ""}" data-key="${escapeHtml(item.key)}">
-        <button type="button" class="holding-row" aria-expanded="${isOpen ? "true" : "false"}">
-          <div class="holding-coin-col">
-            <span class="coin-avatar" aria-hidden="true">${escapeHtml(avatarText)}</span>
-            <div class="coin-title-stack">
-              <span class="coin-symbol">${escapeHtml(item.coin)}</span>
-              <span class="dir-badge ${item.dirCls}${item.filterKey === "short" || item.filterKey === "carry" ? " term-tip-badge" : ""}"${item.filterKey === "short" ? ' data-glossary="short"' : item.filterKey === "carry" ? ' data-glossary="carry"' : ""}>${item.dirLabel}</span>
-            </div>
-          </div>
-
-          <div class="cell-stack holding-invest-col tabular">
-            <span class="cell-primary">$${fmtNum(item.invested, 0)}</span>
-            <span class="cell-secondary">佔總資產 ${fmtNum(item.sharePct, 1)}%</span>
-          </div>
-
-          <div class="cell-stack holding-price-col tabular">
-            <span class="price-flow">${fmtPrice(item.entryPrice)}<span class="price-arrow">→</span><strong>${fmtPrice(item.currentPrice)}</strong></span>
-            <span class="cell-secondary">${escapeHtml(item.enginePlain)}</span>
-          </div>
-
-          <div class="cell-stack holding-pnl-col tabular">
-            <span class="pnl-primary ${pCls}">${fmtSignedUsdt(item.pnl, 2)}</span>
-            <span class="pnl-pct ${rCls}">${fmtSignedPct(item.retPct, 2)}</span>
-          </div>
-
-          <div class="protect-col">
-            <span class="protect-pill ${item.protectCls}${item.filterKey === "carry" ? " term-tip-badge" : ""}"${item.filterKey === "carry" ? ' data-glossary="carry"' : ""}>${escapeHtml(item.protectLabel)}</span>
-            <span class="expand-chevron" aria-hidden="true">▾</span>
-          </div>
-        </button>
-
-        <div class="holding-detail">
-          <div class="detail-grid">
-            ${detailsHtml}
-            <div class="detail-note">${escapeHtml(item.note)}</div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  listEl.querySelectorAll(".holding-row").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      if (e.target.closest("[data-glossary]")) return;
-      const parent = btn.closest(".holding-item");
-      const key = parent.getAttribute("data-key");
-      const opening = !parent.classList.contains("is-open");
-      parent.classList.toggle("is-open", opening);
-      btn.setAttribute("aria-expanded", opening ? "true" : "false");
-      if (opening) STATE.expandedKeys.add(key);
-      else STATE.expandedKeys.delete(key);
-    });
-  });
-}
-
-
-function taipeiFromMs(ts) {
-  const n = Number(ts);
-  if (!Number.isFinite(n) || n <= 0) return "";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Taipei",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(new Date(n));
-  const get = (type) => (parts.find((p) => p.type === type) || {}).value || "";
-  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
-}
-
-function mergeEarlierClosedTrades(current, ledger) {
-  const rows = Array.isArray(current) ? current.slice() : [];
-  const earlier = ledger && Array.isArray(ledger.closed_trades) ? ledger.closed_trades : [];
-  earlier.forEach((t) => {
-    if (String(t.phase || "") !== "v1") return;
-    rows.push({
-      engine: "11/16 起",
-      inst_id: t.inst_id,
-      pos_side: t.pos_side,
-      entry_time_tpe: taipeiFromMs(t.entry_ts),
-      exit_time_tpe: taipeiFromMs(t.exit_ts),
-      entry_price: t.entry_price,
-      exit_price: t.exit_price,
-      pnl_usdt: t.pnl_usdt,
-      exit_reason: t.exit_reason,
-      record_note: "",
-    });
-  });
-  rows.sort((a, b) => String(b.exit_time_tpe || "").localeCompare(String(a.exit_time_tpe || "")));
+  rows.sort((a, b) => b.ts - a.ts || b.billId.localeCompare(a.billId));
   return rows;
 }
 
-/* ==================== ⑤ 頁籤 2：歷史平倉戰績 ==================== */
-function renderHistoryTab(trades, summary) {
-  const safeTrades = Array.isArray(trades) ? trades : [];
-  document.getElementById("tab-count-history").textContent = String(safeTrades.length);
-  document.getElementById("hist-count").textContent = `${safeTrades.length} 筆`;
+/* ==================== 渲染頂部狀態與 4 大核心原值 ==================== */
+function renderHeaderAndKpis() {
+  const rec = STATE.reconciliation;
+  const sum = STATE.summary;
+  const okx = rec?.okx_summary || sum?.okx_account || null;
+  const led = rec?.ledger_reference || sum?.ledger_reference || null;
 
-  const winrateEl = document.getElementById("hist-winrate");
-  if (safeTrades.length > 0) {
-    const wins = safeTrades.filter((t) => Number(t.pnl_usdt || 0) > 0).length;
-    const wr = (wins / safeTrades.length) * 100;
-    winrateEl.textContent = `${fmtNum(wr, 1)}%`;
-    winrateEl.className = `hstat-val tabular ${wr >= 50 ? "pos" : ""}`;
+  const modeBadge = document.getElementById("mode-badge");
+  if (modeBadge && sum?.mode) {
+    modeBadge.textContent = `OKX ${sum.mode}`;
+  }
+
+  // 對帳狀態按鈕
+  const btn = document.getElementById("recon-banner-btn");
+  const timeEl = document.getElementById("recon-time-label");
+  const statusEl = document.getElementById("recon-status-label");
+  const tabBadge = document.getElementById("tab-cnt-reconcile");
+
+  if (rec) {
+    const cnt = Number(rec.inconsistency_count || 0);
+    timeEl.textContent = `最後對帳：${rec.checked_at_tpe || "無資料"}`;
+    statusEl.textContent = cnt === 0 ? "一致" : `有 ${cnt} 筆不一致`;
+    btn.classList.remove("is-ok", "is-error");
+    btn.classList.add(cnt === 0 ? "is-ok" : "is-error");
+    tabBadge.textContent = String(cnt);
+    tabBadge.classList.remove("is-ok", "has-issues");
+    tabBadge.classList.add(cnt === 0 ? "is-ok" : "has-issues");
   } else {
-    winrateEl.textContent = "—";
-    winrateEl.className = "hstat-val tabular muted";
+    timeEl.textContent = "最後對帳：無資料";
+    statusEl.textContent = "尚未載入對帳快照";
   }
 
-  const listSum = safeTrades.reduce((sum, t) => sum + Number(t.pnl_usdt || 0), 0);
-  const ledgerRealized = summary && summary.realized_pnl_usdt != null ? Number(summary.realized_pnl_usdt) : listSum;
-  const realizedEl = document.getElementById("hist-realized");
-  realizedEl.textContent = fmtSignedUsdt(ledgerRealized, 2);
-  realizedEl.className = `hstat-val tabular ${pnlClass(ledgerRealized)}`;
-
-  const listEl = document.getElementById("history-list");
-  if (!safeTrades.length) {
-    listEl.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-title">目前尚無已結算平倉紀錄</div>
-        <div>當手上持倉賣出平倉後，每一筆真實成交價與賺賠戰績都會自動記錄在這裡。</div>
-      </div>
-    `;
-    return;
-  }
-
-  const scope = document.getElementById("hist-scope-note");
-  if (scope && summary) {
-    const ledgerRealized = Number(summary.realized_pnl_usdt || 0);
-    const v1 = Number(summary.v1_archived_realized_pnl_usdt || 0);
-    const unlisted = Number(summary.unlisted_v2_realized_pnl_usdt || 0);
-    scope.hidden = true;
-    scope.textContent = "";
-  }
-
-  listEl.innerHTML = safeTrades.map((t) => {
-    const coin = extractCoin(t.inst_id);
-    const sideInfo = plainSideInfo(t.pos_side);
-    const entryPx = Number(t.entry_price || 0);
-    const exitPx = Number(t.exit_price || 0);
-    const pnl = Number(t.pnl_usdt || 0);
-    const isCarry = t.pos_side === "carry";
-    const isShort = t.pos_side === "short";
-    let pct = null;
-    if (!isCarry && entryPx > 0 && exitPx > 0) {
-      pct = isShort
-        ? ((entryPx - exitPx) / entryPx) * 100
-        : ((exitPx - entryPx) / entryPx) * 100;
-    }
-    const priceLabel = isCarry
-      ? "現貨買進價 → 現貨賣出價"
-      : isShort
-        ? "開空價 → 平空價"
-        : "買進價 → 賣出價";
-    const perpEntry = Number(t.perp_entry_price || 0);
-    const perpExit = Number(t.perp_exit_price || 0);
-    const perpLine = isCarry && perpEntry > 0 && perpExit > 0
-      ? `<span class="cell-secondary">永續開空價 ${fmtPrice(perpEntry)} → 永續平空價 ${fmtPrice(perpExit)}</span>`
-      : "";
-    const note = t.record_note
-      ? `<span class="cell-secondary">${escapeHtml(t.record_note)}</span>`
-      : "";
-
-    return `
-      <div class="history-row">
-        <div class="holding-coin-col history-coin">
-          <span class="coin-avatar" aria-hidden="true">${escapeHtml(coin.slice(0, 4))}</span>
-          <div class="coin-title-stack">
-            <span class="coin-symbol">${escapeHtml(coin)}</span>
-            <span class="dir-badge ${sideInfo.cls}">${sideInfo.label}</span>
-          </div>
-        </div>
-
-        <div class="cell-stack history-prices tabular">
-          <span class="price-flow">${fmtPrice(entryPx)}<span class="price-arrow">→</span><strong>${fmtPrice(exitPx)}</strong></span>
-          <span class="cell-secondary">${priceLabel}</span>
-          ${perpLine}
-          ${note}
-        </div>
-
-        <div class="cell-stack history-pnl tabular">
-          <span class="pnl-primary ${pnlClass(pnl)}">${fmtSignedUsdt(pnl, 2)}</span>
-          <span class="pnl-pct ${pct !== null ? pnlClass(pct) : "muted"}">${pct !== null ? fmtSignedPct(pct, 2) : (isCarry ? "含兩腿" : "--")}</span>
-        </div>
-
-        <div class="cell-stack history-time tabular">
-          <span class="cell-primary">${escapeHtml(t.exit_time_tpe || "--")}</span>
-          <span class="cell-secondary">結算時間（台北）</span>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* ==================== ⑤ 頁籤 3：進階系統資料（完整保留既有功能） ==================== */
-function renderAdvancedTab(summary, engines, positionsData, equity) {
-  const e1Pos = Array.isArray(positionsData) ? [] : (positionsData?.engine1 || []);
-  const e2Spot = Array.isArray(positionsData) ? [] : (positionsData?.engine2_spot || []);
-  const e2Carry = Array.isArray(positionsData) ? [] : (positionsData?.engine2_carry || []);
-
-  if (summary) {
-    document.getElementById("adv-mode-badge").textContent = plainModeLabel(summary.mode);
-
-    // 引擎一工程摘要條
-    const e1s = summary.engine1 || {};
-    document.getElementById("adv-e1-strip").innerHTML = `
-      <span><strong>引擎一</strong></span>
-      <span>起始資金：<strong>${fmtNum(e1s.initial_equity_usdt)} USDT</strong></span>
-      <span>目前資金：<strong>${fmtNum(e1s.equity_usdt)} USDT</strong></span>
-      <span>目標／實際槓桿：<strong>${fmtNum(e1s.week_leverage, 2)} 倍 / ${fmtNum(e1s.eff_leverage, 2)} 倍</strong></span>
-      <span>看漲部位金額：<strong class="pos">${fmtNum(e1s.long_notional_usdt)} USDT</strong></span>
-      <span>看跌部位金額：<strong class="neg">${fmtNum(e1s.short_notional_usdt)} USDT</strong></span>
-      <span>空單 -35% 停損單：<strong>${e1s.sl_verified_count ?? 0} / ${e1s.short_count ?? 0} 已掛上</strong></span>
-      <span>調倉方式：<strong>${escapeHtml(plainRebalanceMode(e1s.rebalance_mode))}</strong></span>
-      <span>最近調倉：<strong>${escapeHtml(e1s.last_rebal_date || e1s.last_rebal_week || "-")} (${escapeHtml(e1s.last_rebal_tpe || "-")})</strong></span>
-    `;
-
-    // 引擎二工程摘要條
-    const e2s = summary.engine2 || {};
-    const cashPct = Number(e2s.cash_pct ?? Math.max(0, 100 - Number(e2s.spot_pct ?? 0) - Number(e2s.carry_pct ?? 0)));
-    document.getElementById("adv-e2-strip").innerHTML = `
-      <span><strong>引擎二</strong></span>
-      <span>起始資金：<strong>${fmtNum(e2s.initial_equity_usdt)} USDT</strong></span>
-      <span>目前資金：<strong>${fmtNum(e2s.equity_usdt)} USDT</strong></span>
-      <span>波動調整倍數：<strong>${fmtNum(e2s.vt_scale, 2)} 倍</strong></span>
-      <span>保證金動用率：<strong>${fmtNum(e2s.utilization_pct, 1)}%</strong></span>
-      <span>閒置現金：<strong>${fmtNum(e2s.free_cash_usdt)} USDT (${fmtNum(cashPct, 1)}%)</strong></span>
-      <span>最近日線檢查：<strong>${escapeHtml(e2s.last_spot_rebal_tpe || "-")}</strong></span>
-    `;
-
-    // 實際權益摘要指標 + V1 → V2 切換節點
-    document.getElementById("adv-initial-eq").textContent = `${fmtNum(summary.initial_equity_usdt)} USDT`;
-    document.getElementById("adv-net-deposits").textContent = `${fmtNum(summary.net_deposits_usdt ?? 0)} USDT`;
-    const twrEl = document.getElementById("adv-twr-pct");
-    twrEl.textContent = fmtSignedPct(summary.total_return_pct, 2);
-    twrEl.className = pnlClass(summary.total_return_pct);
-    document.getElementById("adv-max-dd").textContent = `-${fmtNum(summary.max_drawdown_pct)}%`;
-
-    if (summary.v2_cutover && summary.v2_cutover.time_tpe) {
-      const cutBadge = document.getElementById("adv-cutover-badge");
-      cutBadge.textContent = `舊策略切換到新策略：${summary.v2_cutover.time_tpe}`;
-      cutBadge.style.display = "inline-flex";
-    }
-
-    // 資金異動紀錄
-    const cfs = summary.cash_flows || [];
-    if (cfs.length > 0) {
-      document.getElementById("adv-cashflow-block").style.display = "block";
-      document.getElementById("adv-cashflow-body").innerHTML = cfs.map((c) => {
-        const amount = Number(c.amount_usdt) || 0;
-        const cls = amount >= 0 ? "pos" : "neg";
-        return `
-        <article class="cashflow-item">
-          <div class="cashflow-top">
-            <span class="cashflow-time tabular">${escapeHtml(c.time_tpe)}</span>
-            <span class="${cls}">${escapeHtml(c.type)}</span>
-            <strong class="tabular ${cls}">${amount >= 0 ? "+" : ""}${fmtNum(amount)} USDT</strong>
-          </div>
-          <div class="cashflow-meta">${escapeHtml(c.source || "")}${c.note ? ` · ${escapeHtml(c.note)}` : ""}</div>
-        </article>
-      `;
-      }).join("");
-    }
-
-    // 排程巡檢狀態與錯誤摘要
-    const run = summary.latest_run || {};
-    const errs = run.errors || [];
-    document.getElementById("adv-run-status").innerHTML = `
-      <div>執行時間：<strong>${escapeHtml(run.time_tpe || "-")}</strong> ｜ 引擎一每日 1/7 調倉：<strong>${run.engine1_rebalanced ? "是" : "否"}</strong> ｜ 引擎二日檢：<strong>${run.engine2_spot_checked ? "是" : "否"}</strong> ｜ 空單停損巡檢：<strong>${run.sl_checked || 0} 筆</strong>（補掛 ${run.sl_reattached || 0} 筆）｜ 觸發停損平倉：<strong>${run.reconciled_stopped || 0} 筆</strong></div>
-      ${errs.length
-        ? `<ul class="adv-error-list">${errs.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`
-        : `<div class="pos" style="margin-top:8px;">本次排程巡檢無錯誤</div>`
-      }
-    `;
-  }
-
-  // 雙引擎總表
-  document.getElementById("adv-engines-body").innerHTML = (engines && engines.length)
-    ? engines.map((e) => `
-      <tr>
-        <td><strong>${escapeHtml(e.name)}</strong></td>
-        <td>${fmtNum(e.allocation_pct, 0)}%</td>
-        <td>${fmtNum(e.equity)}</td>
-        <td>${escapeHtml(e.positions_desc)}</td>
-        <td class="wrap">${escapeHtml(plainExposure(e.exposure_desc))}</td>
-        <td class="${pnlClass(e.realized_pnl)}">${fmtSignedUsdt(e.realized_pnl)}</td>
-        <td class="${pnlClass(e.unrealized_pnl)}">${fmtSignedUsdt(e.unrealized_pnl)}</td>
-        <td>-${fmtNum(e.max_drawdown_pct)}%</td>
-        <td>${escapeHtml(e.last_action_tpe || "-")}</td>
-      </tr>
-    `).join("")
-    : '<tr><td colspan="9">尚無引擎績效資料</td></tr>';
-
-  // 工程持倉明細：引擎一
-  const e1Body = document.getElementById("adv-e1-body");
-  const e1Foot = document.getElementById("adv-e1-foot");
-  if (e1Pos.length) {
-    const uplSum = e1Pos.reduce((acc, p) => acc + Number(p.unrealized_pnl || 0), 0);
-    const notlSum = e1Pos.reduce((acc, p) => acc + Number(p.notional_usdt || 0), 0);
-    e1Body.innerHTML = e1Pos.map((p) => {
-      const isShort = p.pos_side === "short";
-      const slCell = isShort && isFiniteNum(p.stop_loss) ? fmtPrice(p.stop_loss) : '<span class="muted">無硬停損</span>';
-      const slStatusCls = isShort ? (p.sl_verified ? "pos" : "warn") : "muted";
-      return `
-        <tr>
-          <td><strong>${escapeHtml(p.coin || p.inst_id)}</strong></td>
-          <td>${advDirHtml(p.pos_side)}</td>
-          <td>${fmtNum(p.weight_pct, 2)}%</td>
-          <td>${fmtNum(p.sz, 2)}</td>
-          <td>${fmtNum(p.notional_usdt)}</td>
-          <td>${fmtPrice(p.entry_price)}</td>
-          <td>${fmtPrice(p.current_price)}</td>
-          <td>${slCell}</td>
-          <td class="${slStatusCls}">${escapeHtml(p.sl_status || "-")}</td>
-          <td class="${pnlClass(p.unrealized_pnl)}">${fmtSignedUsdt(p.unrealized_pnl)}</td>
-          <td>${escapeHtml(p.entry_time_tpe || "-")}</td>
-        </tr>
-      `;
-    }).join("");
-    e1Foot.innerHTML = `
-      <tr>
-        <td colspan="4">引擎一合計（共 ${e1Pos.length} 筆合約）</td>
-        <td>${fmtNum(notlSum)}</td>
-        <td colspan="4"></td>
-        <td class="${pnlClass(uplSum)}">${fmtSignedUsdt(uplSum)}</td>
-        <td></td>
-      </tr>
-    `;
-  } else {
-    e1Body.innerHTML = '<tr><td colspan="11">目前引擎一無持倉</td></tr>';
-    e1Foot.innerHTML = "";
-  }
-
-  // 工程持倉明細：引擎二現貨
-  document.getElementById("adv-e2-spot-body").innerHTML = e2Spot.length
-    ? e2Spot.map((p) => `
-      <tr>
-        <td><strong>${escapeHtml(p.coin || p.inst_id)}</strong></td>
-        <td>${fmtNum(p.weight_pct, 2)}%</td>
-        <td>${fmtNum(p.qty, Number(p.qty) >= 1000 ? 0 : 6)}</td>
-        <td>${fmtNum(p.notional_usdt)}</td>
-        <td>${fmtPrice(p.entry_price)}</td>
-        <td>${fmtPrice(p.current_price)}</td>
-        <td class="${pnlClass(p.unrealized_pnl)}">${fmtSignedUsdt(p.unrealized_pnl)}</td>
-        <td>${escapeHtml(p.entry_time_tpe || "-")}</td>
-        <td class="wrap">${escapeHtml(plainRuleText(p.exit_rule_desc || "-"))}</td>
-      </tr>
-    `).join("")
-    : '<tr><td colspan="9">目前前 10 大現貨皆低於 50 日均線</td></tr>';
-
-  // 工程持倉明細：引擎二套利
-  document.getElementById("adv-e2-carry-body").innerHTML = e2Carry.length
-    ? e2Carry.map((p) => `
-      <tr>
-        <td><strong>${escapeHtml(p.coin || p.swap_id)}</strong></td>
-        <td>${fmtNum(p.weight_pct, 2)}%</td>
-        <td>${fmtNum(p.spot_notional_usdt)}</td>
-        <td>${fmtNum(p.perp_notional_usdt)}</td>
-        <td>${Number(p.delta_drift_pct) >= 0 ? "+" : ""}${fmtNum(p.delta_drift_pct, 2)}%</td>
-        <td class="pos">+${fmtNum(p.entry_avg_8h_pct, 4)}%</td>
-        <td class="${pnlClass(p.unrealized_pnl)}">${fmtSignedUsdt(p.unrealized_pnl)}</td>
-        <td>${escapeHtml(p.entry_time_tpe || "-")}</td>
-      </tr>
-    `).join("")
-    : '<tr><td colspan="8">目前無符合條件之期現套利部位</td></tr>';
-
-  if (STATE.activeTab === "advanced") {
-    drawActualEquityChart(equity, summary ? summary.v2_cutover : null);
-  }
-}
-
-function plainModeLabel(mode) {
-  const text = String(mode || "").trim();
-  if (!text) return "-";
-  if (text.includes("close_all") || text.includes("緊急全平")) return "緊急全部平倉";
-  if (text.includes("paused") || text.includes("已暫停")) return "已暫停新進場";
-  if (text.includes("DRY_RUN") || text.includes("試跑")) return "試跑模式";
-  if (text.includes("模擬盤")) return "模擬盤實單";
-  return text.replace(/\bV2\b/g, "").replace(/\s+/g, " ").trim() || "模擬盤實單";
-}
-
-function plainRebalanceMode(mode) {
-  const text = String(mode || "");
-  if (!text || text.includes("daily_smooth_1_7") || text.includes("1/7")) return "每天調整七分之一";
-  return text;
-}
-
-function plainExposure(text) {
-  return String(text || "").replace(/(\d+(?:\.\d+)?)x\b/g, "$1 倍");
-}
-
-function plainRuleText(text) {
-  return String(text || "")
-    .replace(/（daily_smooth_1_7）/g, "")
-    .replace(/daily_smooth_1_7/g, "每天調整七分之一")
-    .replace(/delta/gi, "兩邊部位差距")
-    .replace(/VT/g, "波動調整");
-}
-
-function alignEquityCurveForDisplay(points, confirmedFlows) {
-  const series = Array.isArray(points) ? points : [];
-  if (!series.length) return [];
-  if (series.every((pt) => isFiniteNum(pt.display_equity))) {
-    return series.map((pt) => ({ ...pt, chart_equity: Number(pt.display_equity) }));
-  }
-
-  const confirmedAmounts = (confirmedFlows || []).map((cf) => Number(cf.amount_usdt) || 0);
-  const rebaseAt = [];
-  series.forEach((pt, idx) => {
-    const cashFlow = Number(pt.cash_flow || 0);
-    if (!cashFlow) return;
-    const matched = confirmedAmounts.some((amount) => Math.abs(amount - cashFlow) < 0.05);
-    if (!matched) rebaseAt.push({ idx, cashFlow });
-  });
-
-  return series.map((pt, idx) => {
-    const shift = rebaseAt.reduce((sum, item) => (idx < item.idx ? sum + item.cashFlow : sum), 0);
-    return { ...pt, chart_equity: Number(pt.equity || 0) + shift };
-  });
-}
-
-function drawActualEquityChart(points, cutoverInfo) {
-  const canvas = document.getElementById("actual-equity-canvas");
-  const tooltip = document.getElementById("actual-tooltip");
-  if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
-
-  const aligned = alignEquityCurveForDisplay(points || [], STATE.summary ? STATE.summary.cash_flows : []);
-  const sampled = downsampleSeries(aligned, 240);
-  const dpr = window.devicePixelRatio || 1;
-  const width = canvas.parentElement.clientWidth || 760;
-  const isMobile = width < 520;
-  const height = isMobile ? 175 : 205;
-  const padL = isMobile ? 54 : 66;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
-
-  if (!sampled.length) {
-    const ctx = canvas.getContext("2d");
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#64748b";
-    ctx.font = "13px sans-serif";
-    ctx.fillText("尚無實際權益資料", 20, height / 2);
-    return;
-  }
-
-  const vals = sampled.map((p) => Number(p.chart_equity ?? p.equity ?? 0));
-  let minV = Math.min(...vals);
-  let maxV = Math.max(...vals);
-  if (minV === maxV) {
-    minV = Math.max(0, minV - 10);
-    maxV += 10;
-  } else {
-    const pad = (maxV - minV) * 0.1;
-    minV = Math.max(0, minV - pad);
-    maxV += pad;
-  }
-
-  const coords = sampled.map((pt, idx) => {
-    const x = sampled.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (sampled.length - 1);
-    const val = Number(pt.chart_equity ?? pt.equity ?? 0);
-    const y = padT + plotH * (1 - (val - minV) / (maxV - minV));
-    return { x, y, val, pt };
-  });
-
-  let cutoverIdx = coords.findIndex((c) => c.pt.event === "v1_to_v2");
-  if (cutoverIdx < 0 && cutoverInfo && cutoverInfo.ts) {
-    cutoverIdx = coords.findIndex((c) => Number(c.pt.ts || 0) >= Number(cutoverInfo.ts));
-  }
-
-  function render(highlightIdx) {
-    const ctx = canvas.getContext("2d");
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
-
-    ctx.font = isMobile ? "10px Inter, sans-serif" : "11px Inter, sans-serif";
-    for (let i = 0; i <= 3; i++) {
-      const y = padT + (plotH * i) / 3;
-      const val = maxV - ((maxV - minV) * i) / 3;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(width - padR, y);
-      ctx.stroke();
-
-      ctx.fillStyle = "#64748b";
-      ctx.textAlign = "right";
-      ctx.fillText(fmtNum(val, 0), padL - 8, y + 3.5);
-    }
-    ctx.textAlign = "left";
-
-    if (cutoverIdx >= 0 && coords[cutoverIdx]) {
-      const cc = coords[cutoverIdx];
-      ctx.save();
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = "#a78bfa";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(cc.x, padT);
-      ctx.lineTo(cc.x, padT + plotH);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = "#a78bfa";
-      ctx.font = "bold 10px Inter, sans-serif";
-      const lbl = "策略切換";
-      const tw = ctx.measureText(lbl).width;
-      const lx = Math.min(width - padR - tw - 2, Math.max(padL + 2, cc.x - tw / 2));
-      ctx.fillText(lbl, lx, padT - 5);
-    }
-
-    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.2)");
-    grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-
-    ctx.beginPath();
-    ctx.moveTo(coords[0].x, padT + plotH);
-    coords.forEach((c) => ctx.lineTo(c.x, c.y));
-    ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    coords.forEach((c, idx) => {
-      if (idx === 0) ctx.moveTo(c.x, c.y);
-      else ctx.lineTo(c.x, c.y);
+  if (!okx) {
+    ["kpi-equity", "kpi-avail", "kpi-realized", "kpi-unrealized"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "無資料";
     });
+    return;
+  }
+
+  // 1. 帳戶權益
+  const totalEq = Number(okx.total_eq_usd);
+  const usdtEq = Number(okx.usdt_eq);
+  const otherEqUsd = (okx.currencies || [])
+    .filter((c) => c.ccy !== "USDT")
+    .reduce((acc, c) => acc + Number(c.eq_usd || 0), 0);
+
+  document.getElementById("kpi-equity").textContent = `${fmtNum(totalEq, 2)} USD`;
+  document.getElementById("kpi-equity-sub").textContent =
+    `USDT 權益 ${fmtNum(usdtEq, 2)} · 其他幣現貨估值 ${fmtNum(otherEqUsd, 2)} USD`;
+
+  const eqRefEl = document.getElementById("kpi-equity-ref");
+  const ledEq = led?.last_equity_usdt ?? led?.total_equity_usdt;
+  if (isFiniteNum(ledEq)) {
+    const diff = Number(ledEq) - totalEq;
+    const isDiff = Math.abs(diff) > 5.0;
+    eqRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
+    eqRefEl.textContent = `帳本參考：${fmtNum(ledEq, 2)} USDT（差 ${diff >= 0 ? "+" : ""}${fmtNum(diff, 2)}${isDiff ? "，有時間差／波動" : "，一致"}）`;
+  } else {
+    eqRefEl.className = "kpi-ref-box";
+    eqRefEl.textContent = "帳本參考：無資料";
+  }
+
+  // 2. 可用餘額
+  document.getElementById("kpi-avail").textContent = `${fmtNum(okx.usdt_avail_bal, 2)} USDT`;
+  document.getElementById("kpi-avail-sub").textContent =
+    `現金餘額 ${fmtNum(okx.usdt_cash_bal, 2)} · 凍結保證金 ${fmtNum(okx.usdt_frozen_bal, 2)} USDT`;
+  const availRefEl = document.getElementById("kpi-avail-ref");
+  availRefEl.className = "kpi-ref-box";
+  availRefEl.textContent = "帳本參考：無資料（帳本未獨立記錄可用餘額）";
+
+  // 3. 累計已實現
+  const okxRealized = Number(okx.swap_net_realized_pnl_usdt);
+  const kpiRealEl = document.getElementById("kpi-realized");
+  kpiRealEl.textContent = fmtSignedUsdt(okxRealized, 2);
+  kpiRealEl.className = `kpi-main tabular ${pnlCls(okxRealized)}`;
+  document.getElementById("kpi-realized-sub").textContent =
+    `合約平倉 ${fmtSignedUsdt(okx.swap_trade_pnl_usdt)} · 手續費 ${fmtSignedUsdt(okx.swap_fees_usdt)} · 資金費 ${fmtSignedUsdt(okx.swap_funding_net_usdt)}`;
+  document.getElementById("kpi-realized-spot-ref").textContent =
+    `含現貨成交推算（非 OKX 原生）：${fmtSignedUsdt(okx.combined_realized_swap_plus_spot_fills_usdt)}（現貨 ${fmtSignedUsdt(okx.spot_realized_pnl_from_fills_usdt)}）`;
+
+  const realRefEl = document.getElementById("kpi-realized-ref");
+  const ledReal = led?.summary_realized_pnl_usdt ?? led?.realized_pnl_usdt;
+  const ledCtSum = led?.closed_trades_pnl_sum_usdt ?? led?.closed_trades_all_sum_usdt;
+  if (isFiniteNum(ledReal)) {
+    const diff = Number(ledReal) - okxRealized;
+    const isDiff = Math.abs(diff) > 0.05;
+    realRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
+    realRefEl.textContent =
+      `帳本參考：總計 ${fmtSignedUsdt(ledReal)} / 明細加總 ${fmtSignedUsdt(ledCtSum)}（與 OKX 差 ${fmtSignedUsdt(diff)}，對不上）`;
+  } else {
+    realRefEl.className = "kpi-ref-box";
+    realRefEl.textContent = "帳本參考：無資料";
+  }
+
+  // 4. 未實現損益
+  const okxUpl = Number(okx.usdt_upl);
+  const kpiUplEl = document.getElementById("kpi-unrealized");
+  kpiUplEl.textContent = fmtSignedUsdt(okxUpl, 2);
+  kpiUplEl.className = `kpi-main tabular ${pnlCls(okxUpl)}`;
+  document.getElementById("kpi-unrealized-sub").textContent =
+    `OKX 開倉合約 ${okx.open_positions_count} 檔 · 持倉列表加總 ${fmtSignedUsdt(okx.open_positions_upl_sum)}`;
+  document.getElementById("kpi-unrealized-spot-ref").textContent =
+    `現貨浮動參考（非 OKX 原生，不含無成本 100 OKB）：${fmtSignedUsdt(okx.spot_unrealized_pnl_from_fills_usdt)}`;
+
+  const uplRefEl = document.getElementById("kpi-unrealized-ref");
+  const ledUpl = led?.last_unrealized_pnl_usdt ?? led?.unrealized_pnl_usdt;
+  if (isFiniteNum(ledUpl)) {
+    const diff = Number(ledUpl) - okxUpl;
+    const isDiff = Math.abs(diff) > 0.05;
+    uplRefEl.className = `kpi-ref-box ${isDiff ? "is-mismatch" : "is-match"}`;
+    uplRefEl.textContent = `帳本參考：${fmtSignedUsdt(ledUpl)}（與 OKX 差 ${fmtSignedUsdt(diff)}${isDiff ? "，對不上" : "，一致"}）`;
+  } else {
+    uplRefEl.className = "kpi-ref-box";
+    uplRefEl.textContent = "帳本參考：無資料";
+  }
+
+  // 快覽條
+  document.getElementById("as-swap-fee").textContent = fmtSignedUsdt(okx.swap_fees_usdt, 2);
+  document.getElementById("as-spot-fee").textContent = fmtSignedUsdt(okx.spot_usdt_fees, 2);
+  const fundEl = document.getElementById("as-funding");
+  fundEl.textContent = `${fmtSignedUsdt(okx.swap_funding_net_usdt, 2)} (收${fmtNum(okx.swap_funding_received_usdt, 0)}/付${fmtNum(Math.abs(okx.swap_funding_paid_usdt), 0)})`;
+  fundEl.className = `as-val tabular ${pnlCls(okx.swap_funding_net_usdt)}`;
+
+  const sysEl = document.getElementById("as-sys-settle");
+  sysEl.textContent = fmtSignedUsdt(okx.swap_system_settlement_pnl_usdt, 2);
+  sysEl.className = `as-val tabular ${pnlCls(okx.swap_system_settlement_pnl_usdt)}`;
+
+  const checkDiff = Number(okx.usdt_bills_identity_diff || 0);
+  const checkEl = document.getElementById("as-bill-check");
+  checkEl.textContent = Math.abs(checkDiff) < 0.001 ? "完全吻合 (誤差 0.00)" : `誤差 ${fmtSignedUsdt(checkDiff, 6)}`;
+  checkEl.className = `as-val tabular ${Math.abs(checkDiff) < 0.001 ? "pos" : "neg"}`;
+
+  document.getElementById("as-snap-time").textContent =
+    (STATE.meta?.fetched_at_tpe || rec?.snapshot_fetched_at_tpe || "無資料").replace(" (台北時間)", "");
+
+  // 引擎摘要小卡
+  if (sum?.engine1) {
+    const e1 = sum.engine1;
+    document.getElementById("em-e1-meta").innerHTML =
+      `<span>帳本估資金 ${fmtNum(e1.equity_usdt)} USDT</span>` +
+      `<span>多 ${e1.long_count} / 空 ${e1.short_count}</span>` +
+      `<span>帳本已實現 <strong class="${pnlCls(e1.realized_pnl_usdt)}">${fmtSignedUsdt(e1.realized_pnl_usdt)}</strong></span>`;
+  }
+  if (sum?.engine2) {
+    const e2 = sum.engine2;
+    document.getElementById("em-e2-meta").innerHTML =
+      `<span>帳本估資金 ${fmtNum(e2.equity_usdt)} USDT</span>` +
+      `<span>現貨 ${e2.spot_pct}% · 套利 ${e2.carry_pct}% · 現金 ${e2.cash_pct}%</span>` +
+      `<span>帳本已實現 <strong class="${pnlCls(e2.realized_pnl_usdt)}">${fmtSignedUsdt(e2.realized_pnl_usdt)}</strong></span>`;
+  }
+}
+
+/* ==================== 權益走勢圖 ==================== */
+function getFilteredEquity() {
+  const pts = STATE.equity || [];
+  if (!pts.length) return [];
+  if (STATE.chartRange === "all") return pts;
+  const latestTs = Number(pts[pts.length - 1].ts || 0);
+  const days = STATE.chartRange === "7d" ? 7 : 30;
+  const cutoff = latestTs - days * 86400 * 1000;
+  const sliced = pts.filter((p) => Number(p.ts || 0) >= cutoff);
+  return sliced.length >= 2 ? sliced : pts;
+}
+
+function renderEquityChart() {
+  const canvas = document.getElementById("equity-canvas");
+  if (!canvas) return;
+  const pts = getFilteredEquity();
+  const statEl = document.getElementById("chart-stat-badge");
+  if (pts.length < 2) {
+    statEl.textContent = "走勢資料不足";
+    return;
+  }
+
+  const values = pts.map((p) => Number(p.display_equity ?? p.equity ?? 0));
+  const firstVal = values[0];
+  const lastVal = values[values.length - 1];
+  const diff = lastVal - firstVal;
+  statEl.textContent = `區間起點 ${fmtNum(firstVal, 2)} → 最新 ${fmtNum(lastVal, 2)} USD（${diff >= 0 ? "+" : ""}${fmtNum(diff, 2)}）`;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const width = Math.max(260, rect.width - 20);
+  const height = 210;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+
+  const pad = { top: 14, right: 14, bottom: 26, left: 60 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  let minV = Math.min(...values);
+  let maxV = Math.max(...values);
+  if (minV === maxV) {
+    minV -= 100;
+    maxV += 100;
+  } else {
+    const m = (maxV - minV) * 0.08;
+    minV -= m;
+    maxV += m;
+  }
+
+  const xOf = (i) => pad.left + (i / (pts.length - 1)) * plotW;
+  const yOf = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
+
+  // Grid & Y labels
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#6c7a90";
+  ctx.font = "11px Inter, sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let g = 0; g <= 3; g++) {
+    const val = minV + ((maxV - minV) * (3 - g)) / 3;
+    const y = pad.top + (plotH * g) / 3;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(fmtNum(val, 0), pad.left - 8, y);
+  }
+
+  // Area & Line
+  const lineColor = diff >= 0 ? "#00c896" : "#f2495e";
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+  grad.addColorStop(0, diff >= 0 ? "rgba(0,200,150,0.22)" : "rgba(242,73,94,0.22)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = xOf(i);
+    const y = yOf(v);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.lineTo(xOf(values.length - 1), pad.top + plotH);
+  ctx.lineTo(xOf(0), pad.top + plotH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // X labels
+  ctx.fillStyle = "#6c7a90";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  const tickCount = Math.min(4, pts.length);
+  for (let t = 0; t < tickCount; t++) {
+    const idx = Math.round((t * (pts.length - 1)) / Math.max(1, tickCount - 1));
+    const lbl = fmtShortTaipeiMs(pts[idx].ts).split(" ")[0];
+    ctx.fillText(lbl, xOf(idx), pad.top + plotH + 7);
+  }
+
+  // Hover tooltip
+  const tooltip = document.getElementById("equity-tooltip");
+  canvas.onmousemove = (ev) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = ev.clientX - r.left;
+    const ratio = Math.max(0, Math.min(1, (mx - pad.left) / Math.max(1, plotW)));
+    const idx = Math.round(ratio * (pts.length - 1));
+    const pt = pts[idx];
+    const v = values[idx];
+    tooltip.innerHTML =
+      `<div style="color:#9aa7bc">${escapeHtml(pt.time_tpe || fmtTaipeiMs(pt.ts))}</div>` +
+      `<div><strong>${fmtNum(v, 2)} USD</strong></div>` +
+      (pt.cash_flow ? `<div style="color:#f5a524">出入金：${fmtSignedUsdt(pt.cash_flow)}</div>` : "");
+    tooltip.style.display = "block";
+    const tx = Math.min(width - 170, Math.max(10, xOf(idx) + 12));
+    tooltip.style.left = `${tx}px`;
+    tooltip.style.top = "12px";
+  };
+  canvas.onmouseleave = () => {
+    tooltip.style.display = "none";
+  };
+}
+
+/* ==================== 頁籤 1：目前持倉（合約＋現貨） ==================== */
+function renderPositions() {
+  const pv = STATE.positionsView;
+  const swapListEl = document.getElementById("swap-positions-list");
+  const spotListEl = document.getElementById("spot-holdings-list");
+  const dustEl = document.getElementById("spot-dust-note");
+
+  if (!pv) {
+    swapListEl.innerHTML = '<div class="empty-state">尚未載入 OKX 持倉快照（無資料）</div>';
+    spotListEl.innerHTML = '<div class="empty-state">無資料</div>';
+    return;
+  }
+
+  const allSwaps = pv.swap_positions || [];
+  const allSpots = pv.spot_holdings || [];
+  document.getElementById("tab-cnt-positions").textContent = String(allSwaps.length + allSpots.length);
+  document.getElementById("pf-all").textContent = String(allSwaps.length);
+  document.getElementById("pf-long").textContent = String(allSwaps.filter((p) => p.pos_side === "long").length);
+  document.getElementById("pf-short").textContent = String(allSwaps.filter((p) => p.pos_side === "short").length);
+  document.getElementById("pf-disc").textContent = String(allSwaps.filter((p) => p.has_discrepancy).length);
+
+  const q = STATE.posSearch.trim().toLowerCase();
+  let rows = allSwaps.filter((p) => {
+    if (STATE.posFilter === "long" && p.pos_side !== "long") return false;
+    if (STATE.posFilter === "short" && p.pos_side !== "short") return false;
+    if (STATE.posFilter === "disc" && !p.has_discrepancy) return false;
+    if (q && !p.inst_id.toLowerCase().includes(q) && !p.strategy.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    if (STATE.posSort === "upl") return b.upl - a.upl;
+    if (STATE.posSort === "upl_pct") return b.upl_ratio_pct - a.upl_ratio_pct;
+    if (STATE.posSort === "ctime") return b.c_time - a.c_time;
+    return b.notional_usd - a.notional_usd;
+  });
+
+  if (!rows.length) {
+    swapListEl.innerHTML = '<div class="empty-state">沒有符合篩選條件的合約持倉</div>';
+  } else {
+    swapListEl.innerHTML = rows.map((p) => {
+      const sideLabel = p.pos_side === "long" ? "做多" : "做空";
+      const sideCls = p.pos_side === "long" ? "side-long" : "side-short";
+      const slText = isFiniteNum(p.okx_sl_px) ? `停損 ${fmtPrice(p.okx_sl_px)}` : "停損 無掛單";
+      const tpText = isFiniteNum(p.okx_tp_px) ? `止盈 ${fmtPrice(p.okx_tp_px)}` : "止盈 無掛單";
+      const isOrphan = p.strategy.includes("未追蹤");
+
+      const discLine = p.has_discrepancy
+        ? `<div class="pos-disc-alert">⚠ 對帳不一致：OKX 持倉 ${escapeHtml(p.pos_raw)} 張 vs 帳本 ${fmtQty(p.ledger_sz)} 張（差 ${p.sz_diff >= 0 ? "+" : ""}${fmtQty(p.sz_diff)}）</div>`
+        : "";
+
+      return `
+        <article class="pos-card ${p.has_discrepancy ? "has-disc" : ""}">
+          <div class="pos-top">
+            <div class="pos-title-left">
+              <button type="button" class="coin-btn" data-kline-inst="${escapeHtml(p.inst_id)}" data-kline-side="${escapeHtml(p.pos_side)}">
+                <span>${escapeHtml(p.coin)}</span>
+                <span class="coin-inst-sub">${escapeHtml(p.inst_id)}</span>
+              </button>
+              <span class="side-tag ${sideCls}">${sideLabel}</span>
+              <span class="lev-tag">${escapeHtml(p.lever || "-")}x ${escapeHtml(p.mgn_mode || "")}</span>
+              <span class="strat-tag ${isOrphan ? "is-orphan" : ""}">${escapeHtml(p.strategy)}</span>
+            </div>
+            <div class="pos-top-right">
+              <div class="upl-block tabular">
+                <span class="upl-amt ${pnlCls(p.upl)}">${fmtSignedUsdt(p.upl, 2)}</span>
+                <span class="upl-pct ${pnlCls(p.upl_ratio_pct)}">${p.upl_ratio_pct >= 0 ? "+" : ""}${p.upl_ratio_pct.toFixed(2)}%</span>
+              </div>
+              <button type="button" class="kline-open-btn" data-kline-inst="${escapeHtml(p.inst_id)}" data-kline-side="${escapeHtml(p.pos_side)}">📈 K線</button>
+            </div>
+          </div>
+
+          <div class="pos-metrics-grid tabular">
+            <div class="pm-cell">
+              <span class="pm-label">數量 (OKX 張 / 幣數)</span>
+              <span class="pm-val">${escapeHtml(p.pos_raw)} 張 <span class="dim">(${fmtQty(p.base_qty)} ${escapeHtml(p.coin)})</span></span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">開倉均價 (OKX)</span>
+              <span class="pm-val">${fmtPrice(p.avg_px)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">標記價 (OKX)</span>
+              <span class="pm-val">${fmtPrice(p.mark_px)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">開倉時間 (台北)</span>
+              <span class="pm-val">${escapeHtml(p.c_time_tpe || "無資料")}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">停損 ／ 停利 (OKX 掛單)</span>
+              <span class="pm-val">${escapeHtml(slText)} ／ ${escapeHtml(tpText)}</span>
+            </div>
+          </div>
+
+          <div class="pos-footer">
+            <div><strong>開倉原因：</strong>${escapeHtml(p.entry_reason)} <span class="dim">· 倉位價值 ${fmtNum(p.notional_usd, 2)} USD · 持倉已實現 ${fmtSignedUsdt(p.realized_pnl, 2)}（含費/資金費）</span></div>
+            ${discLine}
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  // 現貨持幣
+  if (!allSpots.length) {
+    spotListEl.innerHTML = '<div class="empty-state">目前無非 USDT 現貨持幣</div>';
+  } else {
+    spotListEl.innerHTML = allSpots.map((s) => {
+      const hasCost = isFiniteNum(s.avg_cost_usdt);
+      const hasUpl = isFiniteNum(s.ref_unrealized_pnl_usdt);
+      const isAlert = s.has_discrepancy;
+      return `
+        <article class="pos-card ${isAlert ? "has-disc" : ""}">
+          <div class="pos-top">
+            <div class="pos-title-left">
+              <button type="button" class="coin-btn" data-kline-spot="${escapeHtml(s.inst_id)}">
+                <span>${escapeHtml(s.ccy)}</span>
+                <span class="coin-inst-sub">${escapeHtml(s.inst_id)}</span>
+              </button>
+              <span class="side-tag side-spot">現貨持幣</span>
+              <span class="strat-tag ${isAlert ? "is-orphan" : ""}">${escapeHtml(s.strategy)}</span>
+            </div>
+            <div class="pos-top-right">
+              <div class="upl-block tabular">
+                <span class="upl-amt">${fmtNum(s.eq_usd, 2)} USD</span>
+                <span class="upl-pct ${hasUpl ? pnlCls(s.ref_unrealized_pnl_usdt) : "dim"}">${hasUpl ? `推算浮動 ${fmtSignedUsdt(s.ref_unrealized_pnl_usdt, 2)}` : "無成本資料"}</span>
+              </div>
+              <button type="button" class="kline-open-btn" data-kline-spot="${escapeHtml(s.inst_id)}">📈 K線</button>
+            </div>
+          </div>
+
+          <div class="pos-metrics-grid tabular">
+            <div class="pm-cell">
+              <span class="pm-label">OKX 實際數量 (eq)</span>
+              <span class="pm-val">${fmtQty(s.eq)} ${escapeHtml(s.ccy)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">買入均價 (成交推算)</span>
+              <span class="pm-val">${hasCost ? fmtPrice(s.avg_cost_usdt) : "無成本資料"}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">最新市價 (OKX)</span>
+              <span class="pm-val">${fmtPrice(s.last_px)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">帳本紀錄數量</span>
+              <span class="pm-val ${isAlert ? "neg" : ""}">${fmtQty(s.ledger_qty)} ${escapeHtml(s.ccy)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">開倉時間 ／ 停損停利</span>
+              <span class="pm-val">${escapeHtml(s.entry_time_tpe)} ／ 無掛單</span>
+            </div>
+          </div>
+
+          <div class="pos-footer">
+            <div><strong>開倉原因：</strong>${escapeHtml(s.entry_reason)}</div>
+            ${isAlert ? `<div class="pos-disc-alert">⚠ 對帳不一致：OKX 現貨 ${fmtQty(s.eq)} vs 帳本 ${fmtQty(s.ledger_qty)}（差 ${s.qty_diff >= 0 ? "+" : ""}${fmtQty(s.qty_diff)} ${escapeHtml(s.ccy)}）</div>` : ""}
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  const dust = pv.spot_dust || [];
+  if (dust.length) {
+    dustEl.hidden = false;
+    dustEl.textContent = `另有極小額零頭餘額（估值 < 0.01 USD）：${dust.map((d) => `${d.ccy} ${d.eq}`).join("、")}`;
+  } else {
+    dustEl.hidden = true;
+  }
+}
+
+/* ==================== 頁籤 2：成交紀錄（OKX 原始明細） ==================== */
+function renderFills() {
+  const all = STATE.parsedFills || [];
+  document.getElementById("tab-cnt-fills").textContent = String(all.length);
+  document.getElementById("ff-all").textContent = String(all.length);
+  document.getElementById("ff-swap").textContent = String(all.filter((f) => f.instType === "SWAP").length);
+  document.getElementById("ff-spot").textContent = String(all.filter((f) => f.instType === "SPOT").length);
+
+  const q = STATE.fillsSearch.trim().toLowerCase();
+  const filtered = all.filter((f) => {
+    if (STATE.fillsType === "SWAP" && f.instType !== "SWAP") return false;
+    if (STATE.fillsType === "SPOT" && f.instType !== "SPOT") return false;
+    if (STATE.fillsType === "close" && !f.isClose) return false;
+    if (q) {
+      const hay = `${f.instId} ${f.ordId} ${f.tradeId} ${f.clOrdId} ${f.action} ${f.strategy}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / STATE.fillsPageSize));
+  if (STATE.fillsPage > totalPages) STATE.fillsPage = totalPages;
+  const start = (STATE.fillsPage - 1) * STATE.fillsPageSize;
+  const slice = filtered.slice(start, start + STATE.fillsPageSize);
+
+  const listEl = document.getElementById("fills-list");
+  if (!slice.length) {
+    listEl.innerHTML = '<div class="empty-state">查無符合條件的 OKX 成交明細</div>';
+  } else {
+    listEl.innerHTML = slice.map((f) => {
+      const actCls =
+        f.action === "開多" || f.action === "現貨買進"
+          ? "side-long"
+          : f.action === "開空" || f.action === "現貨賣出"
+          ? "side-short"
+          : "side-spot";
+      const pnlHtml =
+        f.instType === "SPOT"
+          ? '<span class="dim">無資料（OKX 現貨無此欄位）</span>'
+          : `<span class="${pnlCls(f.fillPnl)}">${fmtSignedUsdt(f.fillPnl, 4)}</span>`;
+
+      return `
+        <article class="fill-card">
+          <div class="fill-head">
+            <div class="fill-head-left">
+              <span class="fill-inst">${escapeHtml(f.instId)}</span>
+              <span class="side-tag ${actCls}">${escapeHtml(f.action)}</span>
+              <span class="lev-tag">${escapeHtml(f.instType)}</span>
+              <span class="strat-tag">${escapeHtml(f.strategy)}</span>
+            </div>
+            <span class="fill-time tabular">${escapeHtml(f.timeTpe)} (台北)</span>
+          </div>
+
+          <div class="fill-grid tabular">
+            <div class="pm-cell">
+              <span class="pm-label">成交價格</span>
+              <span class="pm-val">${fmtPrice(f.fillPx)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">成交數量</span>
+              <span class="pm-val">${escapeHtml(f.fillSz)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">手續費與幣別</span>
+              <span class="pm-val neg">${escapeHtml(f.fee)} ${escapeHtml(f.feeCcy)}</span>
+            </div>
+            <div class="pm-cell">
+              <span class="pm-label">已實現損益 (OKX)</span>
+              <span class="pm-val">${pnlHtml}</span>
+            </div>
+          </div>
+
+          <div class="fill-ids-row mono">
+            <span class="id-chip">
+              <span>ordId: ${escapeHtml(f.ordId || "無資料")}</span>
+              ${f.ordId ? `<button type="button" class="copy-btn" data-copy="${escapeHtml(f.ordId)}" data-copy-lbl="ordId">複製</button>` : ""}
+            </span>
+            <span class="id-chip">
+              <span>tradeId: ${escapeHtml(f.tradeId || "無資料")}</span>
+              ${f.tradeId ? `<button type="button" class="copy-btn" data-copy="${escapeHtml(f.tradeId)}" data-copy-lbl="tradeId">複製</button>` : ""}
+            </span>
+            ${f.clOrdId ? `<span class="id-chip">clOrdId: ${escapeHtml(f.clOrdId)}</span>` : ""}
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  document.getElementById("fills-page-info").textContent =
+    `第 ${STATE.fillsPage} / ${totalPages} 頁（共 ${filtered.length.toLocaleString("zh-TW")} 筆）`;
+  document.getElementById("fills-prev-btn").disabled = STATE.fillsPage <= 1;
+  document.getElementById("fills-next-btn").disabled = STATE.fillsPage >= totalPages;
+}
+
+/* ==================== 頁籤 3：對帳差異清單 ==================== */
+function renderReconcileTab() {
+  const rec = STATE.reconciliation;
+  const box = document.getElementById("recon-summary-box");
+  const cmpEl = document.getElementById("recon-compare-list");
+  const listEl = document.getElementById("disc-list");
+  const limEl = document.getElementById("okx-limitations-list");
+
+  if (!rec) {
+    box.textContent = "尚未載入對帳報告（無資料）";
+    cmpEl.innerHTML = "";
+    listEl.innerHTML = '<div class="empty-state">無資料</div>';
+    return;
+  }
+
+  const cnt = Number(rec.inconsistency_count || 0);
+  const okx = rec.okx_summary || {};
+  const led = rec.ledger_reference || {};
+  const ps = rec.trade_pairings_summary || {};
+
+  box.className = `recon-summary-box ${cnt === 0 ? "is-ok" : "is-error"}`;
+  box.innerHTML =
+    `<div><strong>最後對帳時間：</strong>${escapeHtml(rec.checked_at_tpe)} · <strong>結果：</strong>` +
+    `<span class="${cnt === 0 ? "pos" : "neg"}">${escapeHtml(rec.status_label)}</span></div>` +
+    `<div style="margin-top:4px;color:#9aa7bc;font-size:12px;">` +
+    `帳本歷史平倉配對：共 ${ps.total_ledger_closed_trades || 0} 筆，成功配對 OKX 訂單 ${ps.matched_count || 0} 筆，未配對 ${ps.unmatched_count || 0} 筆（帳本原先自帶 ordId 筆數：${ps.had_ord_id_in_ledger || 0} 筆）· ` +
+    `OKX USDT 帳單流水校驗誤差：${fmtNum(okx.usdt_bills_identity_diff, 6)} USDT</div>`;
+
+  // 並排對照表
+  const compareRows = [
+    {
+      name: "帳戶總權益 (totalEq)",
+      sub: "OKX 全幣種合計 USD",
+      okxVal: `${fmtNum(okx.total_eq_usd, 4)} USD`,
+      ledVal: isFiniteNum(led.last_equity_usdt) ? `${fmtNum(led.last_equity_usdt, 4)} USDT` : "無資料",
+      diff: isFiniteNum(led.last_equity_usdt) ? `${(led.last_equity_usdt - okx.total_eq_usd >= 0 ? "+" : "")}${fmtNum(led.last_equity_usdt - okx.total_eq_usd, 4)}` : "—",
+      mismatch: isFiniteNum(led.last_equity_usdt) && Math.abs(led.last_equity_usdt - okx.total_eq_usd) > 5.0,
+    },
+    {
+      name: "USDT 可用餘額 (availBal)",
+      sub: "OKX details[USDT].availBal",
+      okxVal: `${fmtNum(okx.usdt_avail_bal, 4)} USDT`,
+      ledVal: "無資料（帳本未記錄）",
+      diff: "帳本缺欄位",
+      mismatch: false,
+    },
+    {
+      name: "合約累計已實現（含費與資金費）",
+      sub: "OKX bills type=2,8,9 淨額",
+      okxVal: fmtSignedUsdt(okx.swap_net_realized_pnl_usdt, 4),
+      ledVal: `總計 ${fmtSignedUsdt(led.summary_realized_pnl_usdt, 4)} / 明細 ${fmtSignedUsdt(led.closed_trades_pnl_sum_usdt, 4)}`,
+      diff: fmtSignedUsdt((led.summary_realized_pnl_usdt || 0) - okx.swap_net_realized_pnl_usdt, 4),
+      mismatch: Math.abs((led.summary_realized_pnl_usdt || 0) - okx.swap_net_realized_pnl_usdt) > 0.05,
+    },
+    {
+      name: "未實現損益 (UPL)",
+      sub: "OKX details[USDT].upl（僅合約）",
+      okxVal: fmtSignedUsdt(okx.usdt_upl, 4),
+      ledVal: fmtSignedUsdt(led.last_unrealized_pnl_usdt, 4),
+      diff: fmtSignedUsdt((led.last_unrealized_pnl_usdt || 0) - okx.usdt_upl, 4),
+      mismatch: Math.abs((led.last_unrealized_pnl_usdt || 0) - okx.usdt_upl) > 0.05,
+    },
+    {
+      name: "USDT 手續費（合約＋現貨賣單）",
+      sub: "OKX bills 實扣 USDT 手續費",
+      okxVal: fmtSignedUsdt((okx.swap_fees_usdt || 0) + (okx.spot_usdt_fees || 0), 4),
+      ledVal: fmtSignedUsdt(led.closed_trades_fee_sum_usdt, 4),
+      diff: fmtSignedUsdt((led.closed_trades_fee_sum_usdt || 0) - ((okx.swap_fees_usdt || 0) + (okx.spot_usdt_fees || 0)), 4),
+      mismatch: Math.abs((led.closed_trades_fee_sum_usdt || 0) - ((okx.swap_fees_usdt || 0) + (okx.spot_usdt_fees || 0))) > 0.05,
+    },
+    {
+      name: "資金費淨額 (bills type=8)",
+      sub: `收入 ${fmtSignedUsdt(okx.swap_funding_received_usdt)} / 支出 ${fmtSignedUsdt(okx.swap_funding_paid_usdt)}`,
+      okxVal: fmtSignedUsdt(okx.swap_funding_net_usdt, 4),
+      ledVal: "無資料（帳本未獨立記帳）",
+      diff: fmtSignedUsdt(-(okx.swap_funding_net_usdt || 0), 4),
+      mismatch: Math.abs(okx.swap_funding_net_usdt || 0) > 0.05,
+    },
+    {
+      name: "開倉合約檔數",
+      sub: "OKX positions vs 帳本獨立合約鍵",
+      okxVal: `${okx.open_positions_count} 檔`,
+      ledVal: `${led.ledger_swap_positions_count} 檔`,
+      diff: `${(led.ledger_swap_positions_count || 0) - (okx.open_positions_count || 0)} 檔`,
+      mismatch: (led.ledger_swap_positions_count || 0) !== (okx.open_positions_count || 0),
+    },
+  ];
+
+  cmpEl.innerHTML = compareRows.map((r) => `
+    <div class="cmp-row tabular ${r.mismatch ? "is-mismatch" : ""}">
+      <div><span class="cmp-label">${escapeHtml(r.name)}</span><span class="cmp-sub">${escapeHtml(r.sub)}</span></div>
+      <div><span class="pm-label">OKX 原值</span><strong>${escapeHtml(r.okxVal)}</strong></div>
+      <div><span class="pm-label">帳本參考</span><span class="${r.mismatch ? "neg" : "dim"}">${escapeHtml(r.ledVal)}</span></div>
+      <div><span class="pm-label">差額</span><strong class="${r.mismatch ? "neg" : "pos"}">${escapeHtml(r.diff)}</strong></div>
+      <div><span class="side-tag ${r.mismatch ? "side-short" : "side-long"}">${r.mismatch ? "對不上" : "OKX 原值"}</span></div>
+    </div>`).join("");
+
+  // 差異清單篩選
+  const q = STATE.discSearch.trim().toLowerCase();
+  const discs = (rec.discrepancies || []).filter((d) => {
+    if (STATE.discCat !== "all" && d.category !== STATE.discCat) return false;
+    if (q) {
+      const hay = `${d.category} ${d.item} ${d.field} ${d.ledger_value} ${d.okx_value} ${d.reason}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!discs.length) {
+    listEl.innerHTML = '<div class="empty-state">此篩選條件下無差異項目</div>';
+  } else {
+    listEl.innerHTML = discs.map((d, idx) => {
+      const sev = d.severity || "warning";
+      const sevTxt = sev === "error" ? "不一致" : sev === "warning" ? "偏差警示" : "缺欄位補充";
+      return `
+        <article class="disc-card sev-${escapeHtml(sev)}">
+          <div class="disc-head">
+            <div>
+              <span class="disc-cat">${escapeHtml(d.category)}</span>
+              <span class="disc-item-title">#${idx + 1} ${escapeHtml(d.item)}</span>
+            </div>
+            <span class="disc-sev sev-${escapeHtml(sev)}">${sevTxt}</span>
+          </div>
+          <div class="disc-values tabular">
+            <div class="pm-cell"><span class="pm-label">欄位</span><span class="pm-val">${escapeHtml(d.field)}</span></div>
+            <div class="pm-cell"><span class="pm-label">帳本值</span><span class="pm-val neg">${escapeHtml(String(d.ledger_value))}</span></div>
+            <div class="pm-cell"><span class="pm-label">OKX 原值</span><span class="pm-val pos">${escapeHtml(String(d.okx_value))}</span></div>
+            <div class="pm-cell"><span class="pm-label">差多少</span><span class="pm-val ${sev === "error" ? "neg" : "warn"}">${escapeHtml(String(d.diff))}</span></div>
+          </div>
+          <div class="disc-reason"><strong>原因：</strong>${escapeHtml(d.reason)}</div>
+        </article>`;
+    }).join("");
+  }
+
+  limEl.innerHTML = (rec.okx_limitations || [])
+    .map((line) => `<li>${escapeHtml(line)}</li>`)
+    .join("");
+}
+
+/* ==================== K 線圖彈窗（標出進場點） ==================== */
+async function fetchOkxCandles(instId, bar, entryTs) {
+  const fetchPage = async (url) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await fetch(url, { signal: controller.signal });
+      if (!r.ok) return [];
+      const j = await r.json();
+      return j && j.code === "0" && Array.isArray(j.data) ? j.data : [];
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const map = new Map();
+  const ingest = (rows) => {
+    for (const r of rows) {
+      const ts = Number(r[0]);
+      const o = Number(r[1]);
+      const h = Number(r[2]);
+      const l = Number(r[3]);
+      const c = Number(r[4]);
+      const v = Number(r[5] || 0);
+      if (Number.isFinite(ts) && o > 0 && h > 0 && l > 0 && c > 0) {
+        map.set(ts, { ts, o, h, l, c, v });
+      }
+    }
+  };
+
+  const primary = await fetchPage(
+    `https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${encodeURIComponent(bar)}&limit=120`
+  );
+  ingest(primary);
+
+  // 若開倉時間早於目前抓到的最舊 K 棒，往回補抓最多 2 頁 history-candles 讓進場點出現在圖上
+  if (entryTs > 0 && map.size > 0) {
+    for (let p = 0; p < 2; p++) {
+      const oldest = Math.min(...map.keys());
+      if (oldest <= entryTs) break;
+      const older = await fetchPage(
+        `https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(instId)}&bar=${encodeURIComponent(bar)}&after=${oldest}&limit=100`
+      );
+      if (!older.length) break;
+      const before = map.size;
+      ingest(older);
+      if (map.size === before) break;
+    }
+  }
+
+  let sorted = Array.from(map.values()).sort((a, b) => a.ts - b.ts);
+  if (sorted.length > 160) {
+    sorted = sorted.slice(-160);
+  }
+  return sorted;
+}
+
+function drawKlineCanvas() {
+  const canvas = document.getElementById("kline-canvas");
+  const target = STATE.klineTarget;
+  const candles = STATE.klineCandles || [];
+  if (!canvas || !target || candles.length < 2) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const width = Math.max(280, rect.width - 16);
+  const height = 340;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+
+  const pad = { top: 20, right: 78, bottom: 28, left: 12 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  let minP = Math.min(...candles.map((c) => c.l));
+  let maxP = Math.max(...candles.map((c) => c.h));
+  if (isFiniteNum(target.entryPx) && target.entryPx > 0) {
+    minP = Math.min(minP, target.entryPx);
+    maxP = Math.max(maxP, target.entryPx);
+  }
+  if (isFiniteNum(target.markPx) && target.markPx > 0) {
+    minP = Math.min(minP, target.markPx);
+    maxP = Math.max(maxP, target.markPx);
+  }
+  if (isFiniteNum(target.slPx) && target.slPx > 0) {
+    // 若停損價在合理範圍內也納入 Y 軸
+    if (target.slPx <= maxP * 1.45 && target.slPx >= minP * 0.55) {
+      minP = Math.min(minP, target.slPx);
+      maxP = Math.max(maxP, target.slPx);
+    }
+  }
+  const margin = (maxP - minP) * 0.08 || maxP * 0.02;
+  minP -= margin;
+  maxP += margin;
+
+  const stepX = plotW / candles.length;
+  const bodyW = Math.max(2, Math.min(10, stepX * 0.62));
+  const xOf = (i) => pad.left + stepX * i + stepX * 0.5;
+  const yOf = (p) => pad.top + ((maxP - p) / Math.max(1e-12, maxP - minP)) * plotH;
+
+  // 水平格線與右側價位刻度
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#8a99b0";
+  ctx.font = "11px JetBrains Mono, monospace";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  for (let g = 0; g <= 4; g++) {
+    const p = minP + ((maxP - minP) * (4 - g)) / 4;
+    const y = pad.top + (plotH * g) / 4;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(fmtPrice(p), width - pad.right + 6, y);
+  }
+
+  // 畫蠟燭
+  candles.forEach((c, i) => {
+    const x = xOf(i);
+    const up = c.c >= c.o;
+    const col = up ? "#00c896" : "#f2495e";
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, yOf(c.h));
+    ctx.lineTo(x, yOf(c.l));
     ctx.stroke();
 
-    const tickIndices = chooseTickIndices(coords.length, isMobile ? 4 : 5);
-    ctx.fillStyle = "#64748b";
-    ctx.font = isMobile ? "10px Inter, sans-serif" : "11px Inter, sans-serif";
-    let lastRight = -Infinity;
-    tickIndices.forEach((idx, posIdx) => {
-      const label = shortDateOnlyFromPt(coords[idx].pt);
-      const tw = ctx.measureText(label).width;
-      let tx = coords[idx].x - tw / 2;
-      if (posIdx === 0) tx = Math.max(padL, coords[idx].x);
-      if (posIdx === tickIndices.length - 1) tx = Math.min(width - padR - tw, coords[idx].x - tw);
-      if (tx >= lastRight + 8) {
-        ctx.fillText(label, tx, height - 6);
-        lastRight = tx + tw;
+    const yO = yOf(c.o);
+    const yC = yOf(c.c);
+    const top = Math.min(yO, yC);
+    const h = Math.max(1.5, Math.abs(yC - yO));
+    ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+  });
+
+  // 畫價格參考線（進場價、標記價、停損價）
+  const drawHLine = (price, color, label, dashed = true) => {
+    if (!isFiniteNum(price) || price <= 0) return;
+    const y = yOf(price);
+    if (y < pad.top - 4 || y > pad.top + plotH + 4) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 右側標籤膠囊
+    ctx.fillStyle = color;
+    ctx.fillRect(width - pad.right + 2, y - 9, pad.right - 4, 18);
+    ctx.fillStyle = "#080b10";
+    ctx.font = "bold 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(fmtPrice(price), width - pad.right + 5, y);
+
+    // 左側小字
+    ctx.fillStyle = color;
+    ctx.font = "bold 11px Noto Sans TC, sans-serif";
+    ctx.fillText(`${label} ${fmtPrice(price)}`, pad.left + 6, Math.max(pad.top + 10, y - 10));
+    ctx.restore();
+  };
+
+  drawHLine(target.markPx, "#38bdf8", "標記價", true);
+  drawHLine(target.slPx, "#f2495e", "OKX 停損", true);
+  drawHLine(target.entryPx, "#f5a524", "進場均價", true);
+
+  // 標出進場點箭頭（找最接近 entryTs 的 K 棒）
+  if (isFiniteNum(target.entryTs) && target.entryTs > 0 && isFiniteNum(target.entryPx) && target.entryPx > 0) {
+    let bestIdx = -1;
+    let bestDiff = Infinity;
+    candles.forEach((c, i) => {
+      const diff = Math.abs(c.ts - target.entryTs);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
       }
     });
-
-    if (highlightIdx !== null && coords[highlightIdx]) {
-      const c = coords[highlightIdx];
-      ctx.strokeStyle = "rgba(243, 246, 250, 0.28)";
-      ctx.lineWidth = 1;
+    if (bestIdx >= 0) {
+      const ex = xOf(bestIdx);
+      const ey = yOf(target.entryPx);
+      const isShort = target.posSide === "short";
+      ctx.save();
+      // 垂直淡虛線
+      ctx.strokeStyle = "rgba(245, 165, 36, 0.45)";
+      ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(c.x, padT);
-      ctx.lineTo(c.x, padT + plotH);
+      ctx.moveTo(ex, pad.top);
+      ctx.lineTo(ex, pad.top + plotH);
       ctx.stroke();
+      ctx.setLineDash([]);
 
-      ctx.fillStyle = "#38bdf8";
-      ctx.strokeStyle = "#080b10";
-      ctx.lineWidth = 2;
+      // 進場圓點與三角形
+      ctx.fillStyle = "#f5a524";
       ctx.beginPath();
-      ctx.arc(c.x, c.y, 4.5, 0, Math.PI * 2);
+      ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#080b10";
+      ctx.lineWidth = 1.8;
       ctx.stroke();
+
+      const tag = isShort ? "▼ 進場(空)" : "▲ 進場(多)";
+      ctx.font = "bold 11px Noto Sans TC, sans-serif";
+      const tw = ctx.measureText(tag).width + 12;
+      const bx = Math.min(width - pad.right - tw - 4, Math.max(pad.left + 4, ex - tw / 2));
+      const by = isShort ? Math.max(pad.top + 4, ey - 28) : Math.min(pad.top + plotH - 22, ey + 11);
+      ctx.fillStyle = "#f5a524";
+      ctx.fillRect(bx, by, tw, 19);
+      ctx.fillStyle = "#080b10";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tag, bx + tw / 2, by + 9.5);
+      ctx.restore();
     }
   }
 
-  render(null);
-  attachChartInteraction(
-    canvas,
-    tooltip,
-    coords,
-    (c) => `
-      <div class="tt-date tabular">${escapeHtml(c.pt.time_tpe || "-")}（台北）</div>
-      <div class="tt-row"><span class="tt-label">帳戶總值</span><strong class="tabular">${fmtNum(c.val, 2)} USDT</strong></div>
-      <div class="tt-row"><span class="tt-label">累計報酬率</span><strong class="tabular ${pnlClass(c.pt.twr_pct)}">${fmtSignedPct(c.pt.twr_pct, 2)}</strong></div>
-    `,
-    render
-  );
+  // X 軸時間刻度
+  ctx.fillStyle = "#6c7a90";
+  ctx.font = "11px Inter, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  const xTicks = Math.min(5, candles.length);
+  for (let t = 0; t < xTicks; t++) {
+    const idx = Math.round((t * (candles.length - 1)) / Math.max(1, xTicks - 1));
+    ctx.fillText(fmtShortTaipeiMs(candles[idx].ts), xOf(idx), pad.top + plotH + 7);
+  }
+
+  // Tooltip
+  const tooltip = document.getElementById("kline-tooltip");
+  canvas.onmousemove = (ev) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = ev.clientX - r.left;
+    const idx = Math.max(0, Math.min(candles.length - 1, Math.floor((mx - pad.left) / Math.max(1, stepX))));
+    const c = candles[idx];
+    const chg = ((c.c - c.o) / c.o) * 100;
+    tooltip.innerHTML =
+      `<div style="color:#9aa7bc">${escapeHtml(fmtTaipeiMs(c.ts))} (台北)</div>` +
+      `<div>開 ${fmtPrice(c.o)} · 高 ${fmtPrice(c.h)}</div>` +
+      `<div>低 ${fmtPrice(c.l)} · 收 <strong class="${chg >= 0 ? "pos" : "neg"}">${fmtPrice(c.c)} (${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%)</strong></div>`;
+    tooltip.style.display = "block";
+    const tx = Math.min(width - 210, Math.max(10, xOf(idx) + 12));
+    tooltip.style.left = `${tx}px`;
+    tooltip.style.top = "12px";
+  };
+  canvas.onmouseleave = () => {
+    tooltip.style.display = "none";
+  };
 }
 
-/* ==================== 小白名詞小抄彈窗與懸停提示 ==================== */
-function setupGlossary() {
-  const modal = document.getElementById("glossary-modal");
-  const openBtn = document.getElementById("open-glossary-btn");
-  const closeBtn = document.getElementById("close-glossary-btn");
-  const itemsEl = document.getElementById("glossary-items");
-  const popover = document.getElementById("term-popover");
+async function openKlineModal(target) {
+  STATE.klineTarget = target;
+  const modal = document.getElementById("kline-modal");
+  const statusEl = document.getElementById("kline-status");
+  document.getElementById("kline-modal-title").textContent =
+    `${target.instId}（${target.sideLabel}）· ${target.strategy}`;
+  document.getElementById("kline-modal-sub").textContent =
+    `開倉時間：${target.entryTimeTpe} · 開倉均價：${isFiniteNum(target.entryPx) ? fmtPrice(target.entryPx) : "無成本資料"} · 標記/最新價：${fmtPrice(target.markPx)}`;
 
-  if (itemsEl) {
-    itemsEl.innerHTML = GLOSSARY_ENTRIES.map((g) => `
-      <article class="glossary-item">
-        <div class="glossary-item-head">
-          <span class="glossary-item-tag ${g.tagCls}">${escapeHtml(g.tag)}</span>
-          <span class="glossary-item-term">${escapeHtml(g.term)}</span>
-        </div>
-        <p class="glossary-item-desc">${escapeHtml(g.desc)}</p>
-      </article>
-    `).join("");
+  document.getElementById("kline-legend").innerHTML =
+    `<span><i class="kl-dot" style="background:#f5a524"></i>進場點 ${isFiniteNum(target.entryPx) ? fmtPrice(target.entryPx) : "無資料"}</span>` +
+    `<span><i class="kl-dot" style="background:#38bdf8"></i>標記/市價 ${fmtPrice(target.markPx)}</span>` +
+    (isFiniteNum(target.slPx) ? `<span><i class="kl-dot" style="background:#f2495e"></i>停損 ${fmtPrice(target.slPx)}</span>` : "");
+
+  document.getElementById("kline-meta-grid").innerHTML = `
+    <div class="pm-cell"><span class="pm-label">持倉數量 (OKX)</span><span class="pm-val">${escapeHtml(target.qtyLabel)}</span></div>
+    <div class="pm-cell"><span class="pm-label">未實現損益</span><span class="pm-val ${isFiniteNum(target.upl) ? pnlCls(target.upl) : "dim"}">${isFiniteNum(target.upl) ? fmtSignedUsdt(target.upl, 2) : "無資料"}</span></div>
+    <div class="pm-cell"><span class="pm-label">停損 ／ 停利</span><span class="pm-val">${escapeHtml(target.slTpLabel)}</span></div>
+    <div class="pm-cell"><span class="pm-label">開倉原因</span><span class="pm-val">${escapeHtml(target.entryReason)}</span></div>
+  `;
+
+  modal.hidden = false;
+  await loadKlineForCurrentBar();
+}
+
+async function loadKlineForCurrentBar() {
+  const target = STATE.klineTarget;
+  if (!target) return;
+  const statusEl = document.getElementById("kline-status");
+  statusEl.textContent = `正在從 OKX 公開行情載入 ${target.instId} (${STATE.klineBar}) K 線...`;
+  statusEl.hidden = false;
+
+  const candles = await fetchOkxCandles(target.instId, STATE.klineBar, target.entryTs || 0);
+  STATE.klineCandles = candles;
+  if (candles.length < 2) {
+    statusEl.textContent = `目前無法取得 ${target.instId} 的 OKX 公開 K 線資料，請稍後重試。`;
+    statusEl.hidden = false;
+    return;
   }
+  statusEl.hidden = true;
+  drawKlineCanvas();
+}
 
-  let activeTipTrigger = null;
-  let pinnedByClick = false;
-  const canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+/* ==================== 頁籤切換與互動事件 ==================== */
+function switchTab(tabName) {
+  STATE.activeTab = tabName;
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    const active = b.dataset.tab === tabName;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("is-active", p.id === `panel-${tabName}`);
+  });
+}
 
-  function hidePopover() {
-    if (!popover) return;
-    popover.hidden = true;
-    activeTipTrigger = null;
-    pinnedByClick = false;
-  }
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.addEventListener("click", () => switchTab(b.dataset.tab));
+  });
 
-  function showPopover(el) {
-    if (!popover || !el) return;
-    const key = el.getAttribute("data-glossary");
-    const entry = GLOSSARY_MAP[key];
-    if (!entry) return;
+  document.getElementById("recon-banner-btn").addEventListener("click", () => {
+    switchTab("reconcile");
+    document.querySelector(".main-tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
-    popover.innerHTML = `
-      <div class="term-pop-title">💡 ${escapeHtml(entry.term)}</div>
-      <div class="term-pop-body">${escapeHtml(entry.desc)}</div>
-    `;
-    popover.hidden = false;
-    activeTipTrigger = el;
-
-    const rect = el.getBoundingClientRect();
-    const popW = popover.offsetWidth || 300;
-    const popH = popover.offsetHeight || 88;
-
-    let left = rect.left + rect.width / 2 - popW / 2;
-    if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
-    if (left < 12) left = 12;
-
-    let top = rect.bottom + 8;
-    if (top + popH > window.innerHeight - 12) {
-      top = Math.max(12, rect.top - popH - 8);
-    }
-
-    popover.style.left = `${left}px`;
-    popover.style.top = `${top}px`;
-  }
-
-  // 事件代理：支援靜態與動態產生的關鍵詞標籤（桌面懸停＋點擊釘選、手機輕點開關）
-  if (canHover) {
-    document.addEventListener("mouseover", (e) => {
-      if (pinnedByClick) return;
-      const target = e.target.closest("[data-glossary]");
-      if (target) showPopover(target);
-    });
-
-    document.addEventListener("mouseout", (e) => {
-      if (pinnedByClick) return;
-      const target = e.target.closest("[data-glossary]");
-      if (!target) return;
-      const next = e.relatedTarget;
-      if (next && (target.contains(next) || (popover && popover.contains(next)))) return;
-      hidePopover();
-    });
-
-    if (popover) {
-      popover.addEventListener("mouseleave", () => {
-        if (!pinnedByClick) hidePopover();
+  // 走勢圖區間
+  document.querySelectorAll(".compact-head .range-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      STATE.chartRange = b.dataset.range;
+      document.querySelectorAll(".compact-head .range-btn").forEach((x) => {
+        x.classList.toggle("is-active", x === b);
+        x.setAttribute("aria-selected", x === b ? "true" : "false");
       });
-    }
-  }
+      renderEquityChart();
+    });
+  });
 
-  document.addEventListener("click", (e) => {
-    const target = e.target.closest("[data-glossary]");
-    if (target) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (pinnedByClick && activeTipTrigger === target && popover && !popover.hidden) {
-        hidePopover();
-      } else {
-        pinnedByClick = true;
-        showPopover(target);
+  // 持倉篩選／排序／搜尋
+  document.getElementById("pos-filter-group").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    STATE.posFilter = btn.dataset.filter;
+    document.querySelectorAll("#pos-filter-group .pill-btn").forEach((x) => x.classList.toggle("is-active", x === btn));
+    renderPositions();
+  });
+  document.getElementById("pos-sort").addEventListener("change", (ev) => {
+    STATE.posSort = ev.target.value;
+    renderPositions();
+  });
+  document.getElementById("pos-search").addEventListener("input", (ev) => {
+    STATE.posSearch = ev.target.value;
+    renderPositions();
+  });
+
+  // 點擊商品打開 K 線
+  document.getElementById("panel-positions").addEventListener("click", (ev) => {
+    const swapBtn = ev.target.closest("[data-kline-inst]");
+    if (swapBtn) {
+      const iid = swapBtn.dataset.klineInst;
+      const side = swapBtn.dataset.klineSide;
+      const pos = (STATE.positionsView?.swap_positions || []).find((p) => p.inst_id === iid && p.pos_side === side);
+      if (pos) {
+        openKlineModal({
+          instId: pos.inst_id,
+          posSide: pos.pos_side,
+          sideLabel: pos.pos_side === "long" ? "永續做多" : "永續做空",
+          strategy: pos.strategy,
+          entryPx: pos.avg_px,
+          markPx: pos.mark_px,
+          slPx: pos.okx_sl_px,
+          entryTs: pos.c_time,
+          entryTimeTpe: pos.c_time_tpe,
+          qtyLabel: `${pos.pos_raw} 張 (${fmtQty(pos.base_qty)} ${pos.coin})`,
+          upl: pos.upl,
+          slTpLabel: `${isFiniteNum(pos.okx_sl_px) ? fmtPrice(pos.okx_sl_px) : "無停損"} ／ ${isFiniteNum(pos.okx_tp_px) ? fmtPrice(pos.okx_tp_px) : "無止盈"}`,
+          entryReason: pos.entry_reason,
+        });
       }
       return;
     }
-    if (popover && !popover.hidden && !popover.contains(e.target)) {
-      hidePopover();
-    }
-  });
-
-  window.addEventListener("scroll", hidePopover, { passive: true });
-
-  // 彈窗開關
-  function openModal() {
-    if (!modal) return;
-    hidePopover();
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (closeBtn) closeBtn.focus();
-  }
-
-  function closeModal() {
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.style.overflow = "";
-    if (openBtn) openBtn.focus();
-  }
-
-  if (openBtn) openBtn.addEventListener("click", openModal);
-  if (closeBtn) closeBtn.addEventListener("click", closeModal);
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeModal();
-      hidePopover();
-    }
-  });
-}
-
-/* ==================== 互動事件綁定 ==================== */
-function bindControls() {
-  setupGlossary();
-  // 走勢圖區間切換
-  document.querySelectorAll(".range-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.getAttribute("data-range");
-      if (!next || next === STATE.chartRange) return;
-      STATE.chartRange = next;
-      document.querySelectorAll(".range-btn").forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      drawMainPerformanceChart();
-    });
-  });
-
-  // 同期比特幣線開關
-  const btcBtn = document.getElementById("btc-toggle-btn");
-  btcBtn.addEventListener("click", () => {
-    STATE.showBtcOverlay = !STATE.showBtcOverlay;
-    btcBtn.setAttribute("aria-pressed", STATE.showBtcOverlay ? "true" : "false");
-    drawMainPerformanceChart();
-  });
-
-  // 下半部 3 頁籤切換
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.getAttribute("data-tab");
-      if (!tab || tab === STATE.activeTab) return;
-      STATE.activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.classList.toggle("is-active", p.id === `panel-${tab}`);
-      });
-      if (tab === "advanced") {
-        requestAnimationFrame(() => {
-          drawActualEquityChart(STATE.equity, STATE.summary ? STATE.summary.v2_cutover : null);
+    const spotBtn = ev.target.closest("[data-kline-spot]");
+    if (spotBtn) {
+      const iid = spotBtn.dataset.klineSpot;
+      const sp = (STATE.positionsView?.spot_holdings || []).find((s) => s.inst_id === iid);
+      if (sp) {
+        openKlineModal({
+          instId: sp.inst_id,
+          posSide: "long",
+          sideLabel: "現貨持幣",
+          strategy: sp.strategy,
+          entryPx: sp.avg_cost_usdt,
+          markPx: sp.last_px,
+          slPx: null,
+          entryTs: sp.entry_ts,
+          entryTimeTpe: sp.entry_time_tpe,
+          qtyLabel: `${fmtQty(sp.eq)} ${sp.ccy} (${fmtNum(sp.eq_usd, 2)} USD)`,
+          upl: sp.ref_unrealized_pnl_usdt,
+          slTpLabel: "現貨無掛單",
+          entryReason: sp.entry_reason,
         });
       }
-    });
+    }
   });
 
-  // 持倉篩選
-  document.querySelectorAll("#holdings-filters .filter-pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      STATE.holdingsFilter = btn.getAttribute("data-filter") || "all";
-      document.querySelectorAll("#holdings-filters .filter-pill").forEach((b) => {
-        b.classList.toggle("is-active", b === btn);
-      });
-      renderHoldingsTab();
-    });
+  // 成交篩選／搜尋／分頁／複製編號
+  document.getElementById("fills-type-group").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    STATE.fillsType = btn.dataset.ftype;
+    STATE.fillsPage = 1;
+    document.querySelectorAll("#fills-type-group .pill-btn").forEach((x) => x.classList.toggle("is-active", x === btn));
+    renderFills();
+  });
+  document.getElementById("fills-search").addEventListener("input", (ev) => {
+    STATE.fillsSearch = ev.target.value;
+    STATE.fillsPage = 1;
+    renderFills();
+  });
+  document.getElementById("fills-prev-btn").addEventListener("click", () => {
+    if (STATE.fillsPage > 1) {
+      STATE.fillsPage -= 1;
+      renderFills();
+    }
+  });
+  document.getElementById("fills-next-btn").addEventListener("click", () => {
+    STATE.fillsPage += 1;
+    renderFills();
+  });
+  document.getElementById("fills-list").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-copy]");
+    if (!btn) return;
+    copyText(btn.dataset.copy, btn.dataset.copyLbl || "編號");
   });
 
-  // 持倉排序
-  document.getElementById("holdings-sort").addEventListener("change", (e) => {
-    STATE.holdingsSort = e.target.value || "pnl";
-    renderHoldingsTab();
+  // 差異清單篩選
+  document.getElementById("disc-cat-group").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    STATE.discCat = btn.dataset.cat;
+    document.querySelectorAll("#disc-cat-group .pill-btn").forEach((x) => x.classList.toggle("is-active", x === btn));
+    renderReconcileTab();
+  });
+  document.getElementById("disc-search").addEventListener("input", (ev) => {
+    STATE.discSearch = ev.target.value;
+    renderReconcileTab();
   });
 
-  // 視窗縮放重繪圖表
-  let resizeTimer = null;
+  // K 線彈窗控制
+  const modal = document.getElementById("kline-modal");
+  document.getElementById("kline-close-btn").addEventListener("click", () => {
+    modal.hidden = true;
+  });
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal) modal.hidden = true;
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !modal.hidden) modal.hidden = true;
+  });
+  document.getElementById("kline-bar-group").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".range-btn");
+    if (!btn) return;
+    STATE.klineBar = btn.dataset.bar;
+    document.querySelectorAll("#kline-bar-group .range-btn").forEach((x) => x.classList.toggle("is-active", x === btn));
+    loadKlineForCurrentBar();
+  });
+
   window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      drawMainPerformanceChart();
-      if (STATE.activeTab === "advanced") {
-        drawActualEquityChart(STATE.equity, STATE.summary ? STATE.summary.v2_cutover : null);
-      }
-    }, 80);
+    renderEquityChart();
+    if (!modal.hidden) drawKlineCanvas();
   });
 }
 
-/* ==================== 啟動主流程 ==================== */
-async function initDashboard() {
-  bindControls();
-
-  const [summary, equity, engines, positionsData, trades, ledger] = await Promise.all([
+/* ==================== 初始化載入 ==================== */
+async function init() {
+  bindEvents();
+  const [summary, equity, reconciliation, positionsView, rawFills, meta] = await Promise.all([
     fetchJson("data/summary.json", null),
     fetchJson("data/equity.json", []),
-    fetchJson("data/engines.json", []),
-    fetchJson("data/positions.json", { engine1: [], engine2_spot: [], engine2_carry: [] }),
-    fetchJson("data/trades.json", []),
-    fetchJson("state/ledger.json", null),
+    fetchJson("data/okx_snapshot/reconciliation.json", null),
+    fetchJson("data/okx_snapshot/positions_view.json", null),
+    fetchJson("data/okx_snapshot/fills.json", []),
+    fetchJson("data/okx_snapshot/meta.json", null),
   ]);
 
   STATE.summary = summary;
   STATE.equity = Array.isArray(equity) ? equity : [];
-  STATE.engines = Array.isArray(engines) ? engines : [];
-  STATE.positions = positionsData || { engine1: [], engine2_spot: [], engine2_carry: [] };
-  STATE.trades = mergeEarlierClosedTrades(Array.isArray(trades) ? trades : [], ledger);
-  STATE.unifiedHoldings = buildUnifiedHoldings(STATE.positions, STATE.summary);
+  STATE.reconciliation = reconciliation;
+  STATE.positionsView = positionsView;
+  STATE.rawFills = Array.isArray(rawFills) ? rawFills : [];
+  STATE.parsedFills = parseRawFills(STATE.rawFills);
+  STATE.meta = meta;
 
-  renderTopbar(STATE.summary);
-  renderHero(STATE.summary, STATE.equity);
-  drawMainPerformanceChart();
-  renderConceptCards(STATE.summary);
-  renderHoldingsTab();
-  renderHistoryTab(STATE.trades, STATE.summary);
-  renderAdvancedTab(STATE.summary, STATE.engines, STATE.positions, STATE.equity);
-
-  // 非同步抓取 OKX 公開 BTC-USDT 日線，不阻塞首屏，失敗則優雅隱藏對比徽章
-  if (STATE.equity.length >= 2) {
-    const startTs = Number(STATE.equity[0].ts || 0);
-    const candles = await fetchBtcDailyCandles(startTs);
-    if (candles) {
-      STATE.btcCandles = candles;
-      renderBtcComparisonBadge();
-      drawMainPerformanceChart();
-    }
-  }
+  renderHeaderAndKpis();
+  renderEquityChart();
+  renderPositions();
+  renderFills();
+  renderReconcileTab();
 }
 
-initDashboard();
+document.addEventListener("DOMContentLoaded", init);
