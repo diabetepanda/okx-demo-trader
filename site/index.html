@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20270102v4" />
+  <link rel="stylesheet" href="style.css?v=20270102v6" />
 </head>
 <body>
   <!-- 頂部帶單員標頭 -->
@@ -319,21 +319,44 @@
       <!-- 頁籤 4：AI 問答 -->
       <div class="tab-panel" id="panel-ask" role="tabpanel">
         <div class="ask-wrap">
-          <h2 class="section-title">AI 問答</h2>
-          <p class="panel-hint">策略訊號由程式依公開資料計算；AI 判斷只能根據事實包回答。時間一律為台北時間。</p>
-          <div class="ask-key-banner" id="ask-key-banner">金鑰未設定，AI 判斷尚未啟用。策略訊號與行情仍會顯示。</div>
-          <form id="ask-form" class="ask-form">
-            <label class="ask-label" for="ask-input">請輸入問題（最多 500 字）</label>
-            <textarea id="ask-input" class="ask-input" maxlength="500" rows="3" placeholder="例如：現在能開哪個單？"></textarea>
-            <div class="ask-actions">
-              <button type="submit" class="ask-submit">送出</button>
-              <button type="button" class="pill-btn" data-ask-example="現在哪個策略有進場訊號？">現在哪個策略有進場訊號？</button>
-              <button type="button" class="pill-btn" data-ask-example="現在能開哪個單？">現在能開哪個單？</button>
-              <button type="button" class="pill-btn" data-ask-example="目前持倉和下一步？">目前持倉和下一步？</button>
+          <div class="ask-header-top">
+            <div>
+              <h2 class="section-title">AI 交易問答</h2>
+              <p class="panel-hint">像聊天一樣直接問：能不能開某個幣種、目前 OKX 模擬盤持倉賺多少、哪個策略回測最好，系統會即時抓取 OKX 與公開行情回答，支援多輪追問。時間一律為台北時間。</p>
             </div>
-          </form>
+            <div class="ask-header-actions">
+              <button type="button" class="pill-btn" id="ask-new-chat">新對話</button>
+              <button type="button" class="pill-btn" id="ask-refresh-btn">重整數據</button>
+            </div>
+          </div>
+          <div class="ask-key-banner" id="ask-key-banner">金鑰未設定：提問仍會即時抓取最新行情、OKX 模擬盤持倉與程式計算策略訊號，但 AI 綜合判斷尚未啟用。</div>
           <p class="ask-status" id="ask-status">尚未提問</p>
-          <div id="ask-answer" class="ask-answer"></div>
+
+          <details class="ask-details ask-overview-fold" id="ask-overview-fold" open>
+            <summary>目前策略訊號與帳戶概覽（程式計算，不經 LLM）</summary>
+            <div id="ask-live-signals" class="ask-overview-body">點開「AI 問答」後自動載入最新數據...</div>
+          </details>
+
+          <div class="ask-chat-shell">
+            <div id="ask-answer" class="ask-answer ask-chat-thread" role="log" aria-live="polite"></div>
+            <div class="ask-composer-wrap">
+              <div class="ask-examples" aria-label="快捷提問">
+                <button type="button" class="pill-btn ask-chip" data-ask-example="現在能不能開 BTC 多單？">現在能不能開 BTC 多單？</button>
+                <button type="button" class="pill-btn ask-chip" data-ask-example="我目前持倉賺多少？">我目前持倉賺多少？</button>
+                <button type="button" class="pill-btn ask-chip" data-ask-example="哪個策略回測最好？">哪個策略回測最好？</button>
+                <button type="button" class="pill-btn ask-chip" data-ask-example="現在哪個策略有進場訊號？">現在哪個策略有進場訊號？</button>
+                <button type="button" class="pill-btn ask-chip" data-ask-example="現在能開哪個單？">現在能開哪個單？</button>
+                <button type="button" class="pill-btn ask-chip" data-ask-example="目前持倉和下一步？">目前持倉和下一步？</button>
+              </div>
+              <form id="ask-form" class="ask-form">
+                <label class="ask-label" for="ask-input">請輸入問題（最多 500 字，Enter 送出、Shift+Enter 換行）</label>
+                <div class="ask-input-row">
+                  <textarea id="ask-input" class="ask-input" maxlength="500" rows="2" placeholder="例如：現在能不能開 DOGE 多單？我目前持倉賺多少？"></textarea>
+                  <button type="submit" class="ask-submit" id="ask-submit">送出</button>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -377,8 +400,8 @@
   <!-- 複製成功浮動提示 -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden>已複製編號</div>
 
-  <script src="ask_config.js?v=20270102v4"></script>
-  <script src="ask.js?v=20270102v5"></script>
+  <script src="ask_config.js?v=20270102v6"></script>
+  <script src="ask.js?v=20270102v6"></script>
   <script src="app.js?v=20270102v4"></script>
 </body>
 </html>

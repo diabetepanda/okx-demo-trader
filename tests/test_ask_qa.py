@@ -295,3 +295,45 @@ def test_unrelated_question_and_disclaimer() -> None:
     assert out["unrelated"] is True
     assert out["related"] is False
     assert out["disclaimer"] == "Signal Desk 為紙上模擬、OKX 為模擬盤；此回答由免費模型產生，僅供參考，不是真錢投資建議。"
+
+
+def test_intent_symbol_detection_multiturn_and_openrouter_headers() -> None:
+    out = run_node(
+        """
+const ask = require('./site/ask.js');
+const r1 = ask.detectIntentAndSymbols('現在能不能開 DOGE 多單？', []);
+if (!r1.symbols.includes('DOGEUSDT')) throw new Error('missing DOGEUSDT');
+const r2 = ask.detectIntentAndSymbols('那止損放哪？', r1.symbols);
+if (!r2.symbols.includes('DOGEUSDT') || !r2.inheritedFromPrev) throw new Error('followup failed');
+
+const history = [
+  { question: '現在能不能開 BTC 多單？', aiText: '目前觀望。', keysMissing: false, unrelated: false, fallback: false },
+];
+const factPack = { generated_at_taipei: '2027-01-02 15:00:00（台北時間）', query_context: { intents: ['trade_entry'], mentioned_symbols: ['BTCUSDT'] } };
+const msgs = ask.buildMessagesForTurn('那止損放哪？', factPack, history);
+if (msgs.length !== 4) throw new Error('expected 4 messages, got ' + msgs.length);
+
+(async () => {
+  let headers = null;
+  let body = null;
+  const fakeKey = Buffer.from('sk-or-okx-test'.split('').reverse().join(''), 'utf8').toString('base64');
+  const res = await ask.callModelsWithFallback(
+    msgs,
+    { OPENROUTER_API_KEY: fakeKey, ARKA_API_KEY: '', NVIDIA_API_KEY: '', ZAI_API_KEY: '' },
+    {
+      fetchImpl: async (url, init) => {
+        headers = init.headers;
+        body = JSON.parse(init.body);
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'OKX 測試回答' } }] }) };
+      },
+    }
+  );
+  if (!res.ok) throw new Error('call failed');
+  if (!headers['HTTP-Referer'] || !headers['X-Title']) throw new Error('missing OpenRouter headers');
+  if (body.model !== 'z-ai/glm-5.3:free') throw new Error('wrong first model');
+  if (body.messages.length !== 4) throw new Error('multi-turn history missing');
+  console.log(JSON.stringify({ ok: true }));
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+    )
+    assert out["ok"] is True
