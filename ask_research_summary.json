@@ -1,0 +1,146 @@
+{
+  "schema": "okx_ask_research_summary_v1",
+  "note": "以下各條只摘錄原文數字與原文結論，未四捨五入、未換算、未另作評論。",
+  "items": [
+    {
+      "id": "repo-readme-safety",
+      "topic": "本倉庫安全與模式",
+      "excerpt": "所有請求強制寫死 `x-simulated-trading: 1`。啟動強制檢查 `TRADING_MODE=demo`，否則立即拒絕執行。`DRY_RUN=true`（預設）時不送出任何下單／改單／撤單請求。",
+      "source_path": "README.md",
+      "source_url": "https://github.com/diabetepanda/okx-demo-trader/blob/main/README.md"
+    },
+    {
+      "id": "repo-no-local-backtest-metrics",
+      "topic": "本倉庫回測報告",
+      "excerpt": "本倉庫 README.md 僅記載安全保證與本機操作，未列出雙引擎嚴格回測的年化報酬、最大回撤或獲利因子原值。",
+      "source_path": "README.md",
+      "source_url": "https://github.com/diabetepanda/okx-demo-trader/blob/main/README.md"
+    },
+    {
+      "id": "engine1-live-rules",
+      "topic": "引擎一現行規則",
+      "excerpt": "Engine 1: OKX USDT-SWAP Daily 1/7 Smooth Long/Short Strength Pairs。POOL_SIZE = 40。K_PER_LEG = 8。SMOOTH_STEP_ALPHA = 1.0 / 7.0。INV_VOL_CAP_GROSS = 0.15。SHORT_STOP_LOSS_PCT = 0.35。VOL_TARGET_ANN = 0.20。LEV_MIN = 0.30。LEV_MAX = 1.50。EXTREME_FUNDING_ABS = 0.005。SHORT_NEG_FUNDING_THRESH = -0.0003。Daily >= 04:00 UTC (Taipei 12:00) and we have not yet executed today's 1/7 smooth rebalance.",
+      "source_path": "bot/engine1_weekly_ls.py",
+      "source_url": "https://github.com/diabetepanda/okx-demo-trader/blob/main/bot/engine1_weekly_ls.py"
+    },
+    {
+      "id": "engine2-live-rules",
+      "topic": "引擎二現行規則",
+      "excerpt": "Engine 2: OKX Spot 50d MA Trend + Idle Cash Veteran Carry。SPOT_TOP_N = 10。SPOT_MA_DAYS = 50。SPOT_SINGLE_CAP = 0.20。SPOT_VOL_TARGET_ANN = 0.20。BUFFER_PCT = 0.10。CARRY_MAX_CAP = 0.80。CARRY_MAX_SLOTS = 5。CARRY_BASE_SLOT_FRAC = 0.16。CARRY_MIN_LISTED_DAYS = 180.0。CARRY_ENTRY_RATE_8H = 0.00015。CARRY_EXIT_RATE_8H = 0.00005。CARRY_DRIFT_THRESH = 0.20。Daily at 04:00 UTC (Taipei 12:00)。",
+      "source_path": "bot/engine2_spot_carry.py",
+      "source_url": "https://github.com/diabetepanda/okx-demo-trader/blob/main/bot/engine2_spot_carry.py"
+    },
+    {
+      "id": "executor-patrol",
+      "topic": "執行器巡檢",
+      "excerpt": "OKX Demo Trading V2 Executor: V1->V2 migration, 4h SL patrol, Engine 1 & Engine 2 live execution. Detect closed positions & SHORT -35% SL triggers (record exit with ordId/tradeId, do NOT re-open same day).",
+      "source_path": "bot/v2_executor.py",
+      "source_url": "https://github.com/diabetepanda/okx-demo-trader/blob/main/bot/v2_executor.py"
+    },
+    {
+      "id": "short-term-no-stable-edge",
+      "topic": "短線回測總結",
+      "excerpt": "我們沒找到穩定賺錢的短線策略。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "short-term-keltner-eth",
+      "topic": "Keltner 4H ETH 未過關",
+      "excerpt": "ETH 4H：PF 1.564/2.027、筆數 104/43、10bp 1.401/1.860、1x 全期年化 8.16%、MDD 6.58%，但 ex5 僅 0.861 / 0.725（< 1）。通過數 0 / 2。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "short-term-keltner-btc",
+      "topic": "Keltner 4H BTC 未過關",
+      "excerpt": "BTC 4H：PF 1.681/1.675、筆數 99/43、10bp 1.528/1.505、1x 年化 9.58%、MDD 14.58%，但 ex5 僅 0.734 / 0.359（< 1），且對切法極度敏感（4 種偏移全期年化在 5.86%～9.58% 之間飄動，o2 偏移 OOS 10bp PF 掉到 0.904）。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "short-term-dual-thrust-sol",
+      "topic": "Dual Thrust SOL 1H 未過關",
+      "excerpt": "表面數字亮眼（1x 年化 31.06%、MDD 21.83%、PF 1.786/1.765、筆數 247/117、10bp 1.579/1.448），但 ex5 掉到 0.923 / 0.765（< 1），6 個日界偏移全部過不了 ex5（0/6）。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "short-term-15m-not-tested",
+      "topic": "15 分鐘資料不足未測",
+      "excerpt": "美指／黃金 30 分鐘開盤區間、BTC 15 分鐘趨勢回檔、OKX 黃金永續（XAU）：Yahoo 免費 15m/30m 資料僅約 60 天，本機資料庫沒有 15m/30m K 線；OKX XAU 永續自 2025-04-09 才開始，樣本內不到三個月，全數標為資料不足、沒測。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "ai-shortterm-rules",
+      "topic": "AI 短線策略（15 分鐘放量突破）規則",
+      "excerpt": "ETH/USDT 15 分鐘收盤 1522.06000000（台北 2027/01/02 13:30）跌破前 20 根最低價 1525.45，且該根成交量 9991.46240000 高於前 20 根均量 2928.42311。做空。停損放在這根 K 線高點 1534.43，停利為停損距離的 1.5 倍，即 1503.5049999999997。最長持有 4 小時。部位名目 10000.0 美元。",
+      "source_path": "data/ai_shortterm/ledger.json",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/data/ai_shortterm/ledger.json"
+    },
+    {
+      "id": "ai-shortterm-no-strict-backtest",
+      "topic": "AI 短線策略開始模擬前未經過嚴格回測",
+      "excerpt": "AI 短線策略（15 分鐘放量突破）在開始模擬前沒有經過嚴格回測。原文結論：「我們沒找到穩定賺錢的短線策略。」原文另記：「BTC 15 分鐘趨勢回檔」標為「資料不足、沒測」。",
+      "source_path": "research/trading_summary_2026_12/ts_short_term_summary/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_short_term_summary/report.md"
+    },
+    {
+      "id": "ai-shortterm-account",
+      "topic": "AI 短線獨立模擬帳戶",
+      "excerpt": "name_zh: AI 短線交易。owner_zh: 交易總管獨立模擬帳戶。isolated_from_main_strategies: true。auto_execution: false。short_term_only: true。initial_capital_usd: 100000.0。",
+      "source_path": "data/ai_shortterm/ledger.json",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/data/ai_shortterm/ledger.json"
+    },
+    {
+      "id": "merge68-pass-count",
+      "topic": "2026-12-01 新標準過關名單",
+      "excerpt": "在 2026-12-01 新標準下，跨批次正式合併（merge68）共篩出 8 個過關的主動交易策略（寧缺勿濫，不硬湊滿 10 個），第一名是 V2X + 黃金白銀。",
+      "source_path": "research/trading_summary_2026_12/ts_passing_list/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_passing_list/report.md"
+    },
+    {
+      "id": "v2x-gcsi-metrics",
+      "topic": "V2X + GC/SI 過關數字",
+      "excerpt": "V2X + GC/SI：加密前 30 幣永續 ＋ 黃金／白銀期貨。槓桿 3x（1x 參考）。年化報酬 35.36%（1x: 13.57%）。最大回撤 34.51%（1x: 12.30%）。PF 1.861 / 2.834。交易筆數 1,107 筆（669 / 438；全期 2,124 筆）。",
+      "source_path": "research/trading_summary_2026_12/ts_passing_list/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_passing_list/report.md"
+    },
+    {
+      "id": "new-listing-short-metrics",
+      "topic": "新上市幣做空過關數字",
+      "excerpt": "新上市幣做空（FB_short_day3_hold7_stop30）：OKX 新上市 USDT 永續（第 3 天空、持 7 天、停損 30%）。槓桿 1x。年化報酬 3.54%。最大回撤 5.31%。PF 1.252 / 2.062。交易筆數 214 筆（108 / 106）。",
+      "source_path": "research/trading_summary_2026_12/ts_passing_list/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_passing_list/report.md"
+    },
+    {
+      "id": "v2x-official-window",
+      "topic": "V2X 官方窗驗證數字",
+      "excerpt": "官方窗（2022-03-01 ～ 2026-11-30，全程含真實資金費率）共 1,107 筆（IS 669 筆 / OOS 438 筆）。正常成本 PF：IS 1.861 ／ OOS 2.834。10bp 滑價壓力 PF：IS 1.749 ／ OOS 2.658。拿掉最賺 5 筆（ex5）PF：IS 1.268 ／ OOS 2.249。12H 四組偏移：4/4 全部過關。1x 年化報酬 13.57%、最大回撤 12.30%、最低淨值 0.9423。3x 年化報酬 35.36%、最大回撤 34.51%、最低淨值 0.8219。",
+      "source_path": "research/trading_summary_2026_12/ts_v2x_validation/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_v2x_validation/report.md"
+    },
+    {
+      "id": "v2x-not-dual-engine",
+      "topic": "V2X 與本站雙引擎的關係",
+      "excerpt": "加密貨幣子部位：V2X（只做多，12 小時 K 線）。進場條件：中軸是 EMA15，上軌 = 中軸 + 2.0 × ATR20。當上一根收盤還在上軌以下、這一根收盤向上突破上軌時，在下一根 12H 開盤進場做多。這組規則與本倉庫引擎一（每日 1/7 平滑強弱配對）及引擎二（現貨 50 日均線＋閒錢套利）不是同一套策略。",
+      "source_path": "research/trading_summary_2026_12/ts_v2x_validation/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_v2x_validation/report.md"
+    },
+    {
+      "id": "v2x-okx-swap-fail",
+      "topic": "V2X OKX 換幣驗證未通過",
+      "excerpt": "OKX 換幣驗證（ag_bt81 C / ag_bt82 C2）：未通過（7/20 不過）。ag_bt82 20 檔僅 7/20（35.0%）雙段 PF > 1（未達一半 ≥ 10/20，判不過），且 20 檔幣池 IS ex5 掉到 0.8691（< 1）。",
+      "source_path": "research/trading_summary_2026_12/ts_v2x_validation/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_v2x_validation/report.md"
+    },
+    {
+      "id": "v2x-losing-years",
+      "topic": "V2X 2022 與 2023 連虧",
+      "excerpt": "官方窗 2022 年（3/1 起）-1.52%（MDD 4.57%、PF 0.5291、69 筆；全年 -2.13%），2023 年 -1.88%（MDD 7.01%、PF 0.8377、164 筆）。",
+      "source_path": "research/trading_summary_2026_12/ts_v2x_validation/report.md",
+      "source_url": "https://raw.githubusercontent.com/diabetepanda/pandatesttrading/main/research/trading_summary_2026_12/ts_v2x_validation/report.md"
+    }
+  ]
+}
