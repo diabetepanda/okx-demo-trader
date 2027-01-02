@@ -103,7 +103,9 @@
     "只能使用繁體中文（台灣用語），不可出現簡體字。回答送出前程式會再把簡體轉成繁體，但你仍必須直接寫繁體。",
     "禁止自己做加減乘除、加總、相減、平均或換算百分比。需要的合計、各引擎損益、持倉筆數與重疊商品，一律直接引用「回答用資料」裡已經算好的數字與說明。",
     "「回答用資料」是本輪已經整理好的中文結論。帳戶損益、持倉筆數、停損方向、均線週期，優先逐字引用「回答用資料」，不要改寫其中的週期名稱或停損方向。",
-    "均線必須沿用「回答用資料」的週期寫法，例如「1 小時線：收盤 vs 20 根均線」。非日線不可寫成「20 日」或「50 日」均線。",
+    "每次提到均線，都要在該均線前標明週期，例如「1 小時線 20 根均線」「日線 50 根均線」。非日線不可寫成日線。",
+    "研究用詞一律寫成中文：樣本內、樣本外、獲利因子、最大回撤、拿掉最賺 5 筆後；不要使用 ex5、IS、OOS、PF 等縮寫。",
+    "使用者問哪個策略回測最好、回測排名或最強策略時，回答第一句必須逐字引用「回答用資料」中「回測排名（直接引用第一名）」的「開頭句」，再補充限制。",
     "停損方向必須沿用「回答用資料」的句子：空單停損價在進場價上方，價格漲到該價位才停損；多單停損價在進場價下方，價格跌到該價位才停損。",
     "策略名稱只用中文描述做法、商品與週期。不可輸出內部代號，包括 V2X、S2、S3、bt66、bt67、BT0xx、Phase 編號。也不要說「事實包」，改說「目前資料」。",
     "用一般人看得懂的說法，不要輸出 JSON、程式碼區塊或欄位名稱原文；數字照事實包原值引用，不要自己四捨五入或換算。",
@@ -634,6 +636,268 @@
     return diff <= half + fp;
   }
 
+  function askDateTimeRanges(text) {
+    const s = String(text || "");
+    const re = /\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?(?:[T\s]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?|\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?|\d{1,2}月\d{1,2}日|\d{4}年(?:\d{1,2}月)?|\d{1,2}月(?!線)|\d{1,2}\s*[時點](?=鐘|$|[，。；\s])/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(s)) !== null) out.push([m.index, m.index + m[0].length]);
+    return out;
+  }
+
+  function askInRanges(ranges, index) {
+    return ranges.some((r) => index >= r[0] && index < r[1]);
+  }
+
+  function askStripDateTime(text) {
+    const s = String(text == null ? "" : text);
+    const ranges = askDateTimeRanges(s);
+    let out = "", last = 0;
+    ranges.forEach((r) => {
+      if (r[0] < last) return;
+      out += s.slice(last, r[0]) + " ";
+      last = r[1];
+    });
+    return out + s.slice(last);
+  }
+
+  function askAnswerRole(src, start, end, h) {
+    src = String(src || "");
+    if (h && h.percent) return "";
+    const lineStart = src.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    let lineEnd = src.indexOf("\n", end);
+    if (lineEnd < 0) lineEnd = src.length;
+    const line = src.slice(lineStart, lineEnd);
+    let a = start;
+    while (a > lineStart && !/[，。；;！？!?\n]/.test(src[a - 1])) {
+      if (src[a - 1] === "," && !(/\d/.test(src[a - 2] || "") && /\d/.test(src[a] || ""))) break;
+      a--;
+    }
+    let b = end;
+    while (b < lineEnd && !/[，。；;！？!?\n]/.test(src[b])) {
+      if (src[b] === "," && !(/\d/.test(src[b - 1] || "") && /\d/.test(src[b] || ""))) break;
+      b++;
+    }
+    const before = src.slice(a, start).replace(/[*_]/g, "");
+    const after = src.slice(end, b).replace(/[*_]/g, "");
+    const clause = before + " " + after;
+
+    // 只看緊接在這個數字前、上一個數值之後的標籤
+    let local = before;
+    const prevNums = [...before.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g)];
+    // 保留指標週期，例如「20 根均線」「50 日均線」
+    for (let i = prevNums.length - 1; i >= 0; i--) {
+      const p = prevNums[i];
+      const rest = before.slice(p.index + p[0].length);
+      if (/^\s*(?:根|日|期|天|週|周)?\s*(?:均線|平均線|SMA|EMA|MA)/i.test(rest)) continue;
+      if (/^\s*(?:分鐘|小時|日線|天|根|期)/.test(rest)) continue;
+      local = rest;
+      break;
+    }
+
+    const suffix = after.match(/^\s*(?:美元|USDC|USDT|USD|元|[幣美]元)?/i)[0] || "";
+    const tail = after.slice(suffix.length);
+
+    const researchTrade = /交易筆數|交易數|成交筆數|回測.*筆|全期|樣本內|樣本外|通過數/.test(clause) ||
+      /(?:交易|成交).*筆數/.test(line);
+    const priceMA = /均線|平均線|移動平均|SMA|EMA/i;
+
+    if (/^\s*(?:筆|檔)/.test(after) || /^\s*(?:個|處)\s*(?:持倉|部位|合約持倉)/.test(after)) {
+      if (/^\s*檔/.test(after)) {
+        // 策略名稱，例如「5 檔全天候雙引擎」「8 檔全天候 V2」
+        if (/^\s*檔(?:全天候|美股|跨|ETF|指數|加密|資產)/.test(after)) return "name";
+        if (!/持倉|部位|合約|重疊|多單|空單|幣池[^。]*持/.test(line + before) ) {
+          if (/幣池|檔幣池/.test(clause)) return "";
+          return "";
+        }
+      }
+      if (researchTrade && !/持倉|未平倉/.test(clause)) return "research_count";
+      if (/新增|新開|今日新開/.test(local)) return "";
+      // 若前文段落在談回測，且這一行沒有持倉語意
+      if (!/持倉|未平倉|多單|空單|現貨|套利/.test(line)) {
+        const preceding = src.slice(Math.max(0, lineStart - 500), lineStart);
+        const prevLines = preceding.trim().split("\n");
+        let heading = "";
+        for (let i = prevLines.length - 1; i >= 0; i--) {
+          if (/持倉|回測|交易筆數/.test(prevLines[i])) { heading = prevLines[i]; break; }
+        }
+        if (/回測|交易筆數/.test(heading) && !/持倉/.test(heading)) return "research_count";
+      }
+      if (/交易\s*$|成交\s*$|平倉交易\s*$/.test(local) || /已平倉/.test(clause) && !/目前|現有/.test(clause)) {
+        if (!/持倉/.test(clause)) return "research_count";
+      }
+      return "count";
+    }
+    if (/^\s*(?:多|空)(?=\s*(?:\d|[，。；、,）)\n]|$))/.test(after) && /引擎|持倉|多|空/.test(line)) return "count";
+
+    const labels = [
+      ["research", /獲利因子|最大回撤|年化(?:報酬)?|報酬率|成交量|平均量|平均成交量|權重|槓桿|資金費率|波動率/g],
+      ["price", /收盤價|收盤價格|收盤|開盤價|開盤|現價|目前價|當前價|最新價|進場均價|進場價|進場均價|入場價|出場價|平倉價|標記價|停損價|止損價|停利價|止盈價|目標價|價格|均線|平均線|最高價|最低價|高點|低點|支撐|壓力|強平價|进场价|价格|收盘|(?:SMA|EMA|MA)\s*\d*/gi],
+      ["account", /淨值|净值|損益|损益|盈虧|已實現|未實現|已实现|未实现|淨賺|淨虧|虧損|虧|賠錢|賺錢|獲利|賺|賠|初始資金|初始本金|可用餘額|現金餘額|餘額|股利|股息|現金|手續費|资金/g],
+      ["count", /持倉筆數|持倉總筆數|持倉總數|持倉數|合約持倉|持倉小計|持倉筆數小計|持倉共|持倉為/g],
+      ["price2", /進場|出場|停損|止損|停利|止盈|高於|低於|站上|跌破/g],
+    ];
+    const pick = (text) => {
+      let best = null;
+      labels.forEach((pair) => {
+        const re = new RegExp(pair[1].source, pair[1].flags.indexOf("g") >= 0 ? pair[1].flags : pair[1].flags + "g");
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const pos = m.index + m[0].length;
+          if (!best || pos > best.pos || (pos === best.pos && m[0].length > best.len)) {
+            best = { role: pair[0], pos: pos, len: m[0].length, text: m[0] };
+          }
+          if (m[0].length === 0) re.lastIndex++;
+        }
+      });
+      return best;
+    };
+
+    const subBefore = before.split(/[、（(]/).pop();
+    if (/^\s*(?:多單|空單|現貨|套利)\s*(?:共|為|[:：])?\s*$/.test(subBefore) &&
+        /^\s*(?:$|[、）)，,；;。])/.test(after) && /持倉/.test(line)) return "count";
+    let chosen = pick(local);
+    if (!chosen && prevNums.length) {
+      const p = prevNums[prevNums.length - 1];
+      const between = before.slice(p.index + p[0].length);
+      // 「低於 20 根、50 根均線」或「均線 100（...」沿用前一標籤
+      if (/^\s*(?:美元|USDC|USDT|USD|元)?\s*[／/、與和及~～—-]\s*[\s+-]*$/i.test(between) || /^\s*$/.test(between)) {
+        chosen = pick(before.slice(0, p.index));
+      }
+    }
+    if (!chosen) {
+      const following = after.match(/^\s*(?:美元|USDT|USD|元)?\s*(?:的)?\s*(淨值|淨損益|未實現損益|已實現損益|損益|停損價|進場價)/);
+      if (following) chosen = { role: /停損|進場/.test(following[1]) ? "price" : "account", text: following[1] };
+    }
+    if (!chosen) {
+      const prefix = src.slice(lineStart, start);
+      const intro = prefix.match(/(淨值|損益|收盤價)(?:如下|分別為|分別是)\s*[:：]/);
+      if (intro && !/^\s*(?:個|種|次|年|月|天|倍|根|期|分鐘|小時)/.test(tail)) {
+        return /收盤價/.test(intro[1]) ? "price" : "account";
+      }
+      if (priceMA.test(local)) return "price";
+      return "";
+    }
+    if (chosen.role === "research") return "";
+    if (chosen.role === "price2") {
+      if (/進場|出場|停損|止損|停利|止盈/.test(chosen.text)) return "price";
+      return priceMA.test(clause) || /收盤|價格/.test(clause) ? "price" : "";
+    }
+    if (chosen.role === "count") {
+      if (suffix || /^\s*(?:美元|USDT|USD)/i.test(after)) return "account";
+      return "count";
+    }
+    // 回測中的已實現等比率以外，研究段落的金額仍可能是帳戶；保留角色
+    if ((chosen.role === "account" || chosen.role === "price") && /^\s*(?:個|種|次|年|月|天|倍)/.test(tail)) return "";
+    return chosen.role;
+  }
+
+
+  function askFactRole(path) {
+    const keys = path.map(String);
+    if (keys.indexOf("query_context") >= 0) return "ignore";
+    const research = keys.some((k) => /^(?:strategy_)?research$/.test(k));
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const k = keys[i];
+      if (/^\d+$/.test(k)) continue;
+      let role = "";
+      if (/(?:^|_)(?:time|ts|date|timestamp|updated_at|created_at|opened_at|closed_at)(?:_|$)|(?:^|_)(?:tpe|taipei|utc)$|時間|時刻|日期/i.test(k)) return "ignore";
+      if (/持有帳戶數|^帳戶數$|跨帳戶重疊的商品|兩個引擎重疊的商品/.test(k)) role = "other";
+      else if (/pct|percent|比率|報酬率|收益率|勝率|權重|槓桿|leverage|funding_rate|年化|回撤|獲利因子|profit_factor|(?:^|_)ret(?:_|$)|return/i.test(k)) role = "other";
+      else if (/volume|notional|open_interest|qty|quantity/i.test(k)) role = "other";
+      else if (/^(?:n_positions|positions?_count|open_positions_count|engine\d(?:_spot|_carry)?_count|carry_long_count|carry_count|spot_count|long_count|short_count|n_long|n_short|n_spot|n_carry)$/.test(k) ||
+               /(?:持倉筆數|持倉總筆數|持倉總數|持倉小計|持倉數|多單筆數|空單筆數|現貨筆數|套利筆數|紀錄筆數)$/.test(k)) role = "count";
+      else if (/entry_cost/i.test(k)) role = "other";
+      else if (/initial_capital|initial_equity|equity|pnl|upl|cash|balance|avail_bal|realized|unrealized|dividend|market_value_usd|淨值|損益|盈虧|已實現|未實現|初始資金|餘額|現金|股利/i.test(k)) role = "account";
+      else if (/^n_above_|^above_|^range\d+$/.test(k)) role = "other";
+      else if (/(?:^|_)(?:px|price|close|open|high|low)(?:_|$)|^(?:okx_)?last$|^(?:sma|ema|ma)_?\d+$|^(?:entry|exit|stop|stop_loss|take_profit|planned_stop_loss|planned_take_profit)$|收盤|價格|進場價|出場價|停損|止損|停利|止盈|均線|現價|開盤|最高價|最低價/i.test(k)) role = "price";
+      if (role) return research ? "research" : role;
+    }
+    return research ? "research" : "other";
+  }
+
+  function askCollectRoleCatalog(pack) {
+    const out = { count: [], account: [], price: [], research_count: [] };
+    const push = (role, value) => {
+      if (!out[role]) return;
+      if (typeof value !== "number" || !Number.isFinite(value)) return;
+      out[role].push(value);
+    };
+    const walk = (node, path) => {
+      if (node == null) return;
+      if (Array.isArray(node)) {
+        const key = String(path[path.length - 1] || "");
+        const joined = path.join(".");
+        if (!/research|query_context|recent|closed|trades/.test(joined) &&
+            /^(?:positions|open_positions|position_view)$/.test(key)) {
+          push("count", node.length);
+        }
+        if (key === "跨帳戶重疊的商品" || key === "兩個引擎重疊的商品") push("count", node.length);
+          node.forEach((n, i) => walk(n, path.concat([String(i)])));
+        return;
+      }
+      if (typeof node === "object") {
+        Object.keys(node).forEach((k) => {
+          if (k === "query_context") return;
+          walk(node[k], path.concat([k]));
+        });
+        return;
+      }
+      const role = askFactRole(path);
+      if (typeof node === "number") {
+        push(role, node);
+        return;
+      }
+      if (typeof node !== "string") return;
+      const joined = path.map(String).join(".");
+      if (/^query_context/.test(joined)) return;
+      const numeric = /^-?\d+(?:\.\d+)?$/.test(node.trim());
+      if (numeric) {
+        push(role, Number(node));
+        return;
+      }
+      if (role === "ignore") return;
+      const isResearch = /research/.test(joined);
+      if (!isResearch && /交易筆數|交易共|已平倉/.test(node)) {
+        const tr = /(?:交易筆數|交易共|已平倉)\s*[:：]?\s*(\d{1,3}(?:,\d{3})+|\d+)\s*筆/g;
+        let m;
+        while ((m = tr.exec(askStripDateTime(node))) !== null) {
+          push("research_count", Number(m[1].replace(/,/g, "")));
+        }
+      }
+      if (isResearch) {
+        const clean = askStripDateTime(node);
+        const tr = /(\d{1,3}(?:,\d{3})+|\d+)\s*筆/g;
+        let m;
+        while ((m = tr.exec(clean)) !== null) {
+          push("research_count", Number(m[1].replace(/,/g, "")));
+        }
+        const pairs = /筆數\s*([\d,]+)\s*[／/]\s*([\d,]+)/g;
+        while ((m = pairs.exec(clean)) !== null) {
+          push("research_count", Number(m[1].replace(/,/g, "")));
+          push("research_count", Number(m[2].replace(/,/g, "")));
+        }
+        return;
+      }
+      if (!/筆|檔|淨值|損益|盈虧|虧|賺|賠|獲利|初始資金|餘額|現金|股利|已實現|未實現|收盤|價|均線|平均線|停損|止損|停利|進場|出場|多|空/.test(node)) return;
+      const nums = askExtractNumbers(node, true);
+      nums.forEach((x) => {
+        let r = x.role;
+        if (isResearch) return;
+        // MA-period values and parameters are labels, not prices.
+        if (r === "count" || r === "account" || r === "price" || r === "research_count") push(r, x.value * (x.multiplier || 1));
+      });
+    };
+    walk(pack, []);
+    return out;
+  }
+
+  function askRoleNumberMatches(h, catalog) {
+    const list = catalog[h.role] || [];
+    if (h.role === "count" || h.role === "research_count") return list.some((c) => c === h.value);
+    return list.some((c) => askNumberMatches(c, h));
+  }
+
   function askCollectNumericCatalog(factPack) {
     const out = [];
     const add = (v) => { if (Number.isFinite(v)) out.push(v); };
@@ -642,6 +906,7 @@
       if (v == null) return;
       if (typeof v === "number") { add(v); return; }
       if (typeof v === "string") {
+        v = askStripDateTime(v);
         const re = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)([ \t]*(?:萬|万|億|亿))?/g;
         let m;
         while ((m = re.exec(v)) !== null) {
@@ -661,14 +926,18 @@
         if (seen.has(v)) return;
         seen.add(v);
         if (Array.isArray(v)) v.forEach(walk);
-        else Object.keys(v).forEach((k) => walk(v[k]));
+        else Object.keys(v).forEach((k) => {
+          if (k === "query_context" || /(?:^|_)(?:time|ts|date|timestamp|updated_at)(?:_|$)|時間|日期/.test(k)) return;
+          walk(v[k]);
+        });
       }
     };
     walk(factPack);
     return Array.from(new Set(out));
   }
 
-  function askExtractNumbers(text) {
+  function askExtractNumbers(text, includeAll) {
+    const dateRanges = askDateTimeRanges(text);
     const src = String(text || "");
     const re = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+/g;
     const found = [];
@@ -713,14 +982,20 @@
         ((/^:\d{2}/.test(tail)) || /\d{1,2}:$/.test(contextBefore));
       if (isDate || isTime) continue;
 
+      if (askInRanges(dateRanges, m.index)) continue;
       const n = Number(numeric) * (negative ? -1 : 1);
       if (!Number.isFinite(n)) continue;
-      if (!unit && dot < 0) {
+      if (askInRanges(dateRanges, m.index)) continue;
+      // 週期與均線參數不是價格或持倉筆數
+      if (!unit && dot < 0 && /^[ \t]*(?:根|期|分鐘|日均線|天|小時|日線|週線)/.test(tail)) continue;
+      const role = askAnswerRole(src, start, end, { percent: percent });
+      if (role === "name") continue;
+      const typed = role === "count" || role === "account" || role === "price" || role === "research_count";
+      if (!unit && dot < 0 && !typed && !includeAll) {
         if (Math.abs(n) < 100) continue;
         if (n >= 1990 && n <= 2035 && !m[0].includes(",")) continue;
       }
-      // 「前 20 根」「50 日均線」等規則週期
-      if (!unit && dot < 0 && /^[ \t]*(?:根|期|分鐘|日均線|天|小時)/.test(tail)) continue;
+      if (includeAll && !typed) continue;
 
       found.push({
         raw: src.slice(start, m.index + m[0].length),
@@ -732,6 +1007,7 @@
         negative: negative,
         index: start,
         end: end,
+        role: role,
       });
     }
     return found;
@@ -752,11 +1028,55 @@
     return false;
   }
 
+  const askFactCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  function askPackWithAnswerFacts(pack) {
+    if (!pack || typeof pack !== "object" || Array.isArray(pack)) return pack;
+    if (!Array.isArray(pack.accounts) && !pack.positions) return pack;
+    const cached = askFactCache && askFactCache.get(pack);
+    let serialized;
+    try { serialized = JSON.stringify(pack); } catch (_) { return pack; }
+    if (cached && cached.serialized === serialized) return cached.value;
+    try {
+      const value = slimFactPackForModel(pack);
+      if (askFactCache) askFactCache.set(pack, { serialized: serialized, value: value });
+      return value;
+    } catch (_) {
+      return pack;
+    }
+  }
+
   function askAnalyzeNumbers(text, factPack) {
+    const extracted = askExtractNumbers(text);
+    if (!extracted.length) return [];
+    factPack = askPackWithAnswerFacts(factPack);
     const catalog = askCollectNumericCatalog(factPack);
-    return askExtractNumbers(text).map((h) => ({
+    const roles = extracted.some((h) => h.role) ? askCollectRoleCatalog(factPack) : null;
+    return extracted.map((h) => ({
       ...h,
-      found: catalog.some((f) => askNumberMatches(f, h)),
+      found: (() => {
+        if (!(h.role && roles && roles[h.role])) return catalog.some((f) => askNumberMatches(f, h));
+        if (askRoleNumberMatches(h, roles)) return true;
+        // 未明說是持倉的「N 筆」，可對應資料中明確記載的交易筆數
+        if (h.role === "count") {
+          const s = String(text || "");
+          const ls = h.index > 0 ? s.lastIndexOf("\n", h.index - 1) + 1 : 0;
+          let le = s.indexOf("\n", h.end);
+          if (le < 0) le = s.length;
+          let left = h.index, right = h.end;
+          while (left > ls && !/[，。；;]/.test(s[left - 1])) left--;
+          while (right < le && !/[，。；;]/.test(s[right])) right++;
+          const line = s.slice(left, right);
+          const before = s.slice(0, ls).trim().split("\n");
+          let context = "";
+          for (let i = before.length - 1; i >= 0; i--) {
+            if (/持倉|回測|交易筆數|歷史交易/.test(before[i])) { context = before[i]; break; }
+          }
+          if (!/持倉|未平倉|多單|空單|部位/.test(line) && !/持倉|未平倉|多單|空單|部位/.test(context)) {
+            return roles.research_count.indexOf(h.value) >= 0;
+          }
+        }
+        return false;
+      })(),
     }));
   }
 
@@ -896,17 +1216,229 @@
     return src;
   }
 
+  function askResearchAbbreviations(text) {
+    let s = String(text == null ? "" : text);
+    const B = "(?<![A-Za-z0-9])";
+    const E = "(?![A-Za-z0-9])";
+    // 先移除中文後重複附註的英文縮寫
+    s = s.replace(/(拿掉最賺\s*5\s*筆|去除最賺\s*5\s*筆)[（(]\s*ex5\s*[）)]/gi, "$1");
+    s = s.replace(/(樣本內)\s*[（(]\s*IS\s*[）)]|(樣本外)\s*[（(]\s*OOS\s*[）)]|(獲利因子)\s*[（(]\s*PF\s*[）)]|(最大回撤)\s*[（(]\s*MDD\s*[）)]/g,
+      (all, a, b, c, d) => a || b || c || d);
+    s = s.replace(/(樣本內|樣本外)\s+(?=IS|OOS)(?:IS|OOS)(?![A-Za-z0-9])/g, "$1");
+    s = s.replace(/(獲利因子)\s+PF(?![A-Za-z0-9])/g, "$1");
+    s = s.replace(/(拿掉最賺\s*5\s*筆(?:後)?)\s+ex5(?![A-Za-z0-9])/gi, "$1");
+    s = s.replace(/年化報酬\s*[（(]\s*CAGR\s*[）)]/g, "年化報酬");
+    const pairs = [
+      ["ex5", "拿掉最賺 5 筆後", "i"],
+      ["OOS", "樣本外", ""],
+      ["IS", "樣本內", ""],
+      ["PF", "獲利因子", ""],
+      ["MDD", "最大回撤", ""],
+      ["CAGR", "年化報酬率", ""],
+      ["GC/SI", "黃金白銀", ""],
+    ];
+    pairs.forEach((p) => {
+      s = s.replace(new RegExp(B + p[0].replace("/", "\\/") + E, "g" + p[2]), p[1]);
+    });
+    s = s.replace(/(獲利因子)\s*(?:獲利因子)+/g, "$1");
+    s = s.replace(/(樣本內)\s*樣本內/g, "$1").replace(/(樣本外)\s*樣本外/g, "$1");
+    return s;
+  }
+
+  function askResearchKey(k) {
+    const names = { is: "樣本內", oos: "樣本外", pf: "獲利因子", ex5: "拿掉最賺 5 筆後", mdd: "最大回撤", cagr: "年化報酬率" };
+    if (/_/.test(k) && /(^|_)(is|oos|pf|ex5|mdd|cagr)(_|$)/i.test(k)) {
+      return k.split("_").map((part) => names[part.toLowerCase()] || askLabelForField(part)).filter((x) => x && x !== "相關資料").join("") || askLabelForField(k);
+    }
+    return askResearchAbbreviations(k);
+  }
+
+  function askMapProtected(text, fn) {
+    const s = String(text == null ? "" : text);
+    const re = /(https?:\/\/[^\s，。；、）)\]<>]+|\uE000\d+\uE001|(?<![A-Za-z0-9_])(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_-]+\.(?:jsonl|json|md|csv|py|js|html)\b)/g;
+    return s.split(re).map((part, i) => i % 2 === 1 ? part : fn(part)).join("");
+  }
+
+  function askTimeframeName(value) {
+    const v = String(value || "").trim();
+    const known = {
+      "1m": "1 分鐘線", "3m": "3 分鐘線", "5m": "5 分鐘線", "15m": "15 分鐘線", "30m": "30 分鐘線",
+      "1h": "1 小時線", "2h": "2 小時線", "4h": "4 小時線", "6h": "6 小時線", "8h": "8 小時線", "12h": "12 小時線",
+      "1d": "日線", "1w": "週線", "1mo": "月線", daily: "日線", weekly: "週線",
+    };
+    const low = v.toLowerCase();
+    if (known[low]) return known[low];
+    if (/^(?:日線|週線|周線|月線)$/.test(v)) return v.replace("周", "週");
+    const m = v.match(/^(\d+)\s*(分鐘|小時|日|週)(?:線|\s*K\s*線)?$/);
+    if (m) return m[1] + " " + m[2] + "線";
+    return "";
+  }
+
+  function askEnsureBacktestOpening(question, text, pack) {
+    const q = String(question || "");
+    const s = String(text || "");
+    if (!s || !/回測|回测|策略/.test(q)) return s;
+    if (!/(?:哪個|哪个|哪一個|哪一種|哪一個|誰|谁).{0,12}(?:最好|最佳|最強|最强|第一|最賺)|回測排名|最佳策略|最好的策略/.test(q)) return s;
+    if (/短線|短线|雙引擎|双引擎|持倉|模擬盤|目前帳戶/.test(q)) return s;
+    const ranking = askBacktestRanking(pack && pack.research);
+    if (!ranking) return s;
+    const opening = ranking["開頭句"];
+    if (s.trim().indexOf(opening) === 0) return s;
+    // 若模型第一段只說無法判定最佳策略，移除該段並換成已算好的排名
+    const parts = s.trim().split(/\n\s*\n/);
+    if (/^(?:結論[:：]\s*)?(?:目前)?(?:無法|不能|沒有辦法|沒辦法).{0,30}(?:最佳|最好|第一|唯一|單一)/.test(parts[0]) ||
+        /^(?:結論[:：]\s*)?(?:無法直接|不能直接)/.test(parts[0])) {
+      return opening + (parts.length > 1 ? "\n\n" + parts.slice(1).join("\n\n") : "");
+    }
+    return opening + "\n\n" + s;
+  }
+
+  function askLabelMovingAverages(pack) {
+    const tf = "(?:\\d+\\s*(?:分鐘線|小時線|日線)|日線|週線|周線|月線)";
+    const phrase = (time, n, exponential) => (time || "未註明週期") + " " + n + " 根" + (exponential ? "指數均線" : "均線");
+    const text = (value, time) => {
+      const s = String(value);
+      if (!/(?:均線|均线|平均線|移動平均|移动平均|(?:sma|ema|ma)[_ ]?\d|\d+d\s*MA)/i.test(s)) return s;
+      const re = new RegExp(
+        "(?:(?:" + tf + ")\\s*(?:的)?\\s*)?" +
+        "(SPOT_MA(\\d+)_ENTRY|(\\d+)\\s*d\\s+MA(?![A-Za-z])|(?<![A-Za-z0-9])(SMA|EMA|MA)[_ ]?(\\d+)(?![A-Za-z0-9])|" +
+        "(\\d+)\\s*(根|日|期|天|週|周)?\\s*(?:指數|简单|簡單|指数)?\\s*(?:移動平均線|移動平均|移动平均|均線|均线|平均線)|均線|均线|移動平均|移动平均)",
+        "gi");
+      return s.replace(re, (all, spot, nSpot, nDay, kind, nKind, nZh, unit) => {
+        if (!time && /^(?:均線|均线|移動平均|移动平均)$/.test(all)) return "均線（原文未註明週期）";
+        let prefix = "";
+        const pm = all.match(new RegExp("^(" + tf + ")\\s*(?:的)?\\s*", "i"));
+        if (pm) prefix = pm[1];
+        let own = "";
+        if (nDay) own = "日線";
+        if (unit === "日" || unit === "天") own = "日線";
+        if (unit === "週" || unit === "周") own = "週線";
+        const chosen = prefix || own || time;
+        if (nSpot) return phrase(chosen || "日線", nSpot, false) + "現貨進場訊號";
+        if (nDay) return phrase(chosen, nDay, false);
+        if (nKind) return phrase(chosen, nKind, String(kind).toUpperCase() === "EMA");
+        if (nZh) {
+          const exp = /指數|指数/.test(all);
+          return phrase(chosen, nZh, exp);
+        }
+        return chosen ? chosen + "均線" : "均線（原文未註明週期）";
+      });
+    };
+
+    const walk = (v, time, parent, path) => {
+      if (Array.isArray(v)) return v.map((x) => walk(x, time, parent, path));
+      if (v && typeof v === "object") {
+        let here = time;
+        {
+          const explicit = askTimeframeName(v.interval_zh) || askTimeframeName(v.interval) || askTimeframeName(v.timeframe);
+          if (explicit) here = explicit;
+        }
+        if (parent === "research" || path === "research.items") {
+          const all = [v.topic, v.title, v.excerpt].concat(Array.isArray(v.quotes) ? v.quotes : []).filter(Boolean).join(" ");
+          if (/EMA\s*15/i.test(all) && /12\s*(?:小時|H)/i.test(all)) here = "12 小時線";
+        }
+        const out = {};
+        Object.keys(v).forEach((k) => {
+          let child = here;
+          if (parent === "frames" || parent === "intervals") {
+            // parent 是此物件所在的欄位；下面另外處理
+          }
+          if (k === "engine2_spot_checks" || k === "spot_checks" || k === "coin_checks" || k === "candidates" || k === "candidates_top") {
+            if (!child) child = "日線";
+          }
+          if ((k === "daily" || k === "1d") && !child) child = "日線";
+          if ((parent === "" && k === "strategy_signals") || k === "strategy_signals") {
+            if (!child) child = "日線";
+          }
+          let val = v[k];
+          if ((k === "frames" || k === "intervals") && val && typeof val === "object" && !Array.isArray(val)) {
+            const frames = {};
+            Object.keys(val).forEach((f) => {
+              frames[f] = walk(val[f], askTimeframeName(f) || here, f, path ? path + "." + k + "." + f : k + "." + f);
+            });
+            out[k] = frames;
+            return;
+          }
+          let nk = k;
+          const m = k.match(/^(?:(close_vs|above|below|n_above|n_below|live)_)?(sma|ema|ma)_?(\d+)(?:_(recompute))?$/i);
+          if (m) {
+            const label = phrase(child, m[3], m[2].toLowerCase() === "ema");
+            const prefixes = {
+              close_vs: "收盤價相對 ", above: "是否站上", below: "是否低於",
+              n_above: "站上", n_below: "低於", live: "",
+            };
+            nk = (prefixes[(m[1] || "").toLowerCase()] || "") + label;
+            if (/^n_/i.test(m[1] || "")) nk += "的商品數";
+            if (m[4]) nk += "重算說明";
+          } else if (/均線|均线|移動平均|移动平均|平均線/.test(k) && !/均線位置（已標明週期/.test(k)) {
+            nk = text(k, child);
+          }
+          if (k === "query_context") out[nk] = val;
+          else out[nk] = walk(val, child, k, path ? path + "." + k : k);
+        });
+        return out;
+      }
+      if (typeof v === "string") return askMapProtected(v, (part) => text(part, time));
+      return v;
+    };
+    return walk(pack, "", "", "");
+  }
+
+  function askBacktestRanking(research) {
+    const items = research && Array.isArray(research.items) ? research.items : [];
+    const find = (id, test) => items.find((x) => x && (x.id === id || test(x))) || null;
+    const rank = find("merge68-pass-count", (x) => x.topic === "2026-12-01 新標準過關名單");
+    const metrics = find("v2x-gcsi-metrics", (x) => /過關數字/.test(x.topic || "") && /35\.36%/.test(x.excerpt || "") || (x.topic || "").indexOf("GC/SI 過關數字") >= 0 || (x.topic || "").indexOf("黃金白銀 過關數字") >= 0);
+    const windowItem = find("v2x-official-window", (x) => /官方窗驗證數字/.test(x.topic || ""));
+    const fail = find("v2x-okx-swap-fail", (x) => /換幣驗證未通過/.test(x.topic || ""));
+    if (!rank) return null;
+    const r = String(rank.excerpt || "");
+    const first = r.match(/第一名是\s*([^。；]+)/);
+    if (!first) return null;
+    const firstName = askResearchAbbreviations(askReplaceCodenames(first[1].trim()));
+    const out = {};
+    let sentence = "第一名是" + firstName;
+    const m = metrics ? String(metrics.excerpt || "") : "";
+    const isSame = /V2X|12\s*小時只做多/.test(first[1]) && /黃金白銀|GC\/SI/.test(first[1]);
+    if (m && isSame) {
+      const get = (pattern) => {
+        const x = m.match(pattern);
+        return x ? x : null;
+      };
+      const ann = get(/年化報酬\s*([-+\d.]+%)(?:[（(]1x:\s*([-+\d.]+%)[）)])?/);
+      const dd = get(/最大回撤\s*([-+\d.]+%)(?:[（(]1x:\s*([-+\d.]+%)[）)])?/);
+      const pf = get(/(?:PF|獲利因子)\s*([\d.]+)\s*\/\s*([\d.]+)/);
+      const lev = get(/槓桿\s*([\d.]+)x/);
+      const trades = get(/交易筆數\s*([\d,]+)\s*筆(?:[（(]([\d,]+)\s*\/\s*([\d,]+)；全期\s*([\d,]+)\s*筆[）)])?/);
+      const bits = [];
+      if (lev) bits.push("使用 " + lev[1] + " 倍槓桿");
+      if (ann) bits.push("年化報酬 " + ann[1] + (ann[2] ? "（不使用槓桿 " + ann[2] + "）" : ""));
+      if (dd) bits.push("最大回撤 " + dd[1] + (dd[2] ? "（不使用槓桿 " + dd[2] + "）" : ""));
+      if (pf) bits.push("樣本內獲利因子 " + pf[1] + "、樣本外獲利因子 " + pf[2]);
+      if (trades) {
+        bits.push("交易 " + trades[1] + " 筆" + (trades[2] ? "（樣本內 " + trades[2] + " 筆、樣本外 " + trades[3] + " 筆；全期 " + trades[4] + " 筆）" : ""));
+      }
+      if (bits.length) sentence += "：" + bits.join("，");
+    }
+    out["開頭句"] = askResearchAbbreviations(sentence) + "。";
+    out["排名依據"] = askResearchAbbreviations(askReplaceCodenames(r)) ;
+    if (windowItem) out["驗證期間與更多數字"] = askResearchAbbreviations(askReplaceCodenames(windowItem.excerpt));
+    if (fail) out["限制：OKX 換幣驗證"] = askResearchAbbreviations(askReplaceCodenames(fail.excerpt));
+    out["其他說明"] = "其他資料所載的短線策略多數未通過檢驗；短線回測總結是「我們沒找到穩定賺錢的短線策略」。研究資料沒有列出第二名以後的名次。這是研究組合，不是本站現行的加密雙引擎。";
+    return out;
+  }
+
   function askCleanResearch(value) {
     if (Array.isArray(value)) return value.map(askCleanResearch);
     if (value && typeof value === "object") {
       const out = {};
       Object.keys(value).forEach((k) => {
         if (k === "source_files" || k === "source_path" || k === "source_url" || k === "id") return;
-        out[askReplaceCodenames(k)] = askCleanResearch(value[k]);
+        out[askResearchKey(askReplaceCodenames(k))] = askCleanResearch(value[k]);
       });
       return out;
     }
-    if (typeof value === "string") return askReplaceCodenames(value);
+    if (typeof value === "string") return askMapProtected(askReplaceCodenames(value), askResearchAbbreviations);
     return value;
   }
 
@@ -925,12 +1457,13 @@
   }
 
   function askMaPhrase(tf, n, relation, close, ma) {
+    const label = tf + " " + n + " 根均線";
     const rel = String(relation || "")
-      .replace(/SMA\s*20/gi, "20 根均線")
-      .replace(/SMA\s*50/gi, "50 根均線");
-    const bits = [tf + "：收盤 vs " + n + " 根均線" + (rel ? "：" + rel : "")];
+      .replace(/SMA\s*20/gi, tf + " 20 根均線")
+      .replace(/SMA\s*50/gi, tf + " 50 根均線");
+    const bits = [tf + "：收盤 vs " + label + (rel ? "：" + rel : "")];
     if (close != null && close !== "") bits.push("收盤價 " + close);
-    if (ma != null && ma !== "") bits.push(n + " 根均線 " + ma);
+    if (ma != null && ma !== "") bits.push(label + " " + ma);
     return bits.join("；");
   }
 
@@ -1093,6 +1626,7 @@
     src = askToTraditional(src);
     src = askReplaceCodenames(src);
     src = src.replace(/事實包/g, "目前資料");
+    src = askMapProtected(src, askResearchAbbreviations);
     return src;
   }
 
@@ -2059,9 +2593,11 @@
       });
       return out;
     };
+    const ranking = askBacktestRanking(copy.research);
     if (copy.research) copy.research = askCleanResearch(copy.research);
     copy["回答用資料"] = askBuildAnswerFacts(copy);
-    return compact(copy);
+    if (ranking) copy["回答用資料"] = Object.assign({ "回測排名（直接引用第一名）": ranking }, copy["回答用資料"]);
+    return askLabelMovingAverages(compact(copy));
   }
 
   function buildMessagesForTurn(question, factPack, historyTurns) {
@@ -2156,6 +2692,7 @@
     }
     result.modelName = llm.model.name + " / " + llm.model.model;
     result.aiText = askTranslateFields(llm.text, factPack);
+    result.aiText = askEnsureBacktestOpening(q, result.aiText, factPack);
     const checked = checkAnswerNumbers(result.aiText, factPack);
     result.numberCheck = checked;
     result.aiHtml = formatAiHtmlWithChecks(result.aiText, checked.missing, factPack);
