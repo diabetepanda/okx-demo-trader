@@ -15,6 +15,8 @@ from bot.engine2_spot_carry import build_engine2_action_plan
 from bot.ledger import append_run_log, init_v2_ledger, load_json, save_json
 from bot.market_data import OKXMarketDataFetcher
 from bot.okx_client import OKXAPIError, OKXClient
+from bot.okx_snapshot import fetch_okx_snapshot, load_okx_snapshot, save_okx_snapshot
+from bot.reconcile import run_reconciliation
 from bot.report import generate_v2_site_data
 from bot.safety import configure_logging, enforce_demo_mode, mask_secrets
 from bot.v2_executor import (
@@ -509,6 +511,35 @@ def run_cycle(
         "engine2_planned_util_pct": e2_plan.get("planned_utilization_pct", 0.0),
         "errors": safe_errors,
     }
+    # 11. Fetch read-only OKX raw snapshot & run automatic post-cycle reconciliation
+    okx_snap: Optional[dict[str, Any]] = None
+    reconciliation: Optional[dict[str, Any]] = None
+    okx_snap_dir = data_dir / "okx_snapshot"
+    if not is_public_dry and okx.api_key:
+        try:
+            # Prefer existing snapshot in data_dir, else fallback to repo data/okx_snapshot
+            seed_dir = okx_snap_dir if okx_snap_dir.exists() else (cfg.base_dir / "data" / "okx_snapshot")
+            okx_snap = fetch_okx_snapshot(
+                client=okx,
+                existing_dir=seed_dir if seed_dir.exists() else None,
+                now_utc=dt_now,
+                incremental=True,
+            )
+            save_okx_snapshot(okx_snap_dir, okx_snap)
+            reconciliation = run_reconciliation(okx_snap, ledger, now_utc=dt_now)
+            save_json(okx_snap_dir / "reconciliation.json", reconciliation)
+            run_entry["reconciliation_status"] = reconciliation.get("status_label")
+            run_entry["reconciliation_inconsistencies"] = reconciliation.get("inconsistency_count")
+        except Exception as exc:
+            safe_exc = mask_secrets(str(exc), secrets)
+            logger.warning("OKX 快照抓取或自動對帳失敗：%s", safe_exc)
+            safe_errors.append(f"OKX 自動對帳失敗: {safe_exc}")
+            # Fallback to existing snapshot on disk if available so site does not break
+            if okx_snap_dir.exists():
+                okx_snap = load_okx_snapshot(okx_snap_dir)
+                if okx_snap:
+                    reconciliation = run_reconciliation(okx_snap, ledger, now_utc=dt_now)
+
     append_run_log(run_log_path, run_entry, max_lines=500)
     run_log_rows: list[dict[str, Any]] = []
     if run_log_path.exists():
@@ -529,6 +560,8 @@ def run_cycle(
         run_entry=run_entry,
         now=dt_now,
         run_log_rows=run_log_rows,
+        okx_snapshot=okx_snap,
+        reconciliation=reconciliation,
     )
 
     return run_entry

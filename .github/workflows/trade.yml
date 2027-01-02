@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore state and archive from data branch
+      - name: Restore state, archive, and OKX snapshot from data branch
         run: |
           if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
             git fetch origin data:data
@@ -54,6 +54,10 @@ jobs:
             fi
             if [ -d ../data-branch/archive ]; then
               cp -r ../data-branch/archive ./archive
+            fi
+            if [ -d ../data-branch/data/okx_snapshot ]; then
+              mkdir -p ./data/okx_snapshot
+              cp -r ../data-branch/data/okx_snapshot/. ./data/okx_snapshot/
             fi
           else
             git worktree add --orphan -b data ../data-branch

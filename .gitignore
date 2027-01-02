@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 local_output/
 state/
-data/
+data/*
+!data/okx_snapshot/
+site/data/
 archive/
 .DS_Store

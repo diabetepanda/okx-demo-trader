@@ -346,9 +346,24 @@ class OKXClient:
             private=False,
         )
 
+    def get_mark_price(self, inst_type: str = "SWAP") -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/public/mark-price",
+            params={"instType": inst_type},
+            private=False,
+        )
+
     # ------------------------------------------------------------------
     # Private read endpoints
     # ------------------------------------------------------------------
+    def get_account_config(self) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/account/config",
+            private=True,
+        )
+
     def get_account_instruments(self, inst_type: str = "SWAP") -> list[dict[str, Any]]:
         return self._request(
             "GET",
@@ -365,34 +380,43 @@ class OKXClient:
             private=True,
         )
 
-    def get_positions(self, inst_type: str = "SWAP") -> list[dict[str, Any]]:
+    def get_positions(self, inst_type: Optional[str] = "SWAP") -> list[dict[str, Any]]:
         return self._request(
             "GET",
             "/api/v5/account/positions",
-            params={"instType": inst_type},
+            params={"instType": inst_type} if inst_type else None,
             private=True,
         )
 
     def get_positions_history(
-        self, inst_type: str = "SWAP", limit: int = 100
+        self,
+        inst_type: Optional[str] = "SWAP",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         return self._request(
             "GET",
             "/api/v5/account/positions-history",
-            params={"instType": inst_type, "limit": limit},
+            params={
+                "instType": inst_type,
+                "limit": limit,
+                "after": after,
+                "before": before,
+            },
             private=True,
         )
 
-    def get_pending_orders(self, inst_type: str = "SWAP") -> list[dict[str, Any]]:
+    def get_pending_orders(self, inst_type: Optional[str] = "SWAP") -> list[dict[str, Any]]:
         return self._request(
             "GET",
             "/api/v5/trade/orders-pending",
-            params={"instType": inst_type},
+            params={"instType": inst_type} if inst_type else None,
             private=True,
         )
 
     def get_pending_algos(
-        self, ord_type: str = "conditional", inst_type: str = "SWAP"
+        self, ord_type: str = "conditional", inst_type: Optional[str] = "SWAP"
     ) -> list[dict[str, Any]]:
         return self._request(
             "GET",
@@ -405,8 +429,10 @@ class OKXClient:
         self,
         ord_type: str = "conditional",
         state: Optional[str] = None,
-        inst_type: str = "SWAP",
+        inst_type: Optional[str] = "SWAP",
         limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         return self._request(
             "GET",
@@ -416,6 +442,8 @@ class OKXClient:
                 "state": state,
                 "instType": inst_type,
                 "limit": limit,
+                "after": after,
+                "before": before,
             },
             private=True,
         )
@@ -433,19 +461,121 @@ class OKXClient:
             private=True,
         )
 
-    def get_fills(self, inst_type: str = "SWAP", limit: int = 100) -> list[dict[str, Any]]:
+    def get_orders_history(
+        self,
+        inst_type: str = "SWAP",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
         return self._request(
             "GET",
-            "/api/v5/trade/fills",
-            params={"instType": inst_type, "limit": limit},
+            "/api/v5/trade/orders-history",
+            params={
+                "instType": inst_type,
+                "limit": limit,
+                "after": after,
+                "before": before,
+            },
             private=True,
         )
 
-    def get_bills(self, ccy: str = "USDT", limit: int = 100) -> list[dict[str, Any]]:
+    def get_orders_history_archive(
+        self,
+        inst_type: str = "SWAP",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/trade/orders-history-archive",
+            params={
+                "instType": inst_type,
+                "limit": limit,
+                "after": after,
+                "before": before,
+            },
+            private=True,
+        )
+
+    def get_fills(
+        self,
+        inst_type: Optional[str] = "SWAP",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/trade/fills",
+            params={
+                "instType": inst_type,
+                "limit": limit,
+                "after": after,
+                "before": before,
+            },
+            private=True,
+        )
+
+    def get_fills_history(
+        self,
+        inst_type: Optional[str] = "SWAP",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/trade/fills-history",
+            params={
+                "instType": inst_type,
+                "limit": limit,
+                "after": after,
+                "before": before,
+            },
+            private=True,
+        )
+
+    def get_bills(
+        self,
+        ccy: Optional[str] = "USDT",
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+        bill_type: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
         return self._request(
             "GET",
             "/api/v5/account/bills",
-            params={"ccy": ccy, "limit": limit},
+            params={
+                "ccy": ccy,
+                "limit": limit,
+                "after": after,
+                "before": before,
+                "type": bill_type,
+            },
+            private=True,
+        )
+
+    def get_bills_archive(
+        self,
+        ccy: Optional[str] = None,
+        limit: int = 100,
+        after: Optional[str] = None,
+        before: Optional[str] = None,
+        bill_type: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/v5/account/bills-archive",
+            params={
+                "ccy": ccy,
+                "limit": limit,
+                "after": after,
+                "before": before,
+                "type": bill_type,
+            },
             private=True,
         )
 

@@ -10,6 +10,7 @@ from typing import Any
 
 from bot.config import AppConfig
 from bot.ledger import save_json
+from bot.reconcile import build_okx_positions_view
 from bot.safety import mask_secrets
 
 TAIPEI_TZ = timezone(timedelta(hours=8))
@@ -330,6 +331,8 @@ def generate_v2_site_data(
     run_entry: dict[str, Any],
     now: datetime,
     run_log_rows: list[dict[str, Any]] | None = None,
+    okx_snapshot: dict[str, Any] | None = None,
+    reconciliation: dict[str, Any] | None = None,
 ) -> None:
     """Write all V2 JSON files consumed by the static GitHub Pages dashboard."""
     secrets = [cfg.api_key, cfg.api_secret, cfg.api_passphrase]
@@ -601,18 +604,67 @@ def generate_v2_site_data(
         "last_spot_rebal_tpe": format_taipei_iso(e2.get("last_spot_rebal_utc")),
     }
 
+    okx_acc = (reconciliation or {}).get("okx_summary") if reconciliation else None
+    has_okx = isinstance(okx_acc, dict) and bool(okx_acc)
+
+    # Primary displayed account figures MUST come directly from OKX raw values when available.
+    # Ledger figures are strictly retained side-by-side in `ledger_reference` for reconciliation.
+    display_total_equity = round(float(okx_acc["total_eq_usd"]), 2) if has_okx else round(current_equity, 2)
+    display_avail_bal = round(float(okx_acc["usdt_avail_bal"]), 2) if has_okx else None
+    display_cash_bal = round(float(okx_acc["usdt_cash_bal"]), 2) if has_okx else None
+    display_frozen_bal = round(float(okx_acc["usdt_frozen_bal"]), 2) if has_okx else None
+    display_realized_pnl = (
+        round(float(okx_acc["swap_net_realized_pnl_usdt"]), 2) if has_okx else None
+    )
+    display_unrealized_pnl = round(float(okx_acc["usdt_upl"]), 2) if has_okx else None
+
     summary = {
         "strategy_version": "v2",
-        "total_equity_usdt": round(current_equity, 2),
+        "data_source": "okx_snapshot" if has_okx else "ledger_fallback_no_okx_snapshot",
+        "okx_snapshot_available": has_okx,
+        "total_equity_usdt": display_total_equity,
+        "avail_bal_usdt": display_avail_bal,
+        "cash_bal_usdt": display_cash_bal,
+        "frozen_bal_usdt": display_frozen_bal,
         "initial_equity_usdt": round(initial_eq, 2),
         "net_deposits_usdt": round(net_deposits, 2),
-        "realized_pnl_usdt": round(total_realized_pnl, 2),
+        "realized_pnl_usdt": display_realized_pnl,
+        "unrealized_pnl_usdt": display_unrealized_pnl,
+        "total_pnl_usdt": (
+            round(display_realized_pnl + display_unrealized_pnl, 2)
+            if (display_realized_pnl is not None and display_unrealized_pnl is not None)
+            else None
+        ),
+        "okx_account": okx_acc if has_okx else None,
+        "ledger_reference": {
+            "total_equity_usdt": round(current_equity, 2),
+            "avail_bal_usdt": None,
+            "realized_pnl_usdt": round(total_realized_pnl, 2),
+            "v2_realized_pnl_usdt": round(v2_realized, 2),
+            "v1_archived_realized_pnl_usdt": round(v1_arch_realized, 2),
+            "listed_trades_pnl_usdt": round(listed_pnl, 2),
+            "unlisted_v2_realized_pnl_usdt": round(v2_realized - listed_pnl, 2),
+            "closed_trades_all_sum_usdt": round(sum(float(t.get("pnl_usdt") or 0.0) for t in all_closed), 6),
+            "closed_trades_all_count": len(all_closed),
+            "unrealized_pnl_usdt": round(total_unrealized_pnl, 2),
+            "total_pnl_usdt": round(total_pnl_usdt, 2),
+        },
+        "reconciliation_status": (
+            {
+                "checked_at_ts": reconciliation.get("checked_at_ts"),
+                "checked_at_tpe": reconciliation.get("checked_at_tpe"),
+                "status": reconciliation.get("status"),
+                "status_label": reconciliation.get("status_label"),
+                "inconsistency_count": reconciliation.get("inconsistency_count"),
+                "total_items_count": reconciliation.get("total_items_count"),
+            }
+            if reconciliation
+            else None
+        ),
         "v2_realized_pnl_usdt": round(v2_realized, 2),
         "v1_archived_realized_pnl_usdt": round(v1_arch_realized, 2),
         "listed_trades_pnl_usdt": round(listed_pnl, 2),
         "unlisted_v2_realized_pnl_usdt": round(v2_realized - listed_pnl, 2),
-        "unrealized_pnl_usdt": round(total_unrealized_pnl, 2),
-        "total_pnl_usdt": round(total_pnl_usdt, 2),
         "total_return_pct": total_return_pct,
         "max_drawdown_pct": max_dd_pct,
         "mode": mode_label,
@@ -622,7 +674,11 @@ def generate_v2_site_data(
         "v2_cutover": ledger.get("v2_cutover"),
         "engine1": engine1_summary,
         "engine2": engine2_summary,
-        "open_positions_count": len(e1_positions_out) + len(e2_spot_out) + len(e2_carry_out),
+        "open_positions_count": (
+            int(okx_acc["open_positions_count"])
+            if has_okx
+            else (len(e1_positions_out) + len(e2_spot_out) + len(e2_carry_out))
+        ),
         "closed_trades_count": len(v2_closed),
         "last_updated_ts": int(now.timestamp() * 1000),
         "last_updated_tpe": format_taipei_dt(now),
@@ -640,6 +696,15 @@ def generate_v2_site_data(
     }
     save_json(data_dir / "summary.json", summary)
     save_json(data_dir / "equity.json", equity_out)
+
+    # Write OKX-primary snapshot views consumed directly by the website
+    if okx_snapshot is not None:
+        snap_out_dir = data_dir / "okx_snapshot"
+        snap_out_dir.mkdir(parents=True, exist_ok=True)
+        positions_view = build_okx_positions_view(okx_snapshot, ledger, okx_summary=okx_acc)
+        save_json(snap_out_dir / "positions_view.json", positions_view)
+        if reconciliation is not None:
+            save_json(snap_out_dir / "reconciliation.json", reconciliation)
 
     positions_payload = {
         "strategy_version": "v2",
