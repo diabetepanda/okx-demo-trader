@@ -1472,6 +1472,9 @@ async function init() {
   renderPositions();
   renderFills();
   renderReconcileTab();
+  if (window.AskQA && typeof window.AskQA.mount === "function") {
+    window.AskQA.mount();
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);
