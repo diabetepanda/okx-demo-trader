@@ -253,9 +253,9 @@ def test_model_order_failover_and_all_fail() -> None:
         """
     )
     assert out["order"] == [
-        "dahl",
         "agnes",
         "kilo",
+        "dahl",
         "openrouter-glm",
         "openrouter-nemotron-ultra",
         "openrouter-nemotron-lightning",

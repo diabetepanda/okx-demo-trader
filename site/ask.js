@@ -16,15 +16,6 @@
   const BINANCE_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"];
   const MODEL_CHAIN = [
     {
-      id: "dahl",
-      name: "Dahl",
-      url: "https://inference.dahl.global/v1/chat/completions",
-      model: "deepseek-ai/DeepSeek-V4-Flash-0731",
-      keyField: "DAHL_API_KEY",
-      timeoutMs: MODEL_TIMEOUT_MS,
-      stream: true,
-    },
-    {
       id: "agnes",
       name: "Agnes",
       url: "https://apihub.agnes-ai.com/v1/chat/completions",
@@ -40,6 +31,16 @@
       model: "kilo-auto/free",
       keyField: "KILO_API_KEY",
       timeoutMs: MODEL_TIMEOUT_MS,
+      stream: true,
+    },
+    {
+      id: "dahl",
+      name: "Dahl",
+      url: "https://inference.dahl.global/v1/chat/completions",
+      model: "deepseek-ai/DeepSeek-V4-Flash-0731",
+      keyField: "DAHL_API_KEY",
+      timeoutMs: 30000,
+      firstResponseMs: 15000,
       stream: true,
     },
     {
@@ -97,9 +98,14 @@
 
   const SYSTEM_PROMPT = [
     "你是 OKX 模擬盤雙引擎網站的專屬交易問答助手。全程使用繁體中文（台灣用語），時間一律以台北時間（Asia/Taipei）表述。",
-    "先講結論、用大白話，禁用 BT021、S2 等代號當策略主名，要直接講清楚做法、商品與週期。",
+    "先講結論、用大白話，禁用內部代號當策略主名，要直接講清楚做法、商品與週期。",
     "回答的第一句必須是一句明確結論。若問能不能開單，第一句只能是「結論：可以開…」、「結論：不建議開…」或「結論：觀望…」其中一種，並接一句最主要的原因；其他問題第一句也要直接回答問題本身。",
-    "只能使用繁體中文（台灣用語），不可出現簡體字。",
+    "只能使用繁體中文（台灣用語），不可出現簡體字。回答送出前程式會再把簡體轉成繁體，但你仍必須直接寫繁體。",
+    "禁止自己做加減乘除、加總、相減、平均或換算百分比。需要的合計、各引擎損益、持倉筆數與重疊商品，一律直接引用「回答用資料」裡已經算好的數字與說明。",
+    "「回答用資料」是本輪已經整理好的中文結論。帳戶損益、持倉筆數、停損方向、均線週期，優先逐字引用「回答用資料」，不要改寫其中的週期名稱或停損方向。",
+    "均線必須沿用「回答用資料」的週期寫法，例如「1 小時線：收盤 vs 20 根均線」。非日線不可寫成「20 日」或「50 日」均線。",
+    "停損方向必須沿用「回答用資料」的句子：空單停損價在進場價上方，價格漲到該價位才停損；多單停損價在進場價下方，價格跌到該價位才停損。",
+    "策略名稱只用中文描述做法、商品與週期。不可輸出內部代號，包括 V2X、S2、S3、bt66、bt67、BT0xx、Phase 編號。也不要說「事實包」，改說「目前資料」。",
     "用一般人看得懂的說法，不要輸出 JSON、程式碼區塊或欄位名稱原文；數字照事實包原值引用，不要自己四捨五入或換算。",
     "回答精簡：通常 3 到 8 行，先結論，再列理由、風險與失效條件。\n引用數字時必須逐字照抄事實包裡的原始數字，不可四捨五入、不可刪減小數位；例如事實包是 86.09466000 就寫 86.09466000，不要寫成 86.09。\n不要在回答裡標註資料路徑或欄位名稱，例如不要寫【strategy_signals[0]】、has_signal、trigger_values 這類英文欄位。",
     "你支援多輪連續對話：若使用者追問（例如「那止損放哪？」「換 ETH 呢？」），請結合前幾輪對話脈絡，但所有價格、OKX 模擬盤持倉、損益與指標數字一律以本輪最新「事實包」JSON 為準。",
@@ -848,8 +854,169 @@
     return translated.join("") || "相關資料";
   }
 
+  function askToTraditional(text) {
+    const src = String(text == null ? "" : text);
+    try {
+      if (global.AskS2T && typeof global.AskS2T.convert === "function") return global.AskS2T.convert(src);
+    } catch (_) {}
+    return src;
+  }
+  const ASK_CODENAME_MAP = [
+    [/ag_bt81/gi, "獨立重現驗證"],
+    [/ag_bt82/gi, "OKX 換幣池驗證"],
+    [/ag_bt83/gi, "Binance 換幣池驗證"],
+    [/ag_bt71/gi, "美股 ETF 跌深反彈策略"],
+    [/ag_bt74/gi, "短線實測格測試"],
+    [/(?<![A-Za-z0-9])bt59(?![A-Za-z0-9])/gi, "定期定額對照測試"],
+    [/(?<![A-Za-z0-9])bt66(?![A-Za-z0-9])/gi, "短線參數組合測試"],
+    [/(?<![A-Za-z0-9])bt67(?![A-Za-z0-9])/gi, "日線短線測試"],
+    [/(?<![A-Za-z0-9])bt74(?![A-Za-z0-9])/gi, "短線實測格測試"],
+    [/(?<![A-Za-z0-9])bt81(?![A-Za-z0-9])/gi, "獨立重現驗證"],
+    [/(?<![A-Za-z0-9])bt82(?![A-Za-z0-9])/gi, "OKX 換幣池驗證"],
+    [/(?<![A-Za-z0-9])bt83(?![A-Za-z0-9])/gi, "Binance 換幣池驗證"],
+    [/(?<![A-Za-z0-9])BT0\d{2}(?![A-Za-z0-9])/gi, "內部回測編號"],
+    [/(?<![A-Za-z0-9])V2X(?![A-Za-z0-9])/gi, "加密貨幣 12 小時只做多的趨勢突破策略"],
+    [/(?<![A-Za-z0-9])S2(?![A-Za-z0-9])/g, "舊版短線策略（四小時突破）"],
+    [/(?<![A-Za-z0-9])S3(?![A-Za-z0-9])/g, "舊版短線策略（加密版）"],
+    [/(?<![A-Za-z0-9])L1(?![A-Za-z0-9])/g, "組合研究的原版配置"],
+    [/(?<![A-Za-z0-9])L2(?![A-Za-z0-9])/g, "精簡趨勢跟隨策略"],
+    [/(?<![A-Za-z0-9])L4(?![A-Za-z0-9])/g, "主流週線趨勢策略"],
+    [/(?<![A-Za-z0-9_])merge68(?![A-Za-z0-9])/gi, "跨批次合併篩選"],
+    [/~?\/?bt_work\/[^\s，。）)」"]*/g, "研究紀錄"],
+    [/teammate_bt59/gi, "定期定額對照測試"],
+    [/(?<![A-Za-z0-9])Phase\s*\d+/gi, "研究階段"],
+    [/(?<![A-Za-z0-9])R([1-5])(?![A-Za-z0-9])/g, "穩健性結論$1"],
+  ];
+
+  function askReplaceCodenames(text) {
+    let src = String(text == null ? "" : text);
+    ASK_CODENAME_MAP.forEach((pair) => {
+      src = src.replace(pair[0], pair[1]);
+    });
+    return src;
+  }
+
+  function askCleanResearch(value) {
+    if (Array.isArray(value)) return value.map(askCleanResearch);
+    if (value && typeof value === "object") {
+      const out = {};
+      Object.keys(value).forEach((k) => {
+        if (k === "source_files" || k === "source_path" || k === "source_url" || k === "id") return;
+        out[askReplaceCodenames(k)] = askCleanResearch(value[k]);
+      });
+      return out;
+    }
+    if (typeof value === "string") return askReplaceCodenames(value);
+    return value;
+  }
+
+  function askTimeKey(s) {
+    const m = String(s || "").match(/(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2})\D(\d{2}))?/);
+    if (!m) return null;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0));
+  }
+
+  function askTfLabel(key, zh) {
+    const z = String(zh || "");
+    if (z.indexOf("日線") >= 0 || key === "1d") return "日線";
+    if (z) return z.indexOf("線") >= 0 ? z : z + "線";
+    const map = { "15m": "15 分鐘線", "1h": "1 小時線", "4h": "4 小時線", "1d": "日線" };
+    return map[key] || (String(key || "") + "線");
+  }
+
+  function askMaPhrase(tf, n, relation, close, ma) {
+    const rel = String(relation || "")
+      .replace(/SMA\s*20/gi, "20 根均線")
+      .replace(/SMA\s*50/gi, "50 根均線");
+    const bits = [tf + "：收盤 vs " + n + " 根均線" + (rel ? "：" + rel : "")];
+    if (close != null && close !== "") bits.push("收盤價 " + close);
+    if (ma != null && ma !== "") bits.push(n + " 根均線 " + ma);
+    return bits.join("；");
+  }
+
+  function askStopSentence(symbol, side, entry, stop, status) {
+    const raw = String(side || "");
+    const dir = raw.toLowerCase();
+    const isShort = dir === "short" || raw.indexOf("空") >= 0;
+    const isLong = dir === "long" || raw.indexOf("多") >= 0;
+    const name = symbol || "該商品";
+    if (stop == null || stop === "") {
+      if (isLong) return name + " 多單：沒有硬停損價";
+      if (isShort) return name + " 空單：資料未提供停損價";
+      return name + "：資料未提供停損價";
+    }
+    const e = Number(entry);
+    const s = Number(stop);
+    let where = "";
+    if (Number.isFinite(e) && Number.isFinite(s)) {
+      if (s > e) where = "高於進場價";
+      else if (s < e) where = "低於進場價";
+      else where = "等於進場價";
+    }
+    const loss35 = /35\s*%/.test(String(status || ""));
+    if (isShort) {
+      return name + " 空單停損價 " + stop + "（" + (where ? where + "，" : "") + (loss35 ? "虧損 35%，" : "") + "價格漲到此價位停損），進場價 " + entry;
+    }
+    if (isLong) {
+      return name + " 多單停損價 " + stop + "（" + (where ? where + "，" : "") + "價格跌到此價位停損），進場價 " + entry;
+    }
+    return name + " 停損價 " + stop + (where ? "（" + where + "）" : "");
+  }
+
+  function askBuildAnswerFacts(pack) {
+    const facts = {};
+    const pos = pack.positions || {};
+    const acct = pos.account_summary || {};
+    facts["OKX 模擬盤帳戶"] = {
+      "資料時間（台北）": acct.balance_u_time_tpe,
+      "總淨值": acct.total_equity_usdt,
+      "已實現損益": acct.realized_pnl_usdt,
+      "未實現損益": acct.unrealized_pnl_usdt,
+      "整體損益": acct.total_pnl_usdt,
+      "合約持倉總數": acct.open_positions_count,
+      "可用餘額": acct.avail_bal_usdt,
+      "現金餘額": acct.cash_bal_usdt,
+    };
+    if (pos.engine_summary) facts["各引擎損益（原始檔數字，不要自行加總）"] = pos.engine_summary;
+
+    const e1 = Array.isArray(pos.engine1) ? pos.engine1 : [];
+    const carry = Array.isArray(pos.engine2_carry) ? pos.engine2_carry : [];
+    const e1ids = new Set(e1.map((x) => x && x.inst_id).filter(Boolean));
+    const overlap = [...new Set(carry.map((x) => x && x.swap_id).filter((x) => x && e1ids.has(x)))];
+    facts["持倉筆數（已處理重疊，不要自行相加）"] = {
+      "帳戶合約持倉總數": acct.open_positions_count,
+      "引擎一紀錄筆數": pos.engine1_count != null ? pos.engine1_count : e1.length,
+      "引擎二現貨紀錄筆數": pos.engine2_spot_count,
+      "引擎二套利紀錄筆數": pos.engine2_carry_count != null ? pos.engine2_carry_count : carry.length,
+      "兩個引擎重疊的商品": overlap,
+      "說明": "引擎一與引擎二套利的紀錄可能包含同一商品，筆數不可相加當成帳戶總數。帳戶總數以「帳戶合約持倉總數」為準。",
+    };
+
+    const stops = [];
+    e1.forEach((p) => {
+      if (!p) return;
+      stops.push(askStopSentence(p.inst_id || p.coin, p.pos_side, p.entry_price, p.stop_loss, p.sl_status));
+    });
+    if (stops.length) facts["停損（方向已寫明，直接引用）"] = stops;
+
+    const indicators = [];
+    const binance = pack.market && pack.market.binance;
+    Object.keys(binance || {}).forEach((sym) => {
+      const iv = binance[sym] && binance[sym].intervals;
+      if (!iv) return;
+      Object.keys(iv).forEach((k) => {
+        const f = iv[k] || {};
+        const tf = askTfLabel(k, f.interval_zh);
+        indicators.push(sym + "｜" + askMaPhrase(tf, 20, f.close_vs_sma20, f.last_close, f.sma20));
+        indicators.push(sym + "｜" + askMaPhrase(tf, 50, f.close_vs_sma50, f.last_close, f.sma50));
+      });
+    });
+    if (indicators.length) facts["均線位置（已標明週期，不可改寫成別的週期）"] = indicators;
+    return facts;
+  }
+
   function askTranslateFields(text, factPack) {
-    let src = String(text || "");
+    let src = askReplaceCodenames(String(text || ""));
     const protectedParts = [];
     const protect = (s) => {
       protectedParts.push(s);
@@ -923,6 +1090,9 @@
     // 移除欄位翻譯後重複的「資料欄位」說法
     src = src.replace(/資料欄位[：:]?[ \t]*(?=[\u4e00-\u9fff])/g, "");
     src = src.replace(/\uE000(\d+)\uE001/g, (_, i) => protectedParts[Number(i)]);
+    src = askToTraditional(src);
+    src = askReplaceCodenames(src);
+    src = src.replace(/事實包/g, "目前資料");
     return src;
   }
 
@@ -1535,6 +1705,18 @@
           stop_loss: p.stop_loss,
           sl_status: p.sl_status,
         })),
+        engine_summary: {
+          "引擎一未實現損益": sum.engine1 ? sum.engine1.unrealized_pnl_usdt : null,
+          "引擎一已實現損益": sum.engine1 ? sum.engine1.realized_pnl_usdt : null,
+          "引擎一淨值": sum.engine1 ? sum.engine1.equity_usdt : null,
+          "引擎一多單筆數": sum.engine1 ? sum.engine1.long_count : null,
+          "引擎一空單筆數": sum.engine1 ? sum.engine1.short_count : null,
+          "引擎二未實現損益": sum.engine2 ? sum.engine2.unrealized_pnl_usdt : null,
+          "引擎二已實現損益": sum.engine2 ? sum.engine2.realized_pnl_usdt : null,
+          "引擎二淨值": sum.engine2 ? sum.engine2.equity_usdt : null,
+          "引擎二現貨筆數": sum.engine2 ? sum.engine2.spot_count : null,
+          "引擎二套利筆數": sum.engine2 ? sum.engine2.carry_count : null,
+        },
         engine2_carry: (site.positions && site.positions.engine2_carry) || [],
         okx_swap_positions: swapPos.map((p) => ({
           inst_id: p.inst_id,
@@ -1574,7 +1756,9 @@
 
   async function callOneModel(entry, apiKey, messages, hooks) {
     const fetchImpl = (hooks && hooks.fetchImpl) || fetch;
-    const timeoutMs = (hooks && hooks.timeoutMs) || entry.timeoutMs || MODEL_TIMEOUT_MS;
+    const timeoutMs = Number(entry.firstResponseMs) > 0
+      ? Math.min(Number(entry.timeoutMs) || 30000, Number(hooks && hooks.timeoutMs) > 0 ? Number(hooks.timeoutMs) : 30000)
+      : ((hooks && hooks.timeoutMs) || entry.timeoutMs || MODEL_TIMEOUT_MS);
     try {
       const headers = {
         "Content-Type": "application/json",
@@ -1594,7 +1778,7 @@
         corsSkip: Boolean(entry.corsSkip),
       fallbackNonStream: Boolean(entry.stream),
         timeoutMs: timeoutMs,
-        firstResponseMs: hooks && hooks.firstResponseMs,
+        firstResponseMs: Number(entry.firstResponseMs) > 0 ? Number(entry.firstResponseMs) : (hooks && hooks.firstResponseMs),
         onDelta: hooks && hooks.onDelta,
         onActivity: hooks && hooks.onActivity,
       }, fetchImpl, entry.url, {
@@ -1875,6 +2059,8 @@
       });
       return out;
     };
+    if (copy.research) copy.research = askCleanResearch(copy.research);
+    copy["回答用資料"] = askBuildAnswerFacts(copy);
     return compact(copy);
   }
 
