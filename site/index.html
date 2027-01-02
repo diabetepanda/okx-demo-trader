@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20270102v7" />
+  <link rel="stylesheet" href="style.css?v=20270102v9" />
 </head>
 <body>
   <!-- 頂部帶單員標頭 -->
@@ -332,11 +332,6 @@
           <div class="ask-key-banner" id="ask-key-banner">金鑰未設定：提問仍會即時抓取最新行情、OKX 模擬盤持倉與程式計算策略訊號，但 AI 綜合判斷尚未啟用。</div>
           <p class="ask-status" id="ask-status">尚未提問</p>
 
-          <details class="ask-details ask-overview-fold" id="ask-overview-fold" open>
-            <summary>目前策略訊號與帳戶概覽（程式計算，不經 LLM）</summary>
-            <div id="ask-live-signals" class="ask-overview-body">點開「AI 問答」後自動載入最新數據...</div>
-          </details>
-
           <div class="ask-chat-shell">
             <div id="ask-answer" class="ask-answer ask-chat-thread" role="log" aria-live="polite"></div>
             <div class="ask-composer-wrap">
@@ -357,6 +352,11 @@
               </form>
             </div>
           </div>
+
+          <details class="ask-details ask-overview-fold" id="ask-overview-fold">
+            <summary>策略訊號與帳戶一覽（程式計算，不經 AI）</summary>
+            <div id="ask-live-signals" class="ask-overview-body">點開「AI 問答」後自動載入最新數據...</div>
+          </details>
         </div>
       </div>
     </section>
@@ -400,8 +400,8 @@
   <!-- 複製成功浮動提示 -->
   <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden>已複製編號</div>
 
-  <script src="ask_config.js?v=20270102v7"></script>
-  <script src="ask.js?v=20270102v7"></script>
+  <script src="ask_config.js?v=20270102v9"></script>
+  <script src="ask.js?v=20270102v9"></script>
   <script src="app.js?v=20270102v4"></script>
 </body>
 </html>

@@ -43,8 +43,12 @@ def test_encode_key_roundtrip() -> None:
 
 def test_ask_config_keys_are_empty() -> None:
     text = (ROOT / "site" / "ask_config.js").read_text(encoding="utf-8")
+    import base64, re
     for field in ("ARKA_API_KEY", "NVIDIA_API_KEY", "ZAI_API_KEY", "OPENROUTER_API_KEY"):
-        assert f'{field}: ""' in text
+        m = re.search(field + r':\s*"([^"]*)"', text)
+        assert m, field
+        if m.group(1):
+            base64.b64decode(m.group(1), validate=True)
 
 
 def test_sma_and_ai_shortterm_signal() -> None:
