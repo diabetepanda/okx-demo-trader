@@ -1646,3 +1646,36 @@ html, body {
     max-width: 94%;
   }
 }
+
+/* ===== 精簡總覽 ===== */
+.ask-ov-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ask-ov-row { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 8px 10px; }
+.ask-ov-row-sm { padding: 6px 10px; }
+.ask-ov-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
+.ask-ov-sub { color: var(--text-muted); font-size: 12.5px; margin-top: 3px; word-break: break-word; }
+.ask-ov-h { margin: 12px 0 4px; font-size: 13.5px; }
+.ask-ov-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ask-ov-chip { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; background: var(--surface); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ask-ov-fund { color: var(--text-muted); font-size: 11.5px; width: 100%; }
+.ask-up { color: var(--green); }
+.ask-down { color: var(--red); }
+.ask-pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--border); }
+.ask-pill-yes { color: var(--green); border-color: rgba(34, 197, 94, 0.45); }
+.ask-pill-no { color: var(--text-muted); }
+.ask-ov-detail { margin-top: 10px; }
+.ask-md-h { font-weight: 700; font-size: 15px; }
+.ask-table-wrap { overflow-x: auto; max-width: 100%; }
+.ask-md-table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.ask-md-table th, .ask-md-table td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+.ask-ai-text code { background: rgba(148, 163, 184, 0.18); padding: 0 4px; border-radius: 4px; }
+.ask-typing { color: var(--text-muted); display: flex; align-items: center; gap: 4px; margin: 0; }
+.ask-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); display: inline-block; animation: askBlink 1.2s infinite; }
+.ask-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ask-typing span:nth-child(3) { animation-delay: 0.4s; margin-right: 6px; }
+@keyframes askBlink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+@media (max-width: 720px) {
+  .ask-examples { flex-wrap: wrap; overflow-x: visible; }
+  .ask-chip { white-space: normal; text-align: left; }
+  #ask-input { min-height: 64px; }
+}
