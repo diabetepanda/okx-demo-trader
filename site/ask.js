@@ -111,6 +111,7 @@
     "若問題與交易無關，例如問明牌、問要不要梭哈、閒聊，請禮貌拒答，並只根據事實包列出目前策略訊號狀態。",
     "整個回答都不要列出內部策略代號（例如 S2、S3、bt66、V2X），改用中文描述做法、商品與週期；不要使用「事實包」這個詞，改說「目前資料」。",
     "描述停損方向時注意：空單的硬停損在進場價上方，是價格上漲造成虧損的停損；多單停損在進場價下方。資料中的 -35% 若代表虧損幅度，應稱為「虧損 35% 的停損」，不要說空單停損價比進場價低。百分比單位必須保留，例如跌幅要寫成帶有 % 的原始數字。",
+    "回答持倉數量時，先看 positions 的「持倉統計說明」。禁止自行合計、加總或推算損益；合計損益只能引用資料中已有的合計值。",
     "不要下單，不要要求使用者提供金鑰。",
   ].join("\n");
 
@@ -1854,6 +1855,14 @@
       });
     }
 
+    if (copy.positions && typeof copy.positions === "object") {
+      const pos = copy.positions;
+      pos["持倉統計說明"] = "整個帳戶的合約持倉總數以 account_summary.open_positions_count 與 okx_swap_positions 為準。engine1 與 engine2_carry 是兩個引擎各自的紀錄，同一商品可能同時出現在兩個引擎，不可相加當成總數，也不要把兩者拆成互不重複的明細。不要自行加總損益；資料沒有合計數字就不要列合計。";
+      if (Array.isArray(pos.engine1) && Array.isArray(pos.engine2_carry)) {
+        const e1 = new Set(pos.engine1.map((x) => x && x.inst_id).filter(Boolean));
+        pos["兩個引擎重疊的商品"] = [...new Set(pos.engine2_carry.map((x) => x && x.swap_id).filter((x) => x && e1.has(x)))];
+      }
+    }
     const compact = (v) => {
       if (Array.isArray(v)) return v.map(compact);
       if (!v || typeof v !== "object") return v;
