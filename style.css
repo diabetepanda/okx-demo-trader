@@ -1679,3 +1679,7 @@ html, body {
   .ask-chip { white-space: normal; text-align: left; }
   #ask-input { min-height: 64px; }
 }
+
+/* 串流回答 */
+.ask-stream-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 6px; }
+.ask-stream-text[hidden], .ask-typing[hidden] { display: none; }

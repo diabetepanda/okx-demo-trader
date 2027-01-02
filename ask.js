@@ -78,7 +78,8 @@
     "你支援多輪連續對話：若使用者追問（例如「那止損放哪？」「換 ETH 呢？」），請結合前幾輪對話脈絡，但所有價格、OKX 模擬盤持倉、損益與指標數字一律以本輪最新「事實包」JSON 為準。",
     "你只能根據使用者訊息裡的「事實包」JSON 回答，不得使用事實包以外的新聞、價格、持倉或研究結論。事實包沒有的東西不准說也不准編，沒有就明確寫「沒有」或「網頁無此資料」。",
     "依問題意圖作答：若問能不能開單或某幣種走勢，必須包含：偏多/偏空/觀望、建議的商品與方向（也可建議不開）、理由、主要風險、失效條件；若問目前持倉賺多少或帳戶狀態，直接報出 OKX 模擬盤總淨值、可用餘額、已實現/未實現損益、持倉檔數與主要部位；若問哪個策略回測最好，直接依事實包的 research 結論回答。",
-    "每一個數字和理由都要標出處：事實包裡的哪個欄位、來自哪個檔案或 API、資料時間。",
+    "需要說明出處時，只用中文描述來源與資料時間，例如「幣安一小時 K 線」「OKX 模擬盤帳戶」「AI 短線帳戶帳本」，不要寫英文欄位名或檔案路徑。",
+    "禁止在回答中使用任何英文欄位名稱或英文狀態值，例如 close、high、low、side、volume、has_signal、stop_px、tp_px、true、false、cash；一律改用中文說法，例如收盤價、最高價、最低價、方向、成交量、停損價、停利價、是、否、現金。",
     "策略訊號段由程式計算，你不得改寫那些數字。",
     "若問題與交易無關，例如問明牌、問要不要梭哈、閒聊，請禮貌拒答，並只根據事實包列出目前策略訊號狀態。",
     "不要下單，不要要求使用者提供金鑰。",
@@ -101,6 +102,7 @@
   ]);
   const MAX_HISTORY_TURNS = 6;
   let conversationTurns = [];
+  let askConversationEpoch = 0;
   let lastMentionedSymbols = [];
 
   function detectIntentAndSymbols(question, prevSymbols) {
@@ -579,6 +581,570 @@
     return signals;
   }
 
+
+  // ===== 共用：數字核對、欄位翻譯、串流回答 =====
+  const ASK_FIRST_RESPONSE_MS = 25000;
+
+  function askRoundedMatch(candidate, displayed, decimals) {
+    if (!Number.isFinite(candidate) || !Number.isFinite(displayed)) return false;
+    if (candidate === displayed) return true;
+    const diff = Math.abs(candidate - displayed);
+    const fp = Math.max(Math.abs(candidate), Math.abs(displayed), 1) * 1e-12;
+    if (diff <= fp) return true;
+    const half = 0.5 * Math.pow(10, -decimals);
+    return diff <= half + fp;
+  }
+
+  function askCollectNumericCatalog(factPack) {
+    const out = [];
+    const add = (v) => { if (Number.isFinite(v)) out.push(v); };
+    const seen = new Set();
+    const walk = (v) => {
+      if (v == null) return;
+      if (typeof v === "number") { add(v); return; }
+      if (typeof v === "string") {
+        const re = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)([ \t]*(?:萬|万|億|亿))?/g;
+        let m;
+        while ((m = re.exec(v)) !== null) {
+          let n = Number(m[1].replace(/,/g, ""));
+          const before = m.index > 0 ? v[m.index - 1] : "";
+          const prev = m.index > 1 ? v[m.index - 2] : "";
+          if ((before === "-" || before === "−") && !/[0-9A-Za-z]/.test(prev)) n = -n;
+          else if (m[1].indexOf(",") >= 0) {
+            m[1].split(",").forEach((part) => add(Number(part)));
+          }
+          if (m[2]) n *= /億|亿/.test(m[2]) ? 1e8 : 1e4;
+          add(n);
+        }
+        return;
+      }
+      if (typeof v === "object") {
+        if (seen.has(v)) return;
+        seen.add(v);
+        if (Array.isArray(v)) v.forEach(walk);
+        else Object.keys(v).forEach((k) => walk(v[k]));
+      }
+    };
+    walk(factPack);
+    return Array.from(new Set(out));
+  }
+
+  function askExtractNumbers(text) {
+    const src = String(text || "");
+    const re = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+/g;
+    const found = [];
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      let start = m.index;
+      let end = m.index + m[0].length;
+      const before = start > 0 ? src[start - 1] : "";
+      const prev = start > 1 ? src[start - 2] : "";
+      const negative = (before === "-" || before === "−" || before === "－") && !/[0-9A-Za-z_]/.test(prev);
+      if (negative) start -= 1;
+      const after = src[end] || "";
+      const beforeStart = start > 0 ? src[start - 1] : "";
+      if (/[A-Za-z_]/.test(beforeStart)) continue;
+      if (/[A-Za-z_]/.test(after)) {
+        // 15m、4h、3x 等週期與槓桿用語；價格後直接接 USDT/USD 仍要核對
+        if (!/^(?:USDT|USD|usdt|usd)(?![A-Za-z])/.test(src.slice(end))) continue;
+      }
+
+      const tail = src.slice(end);
+      const unitMatch = tail.match(/^[ \t]*(萬|万|億|亿|%|％|个百分点|百分點)/);
+      let unit = "";
+      if (unitMatch) {
+        unit = unitMatch[1];
+        end += unitMatch[0].length;
+      }
+      const percent = unit === "%" || unit === "％" || unit === "百分點" || unit === "个百分点";
+      const multiplier = /萬|万/.test(unit) ? 1e4 : /億|亿/.test(unit) ? 1e8 : 1;
+      const numeric = m[0].replace(/,/g, "");
+      const dot = numeric.indexOf(".");
+      const decimals = dot >= 0 ? numeric.length - dot - 1 : 0;
+
+      // 日期與時間
+      const contextBefore = src.slice(Math.max(0, m.index - 11), m.index);
+      const isDate =
+        /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(src.slice(m.index)) ||
+        (/\d{4}[-/]$/.test(contextBefore) && /^[-/]\d{1,2}/.test(tail)) ||
+        /\d{4}[-/]\d{1,2}[-/]$/.test(contextBefore) ||
+        (/^(?:年|月|日)(?!\s*均)/.test(tail) && !percent && /^\d+$/.test(numeric) && !/日均線/.test(tail));
+      const isTime =
+        /^\d+$/.test(numeric) &&
+        ((/^:\d{2}/.test(tail)) || /\d{1,2}:$/.test(contextBefore));
+      if (isDate || isTime) continue;
+
+      const n = Number(numeric) * (negative ? -1 : 1);
+      if (!Number.isFinite(n)) continue;
+      if (!unit && dot < 0) {
+        if (Math.abs(n) < 100) continue;
+        if (n >= 1990 && n <= 2035 && !m[0].includes(",")) continue;
+      }
+      // 「前 20 根」「50 日均線」等規則週期
+      if (!unit && dot < 0 && /^[ \t]*(?:根|期|分鐘|日均線|天|小時)/.test(tail)) continue;
+
+      found.push({
+        raw: src.slice(start, m.index + m[0].length),
+        display: src.slice(start, end),
+        value: n,
+        decimals: decimals,
+        multiplier: multiplier,
+        percent: percent,
+        negative: negative,
+        index: start,
+        end: end,
+      });
+    }
+    return found;
+  }
+
+  function askNumberMatches(fact, h) {
+    const cands = [fact];
+    if (!h.negative && fact < 0) cands.push(-fact);
+    for (let i = 0; i < cands.length; i++) {
+      const f = cands[i];
+      if (h.percent) {
+        if (askRoundedMatch(f, h.value, h.decimals)) return true;
+        if (askRoundedMatch(f * 100, h.value, h.decimals)) return true;
+      } else if (askRoundedMatch(f / h.multiplier, h.value, h.decimals)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function askAnalyzeNumbers(text, factPack) {
+    const catalog = askCollectNumericCatalog(factPack);
+    return askExtractNumbers(text).map((h) => ({
+      ...h,
+      found: catalog.some((f) => askNumberMatches(f, h)),
+    }));
+  }
+
+  function askHighlightNumbers(text, checks, escapeFn) {
+    const src = String(text || "");
+    let out = "";
+    let last = 0;
+    (checks || []).forEach((c) => {
+      if (c.found || typeof c.index !== "number" || typeof c.end !== "number" || c.index < last) return;
+      out += escapeFn(src.slice(last, c.index));
+      out += '<span class="ask-missing-num" title="這個數字不在資料中">' + escapeFn(src.slice(c.index, c.end)) + "（未在資料中找到）</span>";
+      last = c.end;
+    });
+    return out + escapeFn(src.slice(last));
+  }
+
+  const ASK_FIELD_LABELS = {
+    has_signal: "是否有進場訊號", stop_px: "停損價", stop_loss: "停損", tp_px: "停利價",
+    take_profit: "停利", sl_px: "停損價", side: "方向", pos_side: "持倉方向", direction: "方向",
+    close: "收盤價", open: "開盤價", high: "最高價", low: "最低價", volume: "成交量",
+    last_close: "最新收盤價", last_price: "最新價", last_px: "最新價", current_price: "現價",
+    entry_px: "進場價", entry_price: "進場價", exit_px: "出場價", exit_price: "出場價",
+    mark_px: "標記價", avg_px: "平均價", qty: "數量", size_qty: "數量",
+    prev20_high: "前 20 根最高價", prev20_low: "前 20 根最低價", prev20_avg_volume: "前 20 根平均成交量",
+    sma20: "20 期均線", sma50: "50 期均線", ma5: "5 期均線", ma20: "20 期均線",
+    ma50: "50 期均線", ma60: "60 期均線", ma200: "200 期均線", rsi2: "2 期相對強弱指標",
+    close_vs_sma20: "收盤價相對 20 期均線", close_vs_sma50: "收盤價相對 50 期均線",
+    range14: "14 根 K 線波幅", range14_high: "14 根 K 線最高價", range14_low: "14 根 K 線最低價",
+    funding_rate: "資金費率", next_funding_time: "下次資金費時間",
+    funding_time_taipei: "資金費時間", next_funding_time_taipei: "下次資金費時間",
+    open_interest_usd: "未平倉金額", open_interest_ccy: "未平倉數量", open_interest_contracts: "未平倉合約數",
+    open_interest: "未平倉量", momentum_score: "動能分數", eligible: "是否符合條件",
+    vol_28d: "28 日波動率", above_ma50: "是否站上 50 期均線", status: "狀態",
+    equity_usd: "淨值", total_equity_usd: "總淨值", total_equity_usdt: "總淨值",
+    cash_usd: "現金", cash_bal_usdt: "現金餘額", avail_bal_usdt: "可用餘額",
+    net_pnl_usd: "淨損益", realized_pnl_usd: "已實現損益", unrealized_pnl_usd: "未實現損益",
+    realized_pnl_usdt: "已實現損益", unrealized_pnl_usdt: "未實現損益", total_pnl_usdt: "總損益",
+    unrealized_pnl: "未實現損益", upl: "未實現損益", return_pct: "報酬率",
+    price_change_percent_24h: "24 小時漲跌幅", change_pct_24h: "24 小時漲跌幅",
+    open_positions_count: "持倉筆數", open_positions: "目前持倉", positions: "持倉",
+    strategy_signals: "策略訊號", ai_shortterm_signals: "AI 短線訊號", trigger_values: "觸發條件數值",
+    candidates: "候選標的", target_weights: "目標權重", current_weights: "目前權重",
+    weight_pct: "權重", weights: "權重", engine2_spot_checks: "引擎二現貨檢查",
+    coin_checks: "幣種檢查", candidates_top: "主要候選標的", new_opens: "新開倉",
+    symbol: "商品", data_time: "資料時間", generated_at_taipei: "資料產生時間",
+    factPack: "資料", fact_pack: "資料", conclusion: "結論",
+    price: "價格", pnl: "損益", equity: "淨值", leverage: "槓桿",
+    liquidation_px: "強平價", liq_px: "強平價", liqPx: "強平價",
+    n_long: "多單數量", n_short: "空單數量", long_count: "多單數量", short_count: "空單數量",
+    last_rebal_tpe: "上次調倉時間", next_rebalance_tpe: "下次調倉時間",
+    okx_derivatives: "OKX 合約數據", account_summary: "帳戶摘要", positions_overview: "持倉總覽",
+    ai_shortterm_account: "AI 短線帳戶", research: "研究結論",
+    entry: "進場價", exit: "出場價", stop: "停損價",
+  };
+
+  const ASK_TOKEN_LABELS = {
+    has: "是否有", is: "是否", signal: "訊號", signals: "訊號", stop: "停損", loss: "停損",
+    take: "停利", profit: "停利", px: "價", price: "價格", close: "收盤價", open: "開盤",
+    high: "最高價", low: "最低價", entry: "進場", exit: "出場", volume: "成交量", vol: "波動率",
+    avg: "平均", average: "平均", prev: "前", last: "最新", current: "目前",
+    equity: "淨值", cash: "現金", pnl: "損益", realized: "已實現", unrealized: "未實現",
+    total: "總", net: "淨", usd: "", usdt: "", pct: "百分比", percent: "百分比",
+    funding: "資金費", rate: "費率", time: "時間", taipei: "（台北時間）", tpe: "（台北時間）",
+    date: "日期", count: "數量", positions: "持倉", position: "持倉", strategy: "策略",
+    strategies: "策略", long: "多單", short: "空單", side: "方向", weight: "權重",
+    trade: "交易", trades: "交易", data: "資料", source: "來源", updated: "更新",
+    at: "", zh: "", name: "名稱", id: "編號", market: "市場", mark: "標記價",
+    return: "報酬", ret: "報酬", interest: "部位", engine1: "引擎一", engine2: "引擎二",
+    next: "下次", max: "最大", min: "最小", hold: "持有", rule: "規則",
+    spot: "現貨", swap: "永續", notional: "名目金額", fee: "手續費",
+    ai: "AI", shortterm: "短線", account: "帳戶", trigger: "觸發條件", values: "數值",
+    bal: "餘額", balance: "餘額", avail: "可用", available: "可用", initial: "初始",
+    capital: "資金", distance: "距離", planned: "預計", actual: "實際",
+  };
+
+  const ASK_VALUE_LABELS = {
+    true: "是", false: "否", null: "無資料", undefined: "無資料",
+    cash: "現金", long: "做多", short: "做空", LONG: "做多", SHORT: "做空",
+    buy: "買進", sell: "賣出", BUY: "買進", SELL: "賣出", consistent: "一致",
+  };
+
+  function askLabelForField(field) {
+    if (Object.prototype.hasOwnProperty.call(ASK_FIELD_LABELS, field)) return ASK_FIELD_LABELS[field];
+    const lower = field.toLowerCase();
+    if (field.indexOf("_") >= 0 && Object.prototype.hasOwnProperty.call(ASK_FIELD_LABELS, lower)) return ASK_FIELD_LABELS[lower];
+    const parts = field.split("_").filter(Boolean);
+    if (field.indexOf("_") < 0) return "相關資料";
+    const translated = [];
+    for (const p of parts) {
+      const k = p.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(ASK_TOKEN_LABELS, k)) translated.push(ASK_TOKEN_LABELS[k]);
+      else if (/^\d+$/.test(k)) translated.push(k);
+      else return "相關資料";
+    }
+    return translated.join("") || "相關資料";
+  }
+
+  function askTranslateFields(text, factPack) {
+    let src = String(text || "");
+    const protectedParts = [];
+    const protect = (s) => {
+      protectedParts.push(s);
+      return "\uE000" + (protectedParts.length - 1) + "\uE001";
+    };
+    src = src.replace(/[\uE000\uE001]/g, "");
+    src = src.replace(/https?:\/\/[^\s，。；、）)\]<>]+/g, protect);
+    src = src.replace(/(?<![A-Za-z0-9_])(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_-]+\.(?:jsonl|json|md|csv|py|js|html)\b/g, protect);
+
+    const dynamic = new Set();
+    const seen = new Set();
+    const walk = (v, depth) => {
+      if (!v || typeof v !== "object" || seen.has(v) || depth > 8) return;
+      seen.add(v);
+      if (Array.isArray(v)) {
+        for (let i = 0; i < Math.min(v.length, 30); i++) walk(v[i], depth + 1);
+        return;
+      }
+      Object.keys(v).forEach((k) => {
+        if (/^[a-z][A-Za-z0-9]*_[A-Za-z0-9_]+$/.test(k)) dynamic.add(k);
+        walk(v[k], depth + 1);
+      });
+    };
+    walk(factPack, 0);
+
+    // 整段的資料路徑引用直接移除
+    src = src.replace(/【[^】\n]*(?:_|\[)[^】\n]*】/g, "");
+
+    const known = (k) => Object.prototype.hasOwnProperty.call(ASK_FIELD_LABELS, k) || dynamic.has(k);
+    const rootKnown = (k) => known(k) || /^(?:market|binance|okx|accounts|frames|intervals|trend|reconciliation)$/.test(k);
+
+    // 移除包住欄位的反引號
+    src = src.replace(/`([A-Za-z_][A-Za-z0-9_]*(?:\[\d+\]|\.[A-Za-z_][A-Za-z0-9_]*|\.[A-Z0-9-]+)*(?:[ \t]*[:=][ \t]*[A-Za-z0-9_.+-]+)?)`/g,
+      (all, inner) => {
+        const root = inner.split(/[\[.\s:=]/)[0];
+        return (rootKnown(root) || root.includes("_")) ? inner : all;
+      });
+
+    src = src.replace(/(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)((?:\[\d+\]|\.[A-Za-z0-9_]+(?:-[A-Za-z0-9]+)*)*)(?![A-Za-z0-9_])/g,
+      (all, root, suffix) => {
+        if (suffix) {
+          // 點號路徑：僅在根節點是欄位時處理
+          const dotIndex = all.indexOf(".");
+          const bracketIndex = all.indexOf("[");
+          const isPath = bracketIndex >= 0 || dotIndex >= 0;
+          if (!isPath) {
+            // 後接大寫字母不會出現於此，保留
+            return all;
+          }
+        }
+        const isSnake = /^[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+$/.test(root) && /[a-z]/.test(root);
+        const pathRoot = Boolean(suffix) && rootKnown(root);
+        if (!pathRoot && !known(root) && !(isSnake && (rootKnown(root) || /^[a-z0-9_]+$/.test(root)))) return all;
+
+        if (suffix) {
+          const parts = all.split(/\.|\[\d+\]/).filter(Boolean);
+          let chosen = root;
+          for (let i = 1; i < parts.length; i++) {
+            if (known(parts[i]) || parts[i].includes("_")) chosen = parts[i];
+          }
+          const tickers = parts.slice(1).filter((p) => /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(p) && !known(p));
+          const frames = parts.slice(1).filter((p) => /^\d+[mhd]$/.test(p));
+      return (tickers.concat(frames).length ? tickers.concat(frames).join(" ") + " " : "") + askLabelForField(chosen);
+        }
+        return askLabelForField(root);
+      });
+
+    src = src.replace(/(?<![A-Za-z0-9_])(true|false|null|undefined|cash|long|short|LONG|SHORT|buy|sell|BUY|SELL)(?![A-Za-z0-9_./-])/g,
+      (all) => ASK_VALUE_LABELS[all]);
+
+    // 移除欄位翻譯後重複的「資料欄位」說法
+    src = src.replace(/資料欄位[：:]?[ \t]*(?=[\u4e00-\u9fff])/g, "");
+    src = src.replace(/\uE000(\d+)\uE001/g, (_, i) => protectedParts[Number(i)]);
+    return src;
+  }
+
+  function askContentText(v) {
+    if (typeof v === "string") return v;
+    if (Array.isArray(v)) return v.map((x) => typeof x === "string" ? x : (x && typeof x.text === "string" ? x.text : "")).join("");
+    return "";
+  }
+
+  function askError(message, status, detail) {
+    const err = new Error(message);
+    if (status) err.status = status;
+    const d = typeof detail === "string" ? detail : (detail ? JSON.stringify(detail) : "");
+    err.dailyLimit = /free-models-per-day|per[- ]day|daily.*(?:limit|quota)|quota.*daily/i.test(d || "");
+    return err;
+  }
+
+  function askDecodeStream(bytes, decoder) {
+    return decoder.decode(bytes, { stream: true });
+  }
+
+  async function askReadModelResponse(res, opts, fetchFn, url, init) {
+    const ctrl = new AbortController();
+    const corsSkip = Boolean(opts.corsSkip);
+    const totalMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 90000;
+    const firstMs = corsSkip ? totalMs : Number(opts.firstResponseMs) > 0 ? Number(opts.firstResponseMs) : ASK_FIRST_RESPONSE_MS;
+    let started = false;
+    let finished = false;
+    let timer = null;
+    let overall = null;
+    let reader = null;
+    let rejectStop = null;
+
+    const stopPromise = new Promise((_, reject) => { rejectStop = reject; });
+    stopPromise.catch(() => {});
+    const stop = (message) => {
+      if (finished) return;
+      rejectStop(askError(message));
+      try { ctrl.abort(); } catch (_) {}
+      try { if (reader && reader.cancel) { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+    };
+    const armIdle = () => {
+      clearTimeout(timer);
+      if (!finished) timer = setTimeout(() => stop(corsSkip ? "備援模型逾時" : "模型中途停止回應"), corsSkip ? totalMs : ASK_FIRST_RESPONSE_MS);
+    };
+    const markStarted = () => {
+      if (!started) started = true;
+      if (!corsSkip) armIdle();
+    };
+
+    timer = setTimeout(() => stop(corsSkip ? "備援模型逾時" : "模型未在時限內開始回答"), Math.min(firstMs, totalMs));
+    overall = setTimeout(() => stop("模型回答逾時"), totalMs);
+
+    let content = "";
+    const emit = (piece) => {
+      if (!piece || finished) return;
+      markStarted();
+      content += piece;
+      if (typeof opts.onDelta === "function") {
+        try { opts.onDelta(content); } catch (_) {}
+      }
+    };
+
+    const parseData = (payload) => {
+      const s = payload.trim();
+      if (!s) return false;
+      if (s === "[DONE]") return true;
+      let obj;
+      try { obj = JSON.parse(s); } catch (_) { return false; }
+      if (obj && obj.error) {
+        const code = Number(obj.error.code) || 0;
+        throw askError(code === 429 ? "HTTP 429 限流" : "模型回傳錯誤", code || undefined, obj.error);
+      }
+      const choice = obj && obj.choices && obj.choices[0];
+      if (!choice) return false;
+      if (choice.finish_reason === "error") throw askError("模型產生回答時發生錯誤");
+      const delta = choice.delta || choice.message || {};
+      const piece = askContentText(delta.content);
+      if (piece) emit(piece);
+      else if (!finished && (delta.reasoning || delta.reasoning_content || (Array.isArray(delta.reasoning_details) && delta.reasoning_details.length))) {
+        // 模型已開始思考；仍要求在時限內出現可讀內容，避免使用者長時間只看到等待畫面
+        if (typeof opts.onActivity === "function") {
+          try { opts.onActivity("reasoning"); } catch (_) {}
+        }
+        if (started) markStarted();
+      }
+      return false;
+    };
+
+    const run = async () => {
+      const response = await fetchFn(url, Object.assign({}, init, { signal: ctrl.signal }));
+      if (!response.ok) {
+        let detail = null;
+        try {
+          if (typeof response.json === "function") detail = await response.json();
+        } catch (_) {}
+        throw askError(response.status === 429 ? "HTTP 429 限流" : "HTTP " + response.status, response.status, detail);
+      }
+      const ct = response.headers && typeof response.headers.get === "function"
+        ? String(response.headers.get("content-type") || "")
+        : "";
+      const canRead = response.body && typeof response.body.getReader === "function";
+
+      if (canRead && /text\/event-stream/i.test(ct)) {
+        reader = response.body.getReader();
+        const decoder = typeof TextDecoder !== "undefined" ? new TextDecoder("utf-8") : null;
+        let buffer = "";
+        let doneEvent = false;
+        let pendingBytes = [];
+
+        const decode = (chunk) => {
+          if (decoder) return askDecodeStream(chunk, decoder);
+          const arr = pendingBytes.concat(Array.from(chunk || []));
+          pendingBytes = [];
+          let end = arr.length;
+          // 保留被切開的 UTF-8 字元
+          if (chunk && arr.length) {
+            let i = arr.length - 1;
+            while (i >= 0 && (arr[i] & 0xc0) === 0x80) i--;
+            if (i >= 0) {
+              const b = arr[i];
+              const need = b >= 0xf0 ? 4 : b >= 0xe0 ? 3 : b >= 0xc0 ? 2 : 1;
+              if (arr.length - i < need) end = i;
+            }
+          }
+          pendingBytes = arr.slice(end);
+          let bin = "";
+          for (let i = 0; i < end; i++) bin += String.fromCharCode(arr[i]);
+          try { return decodeURIComponent(escape(bin)); } catch (_) { return bin; }
+        };
+
+        const consumeLine = (line) => {
+          const l = line.replace(/\r$/, "");
+          if (!l || l.charAt(0) === ":") return;
+          if (l.indexOf("data:") === 0) {
+            if (parseData(l.slice(5))) doneEvent = true;
+          }
+        };
+
+        while (!doneEvent) {
+          const part = await reader.read();
+          if (finished) break;
+          if (part.done) {
+            buffer += decode(null && undefined || []);
+            break;
+          }
+          buffer += decode(part.value);
+          let idx;
+          while ((idx = buffer.indexOf("\n")) >= 0) {
+            consumeLine(buffer.slice(0, idx));
+            buffer = buffer.slice(idx + 1);
+            if (doneEvent) break;
+          }
+        }
+        if (!doneEvent && buffer.trim()) consumeLine(buffer);
+        if (doneEvent) {
+          try { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+        }
+      } else if (typeof response.text === "function" && canRead) {
+        const bodyText = await response.text();
+        const trimmed = String(bodyText || "").trim();
+        if (/^(?:data:|:)/.test(trimmed)) {
+          trimmed.split(/\r?\n/).forEach((l) => { if (l.indexOf("data:") === 0) parseData(l.slice(5)); });
+        } else {
+          const data = JSON.parse(trimmed);
+          if (data && data.error) {
+            const code = Number(data.error.code) || 0;
+            throw askError(code === 429 ? "HTTP 429 限流" : "模型回傳錯誤", code || undefined, data.error);
+          }
+          const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+          emit(askContentText(msg && msg.content));
+        }
+      } else {
+        const data = await response.json();
+        if (data && data.error) {
+          const code = Number(data.error.code) || 0;
+          throw askError(code === 429 ? "HTTP 429 限流" : "模型回傳錯誤", code || undefined, data.error);
+        }
+        const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+        emit(askContentText(msg && msg.content));
+      }
+      if (!content.trim()) throw askError("空白回應");
+      return content;
+    };
+
+    try {
+      return await Promise.race([run(), stopPromise]);
+    } finally {
+      finished = true;
+      clearTimeout(timer);
+      clearTimeout(overall);
+    }
+  }
+
+  function askTaipeiReset(now) {
+    const d = new Date(now == null ? Date.now() : now);
+    const reset = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0));
+    const t = new Date(reset.getTime() + 8 * 3600 * 1000);
+    const p = (n) => String(n).padStart(2, "0");
+    return t.getUTCFullYear() + "/" + p(t.getUTCMonth() + 1) + "/" + p(t.getUTCDate()) + " 08:00";
+  }
+
+  function askRateLimitMessage(attempts, now) {
+    const tried = (attempts || []).filter((a) => a && !a.skipped);
+    if (!tried.length) return "";
+    const primary = tried.filter((a) => String(a.id || "").indexOf("openrouter") === 0);
+    const target = primary.length ? primary : tried;
+    if (!target.every((a) => Number(a.status) === 429)) return "";
+    const daily = target.some((a) => a.dailyLimit);
+    const reset = askTaipeiReset(now);
+    if (daily) {
+      return "今天的免費 AI 問答額度已用完，將於台北時間 " + reset + " 重置。重置前，你可以先參考下方由程式計算的即時行情與策略訊號。";
+    }
+    return "AI 問答目前受到服務限流，暫時無法回答，請稍等幾分鐘再試。若是今日免費額度用完，將於台北時間 " + reset + " 重置（每天早上 08:00）。現在可以先參考下方由程式計算的即時行情與策略訊號。";
+  }
+
+  function askPendingActivity() {
+    if (typeof document === "undefined") return;
+    const wrap = document.getElementById("ask-pending-turn");
+    const typing = wrap && wrap.querySelector(".ask-typing");
+    if (!typing || typing.hidden) return;
+    const last = typing.lastChild;
+    if (last && last.nodeType === 3) last.nodeValue = " AI 正在思考，開始回答後會立即顯示…";
+  }
+
+  function askUpdatePending(content) {
+    if (typeof document === "undefined") return;
+    const wrap = document.getElementById("ask-pending-turn");
+    if (!wrap) return;
+    const ai = wrap.querySelector(".ask-msg-ai");
+    if (!ai) return;
+    let box = ai.querySelector(".ask-stream-text");
+    if (!content) {
+      if (box) {
+        box.textContent = "";
+        box.hidden = true;
+      }
+      const typing = ai.querySelector(".ask-typing");
+      if (typing) typing.hidden = false;
+      return;
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ask-stream-text ask-ai-body ask-ai-text";
+      ai.appendChild(box);
+    }
+    box.hidden = false;
+    const typing = ai.querySelector(".ask-typing");
+    if (typing) typing.hidden = true;
+    // 串流中的半截 Markdown 先去掉，完成後再正式排版
+    box.textContent = String(askTranslateFields(content, null))
+      .replace(/\*\*/g, "")
+      .replace(/^#{1,6}[ \t]+/gm, "");
+  }
+
   function collectNumbers(value, out, path) {
     if (value == null) return;
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -614,50 +1180,24 @@
   }
 
   function extractPriceNumbers(text) {
-    const found = [];
-    const re = /(?<![A-Za-z0-9_])(-?\d+\.\d+|-?\d{2,})(?![A-Za-z0-9_])/g;
-    let m;
-    while ((m = re.exec(String(text || "")))) {
-      const raw = m[1];
-      const n = Number(raw);
-      if (!Number.isFinite(n)) continue;
-      if (/^(19|20)\d{2}$/.test(raw)) continue;
-      if (!raw.includes(".") && Math.abs(n) < 20) continue;
-      found.push({ raw, value: n, index: m.index });
-    }
-    return found;
+    return askExtractNumbers(text);
   }
 
   function checkAnswerNumbers(text, factPack) {
-    const catalog = [];
-    collectNumbers(factPack, catalog, "");
-    const extracted = extractPriceNumbers(text);
-    const missing = [];
-    const matched = [];
-    extracted.forEach((item) => {
-      const hit = catalog.find((c) => numbersClose(c.value, item.value));
-      if (hit) matched.push({ ...item, fact_path: hit.path, fact_value: hit.value });
-      else missing.push(item);
-    });
+    const extracted = askAnalyzeNumbers(text, factPack);
+    const matched = extracted.filter((c) => c.found);
+    const missing = extracted.filter((c) => !c.found);
     return { extracted, matched, missing };
   }
 
   function highlightMissingPrices(text, missing) {
-    const bad = new Set((missing || []).map((m) => m.raw));
     const src = String(text || "");
-    const re = /(?<![A-Za-z0-9_:])-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![A-Za-z0-9_:])|(?<![A-Za-z0-9_:])-?\d+\.\d+(?![A-Za-z0-9_:])|(?<![A-Za-z0-9_:])-?\d+(?![A-Za-z0-9_:])/g;
-    let html = "";
-    let last = 0;
-    let m;
-    while ((m = re.exec(src)) !== null) {
-      html += escapeHtml(src.slice(last, m.index));
-      const raw = m[0];
-      if (bad.has(raw)) html += '<span class="ask-missing-num">' + escapeHtml(raw) + "（未在資料中找到）</span>";
-      else html += escapeHtml(raw);
-      last = m.index + raw.length;
-    }
-    html += escapeHtml(src.slice(last));
-    return html.replace(/\n/g, "<br>");
+    const list = (missing || []).map((m) => {
+      if (typeof m.index === "number" && typeof m.end === "number") return Object.assign({}, m, { found: false });
+      const i = src.indexOf(m.raw);
+      return Object.assign({}, m, { found: i < 0, index: i, end: i + String(m.raw).length });
+    });
+    return askHighlightNumbers(src, list, escapeHtml).replace(/\n/g, "<br>");
   }
 
   function escapeHtml(raw) {
@@ -966,68 +1506,65 @@
   async function callOneModel(entry, apiKey, messages, hooks) {
     const fetchImpl = (hooks && hooks.fetchImpl) || fetch;
     const timeoutMs = (hooks && hooks.timeoutMs) || entry.timeoutMs || MODEL_TIMEOUT_MS;
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
     try {
       const headers = {
         "Content-Type": "application/json",
         Authorization: "Bearer " + apiKey,
       };
-      if (String(entry.url || "").includes("openrouter.ai")) {
-        const referer =
+      const isOpenRouter = String(entry.url || "").includes("openrouter.ai");
+      if (isOpenRouter) {
+        headers["HTTP-Referer"] =
           typeof window !== "undefined" && window.location && window.location.origin && window.location.origin.startsWith("http")
             ? window.location.origin + (window.location.pathname || "/")
             : "https://diabetepanda.github.io/okx-demo-trader/";
-        headers["HTTP-Referer"] = referer;
         headers["X-Title"] = "OKX Demo Trader AI Q&A";
       }
-      const resp = await fetchImpl(entry.url, {
+      const body = { model: entry.model, messages: messages, temperature: 0.2 };
+      if (isOpenRouter) body.stream = true;
+      const text = await askReadModelResponse(null, {
+        corsSkip: Boolean(entry.corsSkip),
+        timeoutMs: timeoutMs,
+        firstResponseMs: hooks && hooks.firstResponseMs,
+        onDelta: hooks && hooks.onDelta,
+        onActivity: hooks && hooks.onActivity,
+      }, fetchImpl, entry.url, {
         method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: entry.model,
-          messages,
-          temperature: 0.2,
-        }),
-        signal: ctrl ? ctrl.signal : undefined,
+        headers: headers,
+        body: JSON.stringify(body),
       });
-      if (!resp.ok) {
-        const reason = resp.status === 429 ? "HTTP 429 限流" : "HTTP " + resp.status;
-        return { ok: false, reason, status: resp.status };
-      }
-      const data = await resp.json();
-      const text =
-        data &&
-        data.choices &&
-        data.choices[0] &&
-        data.choices[0].message &&
-        data.choices[0].message.content;
-      if (!text) return { ok: false, reason: "空白回應" };
       return { ok: true, text: String(text), model: entry };
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);
-      const cors = /Failed to fetch|NetworkError|CORS|abort/i.test(msg);
+      const cors = /Failed to fetch|NetworkError|CORS|abort|備援模型逾時/i.test(msg);
+      const base = { ok: false, status: err && err.status ? err.status : null, dailyLimit: Boolean(err && err.dailyLimit) };
       if (entry.corsSkip && cors) {
-        return { ok: false, reason: "CORS 失敗，1 秒內跳過：" + msg, cors: true };
+        return Object.assign(base, { reason: "CORS 失敗，1 秒內跳過：" + msg, cors: true });
       }
-      return { ok: false, reason: cors ? "CORS 或逾時或網路失敗：" + msg : msg };
-    } finally {
-      clearTimeout(timer);
+      return Object.assign(base, { reason: cors ? "CORS 或逾時或網路失敗：" + msg : msg });
     }
   }
 
   async function callModelsWithFallback(messages, config, hooks) {
     const keys = readConfig(config);
     const attempts = [];
+    let dailyExhausted = false;
     for (const entry of MODEL_CHAIN) {
       const apiKey = keys[entry.keyField];
       if (!apiKey) {
         attempts.push({ id: entry.id, skipped: true, reason: "金鑰未設定" });
         continue;
       }
+      if (dailyExhausted && entry.keyField === "OPENROUTER_API_KEY") continue;
       const result = await callOneModel(entry, apiKey, messages, hooks);
-      attempts.push({ id: entry.id, skipped: false, ok: result.ok, reason: result.reason || null });
+      attempts.push({
+        id: entry.id, skipped: false, ok: result.ok, reason: result.reason || null,
+        status: result.status || null, dailyLimit: Boolean(result.dailyLimit),
+      });
       if (result.ok) return { ok: true, text: result.text, model: entry, attempts };
+      if (entry.keyField === "OPENROUTER_API_KEY" && Number(result.status) === 429 && result.dailyLimit) dailyExhausted = true;
+      if (hooks && typeof hooks.onDelta === "function") {
+        try { hooks.onDelta(""); } catch (_) {}
+      }
     }
     return { ok: false, attempts };
   }
@@ -1039,8 +1576,17 @@
       .replace(/`([^`\n]+)`/g, "<code>$1</code>");
   }
 
-  function formatAiHtmlWithChecks(text, missing) {
-    text = String(text || "").replace(/【[^】]*(?:_|\[)[^】]*】/g, "");
+  function formatAiHtmlWithChecks(text, missing, factPack) {
+    text = String(text || "");
+    if (factPack !== undefined) {
+      text = askTranslateFields(text, factPack);
+      missing = checkAnswerNumbers(text, factPack).missing;
+    } else {
+      const translated = askTranslateFields(text, null);
+      if (translated !== text) {
+        text = translated;
+      }
+    }
     const highlighted = highlightMissingPrices(text, missing);
     const lines = highlighted.split(/<br>|\r?\n/);
     const blocks = [];
@@ -1309,7 +1855,7 @@
     }
 
     if (!configured) {
-      result.aiText = "金鑰未設定，AI 判斷尚未啟用。上方已為你即時抓取最新 OKX 模擬盤持倉、行情與程式計算訊號；待金鑰填入後即可啟用 AI 綜合判斷。";
+      result.aiText = "金鑰未設定，AI 判斷尚未啟用。下方可展開查看即時抓取的最新 OKX 模擬盤持倉、行情與程式計算訊號；待金鑰填入後即可啟用 AI 綜合判斷。";
       result.aiHtml = "<p>" + escapeHtml(result.aiText) + "</p>";
       result.modelName = "金鑰未設定";
       return result;
@@ -1322,15 +1868,20 @@
     if (!llm.ok) {
       result.fallback = true;
       result.modelName = "全部模型皆失敗（已降級條列）";
+      const limitMessage = askRateLimitMessage(llm.attempts);
       result.aiText = fallbackListing(factPack);
+      if (limitMessage) {
+        result.aiText = limitMessage + result.aiText.slice(result.aiText.indexOf("\n"));
+        result.modelName = "AI 暫時受限流（已改列程式資料）";
+      }
       result.aiHtml = "<p>" + escapeHtml(result.aiText).replace(/\n/g, "<br>") + "</p>";
       return result;
     }
     result.modelName = llm.model.name + " / " + llm.model.model;
-    result.aiText = llm.text;
-    const checked = checkAnswerNumbers(llm.text, factPack);
+    result.aiText = askTranslateFields(llm.text, factPack);
+    const checked = checkAnswerNumbers(result.aiText, factPack);
     result.numberCheck = checked;
-    result.aiHtml = formatAiHtmlWithChecks(llm.text, checked.missing);
+    result.aiHtml = formatAiHtmlWithChecks(result.aiText, checked.missing, factPack);
     return result;
   }
 
@@ -1406,6 +1957,7 @@
   }
 
   function clearConversation() {
+    askConversationEpoch += 1;
     conversationTurns = [];
     lastMentionedSymbols = [];
     renderConversationThread();
@@ -1485,7 +2037,15 @@
       if (liveBox) {
         liveBox.innerHTML = renderCompactOverviewHtml(factPack);
       }
+      const pending = document.getElementById("ask-pending-turn");
       renderConversationThread();
+      if (pending) {
+        const answer = document.getElementById("ask-answer");
+        if (answer) {
+          if (!conversationTurns.length) answer.innerHTML = "";
+          answer.appendChild(pending);
+        }
+      }
       setStatus(keysConfigured() ? "即時數據已更新（" + factPack.generated_at_taipei + "）" : "金鑰未設定，AI 判斷尚未啟用（即時數據已更新）");
     } catch (err) {
       if (liveBox) liveBox.innerHTML = '<p class="ask-error">載入失敗：' + escapeHtml(err && err.message ? err.message : err) + "</p>";
@@ -1509,12 +2069,15 @@
         return;
       }
       submitting = true;
+      const epoch = askConversationEpoch;
       if (submitBtn) submitBtn.disabled = true;
       setStatus("正在即時抓取 OKX 模擬盤數據與行情並計算訊號...");
       showPendingTurn(q);
       try {
-        const result = await handleAsk(q, window.OKX_ASK_TEST || {});
-        if (result.ok) {
+        const result = await handleAsk(q, Object.assign({}, window.OKX_ASK_TEST || {}, { onDelta: askUpdatePending, onActivity: askPendingActivity }));
+        if (epoch !== askConversationEpoch) {
+          return;
+        } else if (result.ok) {
           renderAnswer(result);
           input.value = "";
           setStatus("回答完成（" + result.timestampTaipei + "）");
@@ -1522,6 +2085,7 @@
           setStatus(result.error);
         }
       } catch (err) {
+        if (epoch !== askConversationEpoch) return;
         removePendingTurn();
         if (!conversationTurns.length) renderConversationThread();
         setStatus("提問失敗：" + (err && err.message ? err.message : err));
@@ -1614,6 +2178,9 @@
     loadMarketData,
     buildLiveFactPack,
     callOneModel,
+    askTranslateFields,
+    askRateLimitMessage,
+    formatAiHtmlWithChecks,
     callModelsWithFallback,
     handleAsk,
     renderSignalsHtml,
