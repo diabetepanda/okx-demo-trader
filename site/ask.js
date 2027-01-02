@@ -638,16 +638,20 @@
   }
 
   function highlightMissingPrices(text, missing) {
-    let html = escapeHtml(text);
-    const uniq = [];
-    missing.forEach((m) => {
-      if (!uniq.includes(m.raw)) uniq.push(m.raw);
-    });
-    uniq.sort((a, b) => b.length - a.length);
-    uniq.forEach((raw) => {
-      const safe = escapeHtml(raw);
-      html = html.split(safe).join('<span class="ask-missing-num">' + safe + "（未在資料中找到）</span>");
-    });
+    const bad = new Set((missing || []).map((m) => m.raw));
+    const src = String(text || "");
+    const re = /-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+\.\d+|-?\d+/g;
+    let html = "";
+    let last = 0;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      html += escapeHtml(src.slice(last, m.index));
+      const raw = m[0];
+      if (bad.has(raw)) html += '<span class="ask-missing-num">' + escapeHtml(raw) + "（未在資料中找到）</span>";
+      else html += escapeHtml(raw);
+      last = m.index + raw.length;
+    }
+    html += escapeHtml(src.slice(last));
     return html.replace(/\n/g, "<br>");
   }
 
@@ -1560,6 +1564,8 @@
     const tabBtn = document.querySelector('.tab-btn[data-tab="ask"]');
     if (location.hash === "#ask" || location.hash === "#/ask") {
       if (tabBtn) tabBtn.click();
+      const panel = document.getElementById("panel-ask");
+      if (panel && panel.scrollIntoView) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
     }
     if (tabBtn) {
       tabBtn.addEventListener("click", () => {
