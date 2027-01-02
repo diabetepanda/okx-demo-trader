@@ -11,15 +11,42 @@
   const RATE_PER_MIN = 5;
   const RATE_PER_DAY = 50;
   const MODEL_TIMEOUT_MS = 20000;
+  const CORS_SKIP_MS = 1000;
   const RATE_KEY = "okx_ask_rate_v1";
   const BINANCE_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"];
   const MODEL_CHAIN = [
+    {
+      id: "openrouter-glm",
+      name: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      model: "z-ai/glm-5.3:free",
+      keyField: "OPENROUTER_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+    },
+    {
+      id: "openrouter-nemotron-ultra",
+      name: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+      keyField: "OPENROUTER_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+    },
+    {
+      id: "openrouter-nemotron-lightning",
+      name: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      model: "nvidia/nemotron-3.5-lightning:free",
+      keyField: "OPENROUTER_API_KEY",
+      timeoutMs: MODEL_TIMEOUT_MS,
+    },
     {
       id: "arka",
       name: "Arka",
       url: "https://api.builditomi.com/v1/chat/completions",
       model: "arka-1.3-max",
       keyField: "ARKA_API_KEY",
+      timeoutMs: CORS_SKIP_MS,
+      corsSkip: true,
     },
     {
       id: "nvidia",
@@ -27,6 +54,8 @@
       url: "https://integrate.api.nvidia.com/v1/chat/completions",
       model: "z-ai/glm-5.3-flash",
       keyField: "NVIDIA_API_KEY",
+      timeoutMs: CORS_SKIP_MS,
+      corsSkip: true,
     },
     {
       id: "zai",
@@ -34,13 +63,8 @@
       url: "https://api.z.ai/api/paas/v4/chat/completions",
       model: "glm-4.7-flash",
       keyField: "ZAI_API_KEY",
-    },
-    {
-      id: "openrouter",
-      name: "OpenRouter",
-      url: "https://openrouter.ai/api/v1/chat/completions",
-      model: "nvidia/nemotron-3.5-lightning:free",
-      keyField: "OPENROUTER_API_KEY",
+      timeoutMs: CORS_SKIP_MS,
+      corsSkip: true,
     },
   ];
 
@@ -778,7 +802,7 @@
 
   async function callOneModel(entry, apiKey, messages, hooks) {
     const fetchImpl = (hooks && hooks.fetchImpl) || fetch;
-    const timeoutMs = (hooks && hooks.timeoutMs) || MODEL_TIMEOUT_MS;
+    const timeoutMs = (hooks && hooks.timeoutMs) || entry.timeoutMs || MODEL_TIMEOUT_MS;
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
     try {
@@ -796,7 +820,8 @@
         signal: ctrl ? ctrl.signal : undefined,
       });
       if (!resp.ok) {
-        return { ok: false, reason: "HTTP " + resp.status, status: resp.status };
+        const reason = resp.status === 429 ? "HTTP 429 限流" : "HTTP " + resp.status;
+        return { ok: false, reason, status: resp.status };
       }
       const data = await resp.json();
       const text =
@@ -810,6 +835,9 @@
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);
       const cors = /Failed to fetch|NetworkError|CORS|abort/i.test(msg);
+      if (entry.corsSkip && cors) {
+        return { ok: false, reason: "CORS 失敗，1 秒內跳過：" + msg, cors: true };
+      }
       return { ok: false, reason: cors ? "CORS 或逾時或網路失敗：" + msg : msg };
     } finally {
       clearTimeout(timer);
@@ -1044,6 +1072,7 @@
   return {
     DISCLAIMER,
     MODEL_CHAIN,
+    CORS_SKIP_MS,
     SYSTEM_PROMPT,
     MAX_QUESTION_CHARS,
     decodeObfuscatedKey,

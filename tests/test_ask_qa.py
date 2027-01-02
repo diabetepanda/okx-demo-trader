@@ -182,19 +182,19 @@ def test_model_order_failover_and_all_fail() -> None:
           OPENROUTER_API_KEY: enc("test-key"),
         }};
         const calls = [];
-        async function fetchImpl(url) {{
+        const models = [];
+        async function fetchImpl(url, opts) {{
           calls.push(url);
-          if (String(url).includes("builditomi")) {{
-            return {{ ok: false, status: 500, json: async () => ({{}}) }};
+          const body = JSON.parse(opts.body);
+          models.push(body.model);
+          if (body.model === "z-ai/glm-5.3:free") {{
+            return {{ ok: false, status: 429, json: async () => ({{}}) }};
           }}
-          if (String(url).includes("nvidia.com")) {{
-            throw new Error("Failed to fetch");
-          }}
-          if (String(url).includes("z.ai")) {{
+          if (body.model === "nvidia/nemotron-3-ultra-550b-a55b:free") {{
             return {{
               ok: true,
               status: 200,
-              json: async () => ({{ choices: [{{ message: {{ content: "Z.ai 回答" }} }}] }}),
+              json: async () => ({{ choices: [{{ message: {{ content: "Ultra 回答" }} }}] }}),
             }};
           }}
           return {{ ok: false, status: 503, json: async () => ({{}}) }};
@@ -203,33 +203,82 @@ def test_model_order_failover_and_all_fail() -> None:
           const ok = await AskQA.callModelsWithFallback(
             [{{ role: "user", content: "hi" }}],
             config,
-            {{ fetchImpl, timeoutMs: 2000 }}
+            {{ fetchImpl }}
           );
           const failCalls = [];
-          async function failFetch(url) {{
-            failCalls.push(url);
+          async function failFetch(url, opts) {{
+            failCalls.push(JSON.parse(opts.body).model);
             return {{ ok: false, status: 502, json: async () => ({{}}) }};
           }}
           const bad = await AskQA.callModelsWithFallback(
             [{{ role: "user", content: "hi" }}],
             config,
-            {{ fetchImpl: failFetch, timeoutMs: 2000 }}
+            {{ fetchImpl: failFetch }}
           );
-          process.stdout.write(JSON.stringify({{ ok, calls, bad, failCalls, order: AskQA.MODEL_CHAIN.map((m) => m.id) }}));
+          const corsStarted = Date.now();
+          const corsCalls = [];
+          async function corsFetch(url, opts) {{
+            corsCalls.push(JSON.parse(opts.body).model);
+            if (String(url).includes("openrouter.ai")) {{
+              return {{ ok: false, status: 429, json: async () => ({{}}) }};
+            }}
+            return await new Promise((_, reject) => {{
+              const signal = opts && opts.signal;
+              if (signal) {{
+                signal.addEventListener("abort", () => reject(new Error("aborted")));
+              }}
+            }});
+          }}
+          const cors = await AskQA.callModelsWithFallback(
+            [{{ role: "user", content: "hi" }}],
+            config,
+            {{ fetchImpl: corsFetch }}
+          );
+          const corsElapsed = Date.now() - corsStarted;
+          process.stdout.write(JSON.stringify({{
+            ok, calls, models, bad, failCalls, cors, corsCalls, corsElapsed,
+            order: AskQA.MODEL_CHAIN.map((m) => m.id),
+            modelIds: AskQA.MODEL_CHAIN.map((m) => m.model),
+            keyFields: AskQA.MODEL_CHAIN.map((m) => m.keyField),
+            corsSkipMs: AskQA.CORS_SKIP_MS,
+          }}));
         }})().catch((err) => {{
           console.error(err);
           process.exit(1);
         }});
         """
     )
-    assert out["order"] == ["arka", "nvidia", "zai", "openrouter"]
+    assert out["order"] == [
+        "openrouter-glm",
+        "openrouter-nemotron-ultra",
+        "openrouter-nemotron-lightning",
+        "arka",
+        "nvidia",
+        "zai",
+    ]
+    assert out["modelIds"][:3] == [
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+    ]
+    assert out["keyFields"][:3] == ["OPENROUTER_API_KEY"] * 3
     assert out["ok"]["ok"] is True
-    assert out["ok"]["model"]["id"] == "zai"
-    assert out["calls"][0].startswith("https://api.builditomi.com/")
-    assert "nvidia.com" in out["calls"][1]
-    assert "z.ai" in out["calls"][2]
+    assert out["ok"]["model"]["id"] == "openrouter-nemotron-ultra"
+    assert out["models"][0] == "z-ai/glm-5.3:free"
+    assert out["models"][1] == "nvidia/nemotron-3-ultra-550b-a55b:free"
     assert out["bad"]["ok"] is False
-    assert len(out["failCalls"]) == 4
+    assert out["failCalls"] == [
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "arka-1.3-max",
+        "z-ai/glm-5.3-flash",
+        "glm-4.7-flash",
+    ]
+    assert out["cors"]["ok"] is False
+    assert out["corsSkipMs"] == 1000
+    assert out["corsElapsed"] < 4500
+    assert out["corsCalls"][-3:] == ["arka-1.3-max", "z-ai/glm-5.3-flash", "glm-4.7-flash"]
 
 
 def test_unrelated_question_and_disclaimer() -> None:
