@@ -69,15 +69,76 @@
   ];
 
   const SYSTEM_PROMPT = [
-    "你是 OKX 模擬盤雙引擎網站的問答助手。全程使用繁體中文（台灣用語），時間一律以台北時間（Asia/Taipei）表述。",
-    "你只能根據使用者訊息裡的「事實包」JSON 回答，不得使用事實包以外的新聞、價格、持倉或研究結論。",
-    "事實包沒有的東西不准說，也不准編；沒有就明確寫「沒有」或「網頁無此資料」。",
-    "回答必須包含：偏多、偏空或觀望；建議的商品和方向（也可以建議不開）；理由；主要風險；看法在什麼情況下失效。",
+    "你是 OKX 模擬盤雙引擎網站的專屬交易問答助手。全程使用繁體中文（台灣用語），時間一律以台北時間（Asia/Taipei）表述。",
+    "先講結論、用大白話，禁用 BT021、S2 等代號當策略主名，要直接講清楚做法、商品與週期。",
+    "你支援多輪連續對話：若使用者追問（例如「那止損放哪？」「換 ETH 呢？」），請結合前幾輪對話脈絡，但所有價格、OKX 模擬盤持倉、損益與指標數字一律以本輪最新「事實包」JSON 為準。",
+    "你只能根據使用者訊息裡的「事實包」JSON 回答，不得使用事實包以外的新聞、價格、持倉或研究結論。事實包沒有的東西不准說也不准編，沒有就明確寫「沒有」或「網頁無此資料」。",
+    "依問題意圖作答：若問能不能開單或某幣種走勢，必須包含：偏多/偏空/觀望、建議的商品與方向（也可建議不開）、理由、主要風險、失效條件；若問目前持倉賺多少或帳戶狀態，直接報出 OKX 模擬盤總淨值、可用餘額、已實現/未實現損益、持倉檔數與主要部位；若問哪個策略回測最好，直接依事實包的 research 結論回答。",
     "每一個數字和理由都要標出處：事實包裡的哪個欄位、來自哪個檔案或 API、資料時間。",
     "策略訊號段由程式計算，你不得改寫那些數字。",
     "若問題與交易無關，例如問明牌、問要不要梭哈、閒聊，請禮貌拒答，並只根據事實包列出目前策略訊號狀態。",
     "不要下單，不要要求使用者提供金鑰。",
   ].join("\n");
+
+  const SYMBOL_ALIASES = {
+    "比特幣": "BTCUSDT", "比特": "BTCUSDT", "大餅": "BTCUSDT",
+    "以太幣": "ETHUSDT", "以太坊": "ETHUSDT", "以太": "ETHUSDT", "二餅": "ETHUSDT",
+    "索拉納": "SOLUSDT", "狗狗幣": "DOGEUSDT", "狗狗": "DOGEUSDT",
+    "瑞波幣": "XRPUSDT", "瑞波": "XRPUSDT", "幣安幣": "BNBUSDT",
+    "萊特幣": "LTCUSDT", "艾達幣": "ADAUSDT", "雪崩": "AVAXUSDT",
+    "波卡": "DOTUSDT", "連結幣": "LINKUSDT",
+  };
+  const KNOWN_BASE_TICKERS = new Set([
+    "BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "AVAX", "LINK", "SUI",
+    "PEPE", "ARB", "OP", "TON", "LTC", "ATOM", "UNI", "AAVE", "NEAR", "APT",
+    "WIF", "TRUMP", "HYPE", "DOT", "TRX", "XLM", "BCH", "ETC", "FIL", "INJ",
+    "SEI", "TIA", "JUP", "ENA", "ONDO", "TAO", "RENDER", "FET", "PENGU", "SHIB",
+    "MU", "HOME", "LINEA", "LQTY", "GRASS", "GRAM", "OKB",
+  ]);
+  const MAX_HISTORY_TURNS = 6;
+  let conversationTurns = [];
+  let lastMentionedSymbols = [];
+
+  function detectIntentAndSymbols(question, prevSymbols) {
+    const q = String(question || "").trim();
+    const intents = [];
+    if (/持倉|賺多少|虧多少|損益|淨值|帳戶|帳本|對帳|部位|餘額|賺了|賠了/.test(q)) intents.push("positions");
+    if (/能不能開|能開|開單|開多|開空|做多|做空|進場|買進|賣出|止損|停損|停利|訊號|下單|多單|空單/.test(q)) intents.push("trade_entry");
+    if (/回測|策略|哪個最好|勝率|夏普|報酬|績效|結論|研究|淘汰|過關/.test(q)) intents.push("backtest");
+    if (/行情|價格|趨勢|K線|k線|資金費率|費率|怎麼看|走勢|現價/.test(q)) intents.push("market");
+    if (!intents.length) intents.push("general");
+
+    const found = new Set();
+    Object.keys(SYMBOL_ALIASES).forEach((alias) => {
+      if (q.includes(alias)) found.add(SYMBOL_ALIASES[alias]);
+    });
+    const pairMatches = q.toUpperCase().match(/\b([A-Z]{2,10})(?:[-/]?USDT)(?:-SWAP)?\b/g) || [];
+    pairMatches.forEach((raw) => {
+      const base = raw.replace(/-SWAP$/, "").replace(/[-/]?USDT$/, "");
+      if (base.length >= 2) found.add(base + "USDT");
+    });
+    const wordMatches = q.toUpperCase().match(/\b([A-Z]{2,8})\b/g) || [];
+    wordMatches.forEach((w) => {
+      if (KNOWN_BASE_TICKERS.has(w)) found.add(w + "USDT");
+    });
+
+    const isFollowUp =
+      (found.size === 0 &&
+        Array.isArray(prevSymbols) &&
+        prevSymbols.length > 0 &&
+        /^(那|它|這|如果|換|止損|停損|停利|目標|理由|風險|失效|進場|多單|空單|還會|可以|呢)/.test(q)) ||
+      (found.size === 0 && Array.isArray(prevSymbols) && prevSymbols.length > 0 && /止損|停損|停利|失效|目標價|這檔|這張/.test(q));
+
+    if (isFollowUp) {
+      prevSymbols.forEach((s) => found.add(s));
+    }
+
+    return {
+      intents,
+      symbols: Array.from(found),
+      inheritedFromPrev: Boolean(isFollowUp),
+    };
+  }
 
   function nowMs(hooks) {
     if (hooks && typeof hooks.now === "function") return hooks.now();
@@ -678,16 +739,18 @@
 
   async function loadMarketData(site, hooks) {
     const now = nowMs(hooks);
+    const extraSymbols = (hooks && Array.isArray(hooks.extraSymbols)) ? hooks.extraSymbols : [];
+    const targetBinance = Array.from(new Set(BINANCE_SYMBOLS.concat(extraSymbols))).slice(0, 8);
     const binance = {};
     await Promise.all(
-      BINANCE_SYMBOLS.map(async (sym) => {
+      targetBinance.map(async (sym) => {
         try {
           const [ticker, k15, k1h, k4h, k1d] = await Promise.all([
-            fetchJson(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${sym}`, hooks),
-            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=15m&limit=60`, hooks),
-            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1h&limit=60`, hooks),
-            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=4h&limit=60`, hooks),
-            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&limit=60`, hooks),
+            fetchJson(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${encodeURIComponent(sym)}`, hooks),
+            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=15m&limit=60`, hooks),
+            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=1h&limit=60`, hooks),
+            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=4h&limit=60`, hooks),
+            fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=1d&limit=60`, hooks),
           ]);
           const c15 = closedKlines(k15, now);
           const c1h = closedKlines(k1h, now);
@@ -713,33 +776,51 @@
       })
     );
 
+    // Use ONE batch request for all OKX SWAP tickers to avoid 429 rate limits!
     const held = [];
     ((site.positions && site.positions.engine1) || []).forEach((p) => held.push(p.inst_id));
     ((site.positions && site.positions.engine2_carry) || []).forEach((p) => held.push(p.swap_id));
-    const uniq = Array.from(new Set(held.filter(Boolean)));
+    const askedInsts = extraSymbols.map((s) => s.replace(/USDT$/, "") + "-USDT-SWAP");
+    const coreInsts = ["BTC-USDT-SWAP", "ETH-USDT-SWAP", "SOL-USDT-SWAP"];
+    const uniq = Array.from(new Set(held.concat(askedInsts, coreInsts).filter(Boolean)));
     const okx = {};
+
+    let batchTickerMap = {};
+    try {
+      const batchResp = await fetchJson("https://www.okx.com/api/v5/market/tickers?instType=SWAP", hooks);
+      ((batchResp && batchResp.data) || []).forEach((row) => {
+        if (row && row.instId) batchTickerMap[row.instId] = row;
+      });
+    } catch (_) {
+      batchTickerMap = {};
+    }
+
+    // Fetch funding rate ONLY for core + asked symbols (max 6) to avoid OKX 429 rate limit
+    const fundingTargets = Array.from(new Set(askedInsts.concat(coreInsts))).slice(0, 6);
+    const fundingMap = {};
     await Promise.all(
-      uniq.map(async (inst) => {
+      fundingTargets.map(async (inst) => {
         try {
-          const [ticker, funding] = await Promise.all([
-            fetchJson(`https://www.okx.com/api/v5/market/ticker?instId=${encodeURIComponent(inst)}`, hooks),
-            fetchJson(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(inst)}`, hooks),
-          ]);
-          const t0 = ticker && ticker.data && ticker.data[0] ? ticker.data[0] : {};
-          const f0 = funding && funding.data && funding.data[0] ? funding.data[0] : {};
-          okx[inst] = {
-            last: num(t0.last),
-            funding_rate: num(f0.fundingRate),
-            next_funding_time: f0.nextFundingTime || null,
-            data_time: taipeiStamp(now),
-            source_ticker: `https://www.okx.com/api/v5/market/ticker?instId=${inst}`,
-            source_funding: `https://www.okx.com/api/v5/public/funding-rate?instId=${inst}`,
-          };
-        } catch (err) {
-          okx[inst] = { error: String(err && err.message ? err.message : err), data_time: taipeiStamp(now) };
-        }
+          const fResp = await fetchJson(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(inst)}`, hooks);
+          if (fResp && fResp.data && fResp.data[0]) fundingMap[inst] = fResp.data[0];
+        } catch (_) {}
       })
     );
+
+    uniq.forEach((inst) => {
+      const t0 = batchTickerMap[inst];
+      const f0 = fundingMap[inst] || {};
+      if (!t0 && !f0.fundingRate) return;
+      okx[inst] = {
+        last: t0 ? num(t0.last) : null,
+        funding_rate: f0.fundingRate != null ? num(f0.fundingRate) : null,
+        next_funding_time: f0.nextFundingTime || null,
+        data_time: taipeiStamp(now),
+        source_ticker: "https://www.okx.com/api/v5/market/tickers?instType=SWAP",
+        source_funding: f0.fundingRate != null ? `https://www.okx.com/api/v5/public/funding-rate?instId=${inst}` : null,
+      };
+    });
+
     return { binance, okx, fetched_at_taipei: taipeiStamp(now) };
   }
 
@@ -762,11 +843,42 @@
 
   async function buildLiveFactPack(question, hooks) {
     const now = nowMs(hooks);
-    const site = (hooks && hooks.siteData) || (await loadSiteData(hooks));
-    const market = (hooks && hooks.marketData) || (await loadMarketData(site, hooks));
+    const detected = (hooks && hooks.detected) || detectIntentAndSymbols(question, (hooks && hooks.prevSymbols) || []);
+    const mergedHooks = Object.assign({}, hooks, {
+      extraSymbols: Array.from(new Set(((hooks && hooks.extraSymbols) || []).concat(detected.symbols || []))),
+    });
+    const site = (hooks && hooks.siteData) || (await loadSiteData(mergedHooks));
+    const market = (hooks && hooks.marketData) || (await loadMarketData(site, mergedHooks));
     const signals = buildEngineSignals(site, market, now);
+
+    // Also compute 15m breakout signal for any extra asked symbols beyond BTC/ETH/SOL
+    Object.keys((market && market.binance) || {}).forEach((sym) => {
+      if (BINANCE_SYMBOLS.includes(sym)) return;
+      const m = market.binance[sym];
+      if (!m || m.error || !m.klines_15m) return;
+      signals.push(computeAiShortTermSignal(sym, m.klines_15m, m.data_time));
+    });
+
     const recon = site.reconciliation || {};
-    return buildFactPack({
+    const sum = site.summary || {};
+    const okxAcct = sum.okx_account || {};
+    const pv = site.positionsView || {};
+    const swapPos = Array.isArray(pv.swap_positions) ? pv.swap_positions : [];
+    const accountSummary = {
+      total_equity_usdt: sum.total_equity_usdt ?? okxAcct.total_eq_usd ?? null,
+      avail_bal_usdt: sum.avail_bal_usdt ?? okxAcct.usdt_avail_bal ?? null,
+      cash_bal_usdt: sum.cash_bal_usdt ?? okxAcct.usdt_cash_bal ?? null,
+      realized_pnl_usdt: sum.realized_pnl_usdt ?? null,
+      unrealized_pnl_usdt: sum.unrealized_pnl_usdt ?? okxAcct.usdt_upl ?? null,
+      total_pnl_usdt: sum.total_pnl_usdt ?? null,
+      open_positions_count: okxAcct.open_positions_count ?? swapPos.length,
+      open_positions_upl_sum: okxAcct.open_positions_upl_sum ?? null,
+      open_positions_notional_usd: okxAcct.open_positions_notional_usd ?? null,
+      balance_u_time_tpe: okxAcct.balance_u_time_tpe || recon.checked_at_tpe || "網頁無此資料",
+      source: "data/summary.json + data/okx_snapshot/positions_view.json",
+    };
+
+    const pack = buildFactPack({
       generated_at_taipei: taipeiStamp(now),
       question,
       reconciliation: {
@@ -778,10 +890,32 @@
       strategy_signals: signals,
       market: slimMarket(market),
       positions: {
-        engine1: (site.positions && site.positions.engine1) || [],
-        engine2_spot: (site.positions && site.positions.engine2_spot) || [],
+        account_summary: accountSummary,
+        engine1_count: ((site.positions && site.positions.engine1) || []).length,
+        engine2_spot_count: ((site.positions && site.positions.engine2_spot) || []).length,
+        engine2_carry_count: ((site.positions && site.positions.engine2_carry) || []).length,
+        engine1: ((site.positions && site.positions.engine1) || []).map((p) => ({
+          inst_id: p.inst_id,
+          coin: p.coin,
+          pos_side: p.pos_side,
+          notional_usdt: p.notional_usdt,
+          entry_price: p.entry_price,
+          current_price: p.current_price,
+          unrealized_pnl: p.unrealized_pnl,
+          stop_loss: p.stop_loss,
+          sl_status: p.sl_status,
+        })),
         engine2_carry: (site.positions && site.positions.engine2_carry) || [],
-        source: "data/positions.json",
+        okx_swap_positions: swapPos.map((p) => ({
+          inst_id: p.inst_id,
+          coin: p.coin,
+          pos_side: p.pos_side,
+          avg_px: p.avg_px,
+          mark_px: p.mark_px,
+          last_px: p.last_px,
+          upl: p.upl,
+        })),
+        source: "data/positions.json + data/okx_snapshot/positions_view.json",
       },
       research: site.research || { items: [] },
       sources: [
@@ -794,10 +928,17 @@
         "ask_research_summary.json",
         "https://data-api.binance.vision/api/v3/ticker/24hr",
         "https://data-api.binance.vision/api/v3/klines",
-        "https://www.okx.com/api/v5/market/ticker",
+        "https://www.okx.com/api/v5/market/tickers?instType=SWAP",
         "https://www.okx.com/api/v5/public/funding-rate",
       ],
     });
+    pack.query_context = {
+      question: question || "",
+      intents: detected.intents,
+      mentioned_symbols: detected.symbols,
+      inherited_from_prev_turn: detected.inheritedFromPrev,
+    };
+    return pack;
   }
 
   async function callOneModel(entry, apiKey, messages, hooks) {
@@ -806,12 +947,21 @@
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
     try {
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + apiKey,
+      };
+      if (String(entry.url || "").includes("openrouter.ai")) {
+        const referer =
+          typeof window !== "undefined" && window.location && window.location.origin && window.location.origin.startsWith("http")
+            ? window.location.origin + (window.location.pathname || "/")
+            : "https://diabetepanda.github.io/okx-demo-trader/";
+        headers["HTTP-Referer"] = referer;
+        headers["X-Title"] = "OKX Demo Trader AI Q&A";
+      }
       const resp = await fetchImpl(entry.url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + apiKey,
-        },
+        headers,
         body: JSON.stringify({
           model: entry.model,
           messages,
@@ -860,6 +1010,68 @@
     return { ok: false, attempts };
   }
 
+  function formatInlineMarkdown(escapedHtml) {
+    return escapedHtml.replace(/\*\*([^\n*]+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function formatAiHtmlWithChecks(text, missing) {
+    const highlighted = highlightMissingPrices(text, missing);
+    const lines = highlighted.split(/<br>|\r?\n/);
+    const blocks = [];
+    let listItems = [];
+    const flushList = () => {
+      if (listItems.length) {
+        blocks.push("<ul>" + listItems.join("") + "</ul>");
+        listItems = [];
+      }
+    };
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushList();
+        continue;
+      }
+      const bullet = trimmed.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
+      if (bullet) {
+        listItems.push("<li>" + formatInlineMarkdown(bullet[1]) + "</li>");
+      } else {
+        flushList();
+        blocks.push("<p>" + formatInlineMarkdown(trimmed) + "</p>");
+      }
+    }
+    flushList();
+    return blocks.join("") || highlighted;
+  }
+
+  function formatTriggerValuesReadable(tv) {
+    if (!tv || typeof tv !== "object") return "<p>" + escapeHtml(String(tv ?? "無")) + "</p>";
+    const labels = {
+      last_rebal_date: "上次調倉日",
+      last_rebal_tpe: "上次調倉時間",
+      next_rebalance_tpe: "下次調倉時間",
+      long_count: "多單檔數",
+      short_count: "空單檔數",
+      week_leverage: "槓桿倍數",
+      n_candidates: "候選幣數",
+      k_selected_long: "做多選幣數",
+      k_selected_short: "做空選幣數",
+      rule: "規則",
+      close: "收盤價",
+      prev20_high: "前 20 根最高",
+      prev20_low: "前 20 根最低",
+      volume: "成交量",
+      prev20_avg_volume: "前 20 根均量",
+      kline_close_time_taipei: "K 線收盤時間",
+    };
+    const rows = Object.keys(tv)
+      .filter((k) => tv[k] != null && tv[k] !== "")
+      .map((k) => {
+        const val = typeof tv[k] === "object" ? JSON.stringify(tv[k]) : String(tv[k]);
+        return "<dt>" + escapeHtml(labels[k] || k) + "</dt><dd>" + escapeHtml(val) + "</dd>";
+      });
+    return rows.length ? '<dl class="ask-kv-list">' + rows.join("") + "</dl>" : "";
+  }
+
   function renderSignalsHtml(signals) {
     return (signals || [])
       .map((s) => {
@@ -875,10 +1087,10 @@
           "<div><span>資料時間</span><strong>" + escapeHtml(s.data_time) + "</strong></div>" +
           "</div>" +
           "<p>觸發條件：" + escapeHtml(s.trigger) + "</p>" +
-          "<pre class=\"ask-pre\">" + escapeHtml(JSON.stringify(s.trigger_values, null, 2)) + "</pre>" +
-          "<p class=\"ask-src\">資料來源：" + escapeHtml(s.source) + "</p>" +
+          formatTriggerValuesReadable(s.trigger_values) +
+          '<p class="ask-src">資料來源：' + escapeHtml(s.source) + "</p>" +
           (s.next_action ? "<p>" + escapeHtml(s.next_action) + "</p>" : "") +
-          (s.note ? "<p class=\"ask-note\">" + escapeHtml(s.note) + "</p>" : "") +
+          (s.note ? '<p class="ask-note">' + escapeHtml(s.note) + "</p>" : "") +
           "</article>"
         );
       })
@@ -895,18 +1107,95 @@
         return;
       }
       const d1 = (m.intervals && m.intervals["1d"]) || {};
+      const h4 = (m.intervals && m.intervals["4h"]) || {};
       rows.push(
         '<article class="ask-signal-card">' +
           "<h4>" + escapeHtml(sym) + "</h4>" +
-          "<p>最新價 " + escapeHtml(m.last_price) + "｜24 小時漲跌幅 " + escapeHtml(m.change_pct_24h) + "%</p>" +
-          "<p>日線最近收盤 " + escapeHtml(d1.last_close) + "｜SMA20 " + escapeHtml(d1.sma20) + "｜SMA50 " + escapeHtml(d1.sma50) + "</p>" +
-          "<p>" + escapeHtml(d1.close_vs_sma20) + "｜" + escapeHtml(d1.close_vs_sma50) + "</p>" +
-          "<p>近 14 期波動範圍 " + escapeHtml(d1.range14) + "（公式：最高價最大值 − 最低價最小值）</p>" +
-          "<p class=\"ask-src\">來源：" + escapeHtml(m.source_ticker) + " 與 " + escapeHtml(m.source_klines) + "｜" + escapeHtml(m.data_time) + "</p>" +
+          "<p>最新價 <strong>" + escapeHtml(m.last_price) + "</strong>｜24 小時漲跌幅 <strong>" + escapeHtml(m.change_pct_24h) + "%</strong></p>" +
+          "<p>4 小時趨勢：" + escapeHtml(h4.close_vs_sma20 || "--") + "｜日線最近收盤 " + escapeHtml(d1.last_close) + "（SMA20 " + escapeHtml(d1.sma20) + "｜SMA50 " + escapeHtml(d1.sma50) + "）</p>" +
+          '<p class="ask-src">來源：' + escapeHtml(m.source_ticker) + "｜" + escapeHtml(m.data_time) + "</p>" +
           "</article>"
       );
     });
     return rows.join("");
+  }
+
+  function renderFocusedSignalsHtml(factPack, detected) {
+    const cards = [];
+    const syms = (detected && detected.symbols && detected.symbols.length) ? detected.symbols : [];
+    const intents = (detected && detected.intents) || ["general"];
+
+    if (syms.length) {
+      syms.forEach((sym) => {
+        const m = ((factPack.market && factPack.market.binance) || {})[sym];
+        const okxInst = sym.replace(/USDT$/, "") + "-USDT-SWAP";
+        const okxM = ((factPack.market && factPack.market.okx) || {})[okxInst];
+        const sig = (factPack.strategy_signals || []).find((s) => s.product === sym);
+        if (!m || m.error) {
+          cards.push('<div class="ask-focus-card"><strong>' + escapeHtml(sym) + "</strong><br>行情讀取失敗：" + escapeHtml((m && m.error) || "查無此交易對") + "</div>");
+          return;
+        }
+        const i15 = (m.intervals && m.intervals["15m"]) || {};
+        const i1h = (m.intervals && m.intervals["1h"]) || {};
+        const i4h = (m.intervals && m.intervals["4h"]) || {};
+        const i1d = (m.intervals && m.intervals["1d"]) || {};
+        const fundingStr = okxM && okxM.funding_rate != null ? "｜OKX 資金費率 " + escapeHtml(okxM.funding_rate) : "";
+        const sigStr = sig ? "15m 突破訊號：" + (sig.has_signal ? "有（" + sig.direction + "）" : "無") : "";
+        cards.push(
+          '<div class="ask-focus-card"><strong>' + escapeHtml(sym) + " 即時行情</strong>（" + escapeHtml(m.data_time) + "）<br>" +
+          "最新價 <strong>" + escapeHtml(m.last_price) + "</strong>｜24h 漲跌 <strong>" + escapeHtml(m.change_pct_24h) + "%</strong>" + fundingStr + "<br>" +
+          "趨勢：15m " + escapeHtml(i15.close_vs_sma20 || "--") + " · 1h " + escapeHtml(i1h.close_vs_sma20 || "--") + " · 4h " + escapeHtml(i4h.close_vs_sma20 || "--") + " · 日線 " + escapeHtml(i1d.close_vs_sma20 || "--") +
+          (sigStr ? "<br>" + escapeHtml(sigStr) : "") +
+          "</div>"
+        );
+      });
+    }
+
+    if (intents.includes("positions") || !syms.length) {
+      const acct = (factPack.positions && factPack.positions.account_summary) || {};
+      const recon = factPack.reconciliation || {};
+      cards.push(
+        '<div class="ask-focus-card"><strong>OKX 模擬盤帳戶快照</strong>（' + escapeHtml(acct.balance_u_time_tpe || recon.checked_at_tpe || "--") + "）<br>" +
+        "總淨值 <strong>$" + escapeHtml(acct.total_equity_usdt) + "</strong>｜可用餘額 $" + escapeHtml(acct.avail_bal_usdt) + "<br>" +
+        "總損益 <strong>" + escapeHtml(acct.total_pnl_usdt) + "</strong>（已實現 " + escapeHtml(acct.realized_pnl_usdt) + " / 未實現 " + escapeHtml(acct.unrealized_pnl_usdt) + "）<br>" +
+        "持倉數：" + escapeHtml(acct.open_positions_count) + " 筆｜對帳：" + escapeHtml(recon.status) + "（差異 " + escapeHtml(recon.inconsistency_count) + "）" +
+        "</div>"
+      );
+    }
+
+    if (intents.includes("backtest")) {
+      const items = (factPack.research && (factPack.research.items || factPack.research.strategies)) || [];
+      cards.push(
+        '<div class="ask-focus-card"><strong>已載入回測研究結論</strong><br>' +
+        "共 " + items.length + " 筆已核對策略結論（來源：ask_research_summary.json），AI 將直接依原檔數字回答。</div>"
+      );
+    }
+
+    return '<div class="ask-focus-grid">' + cards.join("") + "</div>";
+  }
+
+  function buildMessagesForTurn(question, factPack, historyTurns) {
+    const msgs = [{ role: "system", content: SYSTEM_PROMPT }];
+    const recent = (Array.isArray(historyTurns) ? historyTurns : [])
+      .filter((t) => t && t.question && t.aiText && !t.keysMissing && !t.unrelated && !t.fallback)
+      .slice(-MAX_HISTORY_TURNS);
+    recent.forEach((t) => {
+      msgs.push({ role: "user", content: t.question });
+      msgs.push({ role: "assistant", content: t.aiText });
+    });
+    const qc = (factPack && factPack.query_context) || {};
+    msgs.push({
+      role: "user",
+      content: [
+        "問題：" + question,
+        "偵測意圖：" + ((qc.intents || []).join("、") || "general"),
+        "相關幣種：" + ((qc.mentioned_symbols || []).join("、") || "未指定（預設核心幣種）"),
+        "",
+        "最新事實包（所有數字請以此為準）：",
+        JSON.stringify(factPack),
+      ].join("\n"),
+    });
+    return msgs;
   }
 
   async function handleAsk(question, hooks) {
@@ -918,15 +1207,21 @@
     const limited = recordQuestion(storage, now);
     if (!limited.ok) return { ok: false, error: limited.reason };
 
-    const factPack = (hooks && hooks.factPack) || (await buildLiveFactPack(q, hooks));
+    const prevSymbols = (hooks && hooks.prevSymbols) || lastMentionedSymbols;
+    const detected = detectIntentAndSymbols(q, prevSymbols);
+    const factPack = (hooks && hooks.factPack) || (await buildLiveFactPack(q, Object.assign({}, hooks, { detected, prevSymbols })));
     const unrelated = isUnrelatedQuestion(q);
     const config = (hooks && hooks.config) || (typeof window !== "undefined" ? window.OKX_ASK_CONFIG : {});
     const configured = keysConfigured(config);
 
     const result = {
       ok: true,
+      id: "turn-" + now + "-" + (conversationTurns.length + 1),
       question: q,
+      detected,
+      timestampTaipei: factPack.generated_at_taipei || taipeiStamp(now),
       factPack,
+      focusedHtml: renderFocusedSignalsHtml(factPack, detected),
       signalsHtml: renderSignalsHtml(factPack.strategy_signals),
       marketHtml: renderMarketHtml(factPack.market),
       disclaimer: DISCLAIMER,
@@ -941,39 +1236,34 @@
 
     if (unrelated) {
       result.aiText = "這個問題與交易無關，因此不提供明牌、梭哈或閒聊回答。以下只列出目前策略訊號狀態。";
-      result.aiHtml = escapeHtml(result.aiText);
+      result.aiHtml = "<p>" + escapeHtml(result.aiText) + "</p>";
       result.modelName = "未呼叫模型";
       return result;
     }
 
     if (!configured) {
-      result.aiText = "金鑰未設定，AI 判斷尚未啟用。策略訊號與行情仍依公開資料顯示。";
-      result.aiHtml = escapeHtml(result.aiText);
+      result.aiText = "金鑰未設定，AI 判斷尚未啟用。上方已為你即時抓取最新 OKX 模擬盤持倉、行情與程式計算訊號；待金鑰填入後即可啟用 AI 綜合判斷。";
+      result.aiHtml = "<p>" + escapeHtml(result.aiText) + "</p>";
       result.modelName = "金鑰未設定";
       return result;
     }
 
-    const messages = [
-      { role: "system", content: SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: "問題：\n" + q + "\n\n事實包：\n" + JSON.stringify(factPack),
-      },
-    ];
+    const history = (hooks && Array.isArray(hooks.history)) ? hooks.history : conversationTurns;
+    const messages = buildMessagesForTurn(q, factPack, history);
     const llm = await callModelsWithFallback(messages, config, hooks);
     result.attempts = llm.attempts;
     if (!llm.ok) {
       result.fallback = true;
-      result.modelName = "四條模型皆失敗";
+      result.modelName = "全部模型皆失敗（已降級條列）";
       result.aiText = fallbackListing(factPack);
-      result.aiHtml = escapeHtml(result.aiText).replace(/\n/g, "<br>");
+      result.aiHtml = "<p>" + escapeHtml(result.aiText).replace(/\n/g, "<br>") + "</p>";
       return result;
     }
     result.modelName = llm.model.name + " / " + llm.model.model;
     result.aiText = llm.text;
     const checked = checkAnswerNumbers(llm.text, factPack);
     result.numberCheck = checked;
-    result.aiHtml = highlightMissingPrices(llm.text, checked.missing);
+    result.aiHtml = formatAiHtmlWithChecks(llm.text, checked.missing);
     return result;
   }
 
@@ -982,76 +1272,168 @@
     if (el) el.textContent = text;
   }
 
-  function renderAnswer(result) {
+  function renderConversationThread() {
     const box = document.getElementById("ask-answer");
     if (!box) return;
-    if (!result.ok) {
-      box.innerHTML = '<div class="ask-error">' + escapeHtml(result.error) + "</div>";
+    if (!conversationTurns.length) {
+      box.innerHTML =
+        '<div class="ask-empty-state"><strong>開始提問，像一般聊天一樣</strong>' +
+        "<p>可以直接問「現在能不能開 BTC 多單？」「DOGE 怎麼看？」「我目前持倉賺多少？」「哪個策略回測最好？」，接著還可以直接追問「那止損放哪？」。</p></div>";
       return;
     }
-    const recon = result.factPack.reconciliation || {};
-    box.innerHTML =
-      '<section class="ask-block" id="ask-signals-block">' +
-      "<h3>策略訊號（程式計算，不經過 LLM）</h3>" +
-      "<p>對帳狀態：<strong>" + escapeHtml(recon.status) + "</strong>｜最後對帳時間：<strong>" +
-      escapeHtml(recon.checked_at_tpe) + "</strong></p>" +
-      result.signalsHtml +
-      "<h3>行情數據</h3>" +
-      result.marketHtml +
-      "</section>" +
-      '<section class="ask-block" id="ask-ai-block">' +
-      "<h3>AI 綜合判斷（LLM）</h3>" +
-      '<p class="ask-model">回答模型：' + escapeHtml(result.modelName || "無") + "</p>" +
-      '<div class="ask-ai-text">' + (result.aiHtml || "") + "</div>" +
-      "</section>" +
-      '<p class="ask-disclaimer">' + escapeHtml(DISCLAIMER) + "</p>" +
-      '<details class="ask-details"><summary>事實包原文</summary><pre class="ask-pre">' +
-      escapeHtml(JSON.stringify(result.factPack, null, 2)) +
-      "</pre></details>" +
-      '<details class="ask-details"><summary>依據清單</summary><ul>' +
-      (result.factPack.sources || []).map((s) => "<li>" + escapeHtml(s) + "</li>").join("") +
-      "</ul></details>";
+
+    box.innerHTML = conversationTurns
+      .map((turn, idx) => {
+        const isLatest = idx === conversationTurns.length - 1;
+        const recon = (turn.factPack && turn.factPack.reconciliation) || {};
+        const badgeCls = turn.keysMissing || turn.fallback || turn.unrelated ? "ask-ai-badge ask-ai-badge-muted" : "ask-ai-badge";
+        return (
+          '<div class="ask-turn" data-turn-id="' + escapeHtml(turn.id) + '">' +
+            '<div class="ask-msg-user">' +
+              "<div>" + escapeHtml(turn.question) + "</div>" +
+              '<div class="ask-msg-meta">' + escapeHtml(turn.timestampTaipei) + "</div>" +
+            "</div>" +
+            '<div class="ask-msg-ai">' +
+              '<div class="ask-ai-head"><strong>OKX 模擬盤助手</strong><span class="' + badgeCls + '">' + escapeHtml(turn.modelName || "無") + "</span></div>" +
+              '<section class="ask-block" id="' + (isLatest ? "ask-signals-block" : "ask-signals-block-" + idx) + '">' +
+                "<h3>1. 程式計算策略訊號與即時數據（不經過 LLM）</h3>" +
+                turn.focusedHtml +
+                '<details class="ask-details"><summary>展開完整策略訊號與行情明細（對帳：' + escapeHtml(recon.status) + "）</summary>" +
+                  turn.signalsHtml +
+                  "<h4>行情數據</h4>" +
+                  turn.marketHtml +
+                "</details>" +
+              "</section>" +
+              '<section class="ask-block" id="' + (isLatest ? "ask-ai-block" : "ask-ai-block-" + idx) + '">' +
+                "<h3>2. AI 綜合判斷（LLM）</h3>" +
+                '<div class="ask-ai-text">' + (turn.aiHtml || "") + "</div>" +
+              "</section>" +
+              '<details class="ask-details"><summary>事實包原文與依據清單（' + ((turn.factPack && turn.factPack.sources) || []).length + ' 項）</summary><pre class="ask-pre">' +
+                escapeHtml(JSON.stringify(turn.factPack, null, 2)) +
+              "</pre></details>" +
+              '<p class="ask-disclaimer">' + escapeHtml(DISCLAIMER) + "</p>" +
+            "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function clearConversation() {
+    conversationTurns = [];
+    lastMentionedSymbols = [];
+    renderConversationThread();
+    setStatus("已開始新對話。");
+    const fold = document.getElementById("ask-overview-fold");
+    if (fold) fold.open = true;
+  }
+
+  function getConversationHistory() {
+    return conversationTurns.slice();
+  }
+
+  function renderAnswer(result) {
+    if (!result.ok) {
+      setStatus(result.error);
+      return;
+    }
+    if (result.detected && result.detected.symbols && result.detected.symbols.length) {
+      lastMentionedSymbols = result.detected.symbols.slice();
+    }
+    conversationTurns.push(result);
+    const fold = document.getElementById("ask-overview-fold");
+    if (fold) fold.open = false;
+    renderConversationThread();
+    const el = document.querySelector('[data-turn-id="' + result.id + '"]');
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   async function previewSignals() {
-    setStatus("正在載入策略訊號與行情...");
+    setStatus("正在載入 OKX 模擬盤持倉、策略訊號與行情...");
+    const liveBox = document.getElementById("ask-live-signals");
     try {
       const factPack = await buildLiveFactPack("（預覽）", window.OKX_ASK_TEST || {});
-      renderAnswer({
-        ok: true,
-        factPack,
-        signalsHtml: renderSignalsHtml(factPack.strategy_signals),
-        marketHtml: renderMarketHtml(factPack.market),
-        modelName: keysConfigured() ? "尚未提問" : "金鑰未設定",
-        aiHtml: keysConfigured()
-          ? "送出問題後才會產生 AI 綜合判斷。"
-          : "金鑰未設定，AI 判斷尚未啟用。策略訊號與行情仍依公開資料顯示。",
-      });
-      setStatus(keysConfigured() ? "策略訊號已更新" : "金鑰未設定，AI 判斷尚未啟用");
+      const recon = factPack.reconciliation || {};
+      if (liveBox) {
+        liveBox.innerHTML =
+          renderFocusedSignalsHtml(factPack, { intents: ["positions"], symbols: [] }) +
+          '<details class="ask-details"><summary>展開全部引擎訊號與核心行情（對帳：' + escapeHtml(recon.status) + "）</summary>" +
+            renderSignalsHtml(factPack.strategy_signals) +
+            "<h4>核心行情</h4>" +
+            renderMarketHtml(factPack.market) +
+          "</details>";
+      }
+      renderConversationThread();
+      setStatus(keysConfigured() ? "即時數據已更新（" + factPack.generated_at_taipei + "）" : "金鑰未設定，AI 判斷尚未啟用（即時數據已更新）");
     } catch (err) {
+      if (liveBox) liveBox.innerHTML = '<p class="ask-error">載入失敗：' + escapeHtml(err && err.message ? err.message : err) + "</p>";
       setStatus("載入失敗：" + (err && err.message ? err.message : err));
     }
   }
 
   function bindAskUi() {
     const form = document.getElementById("ask-form");
-    if (!form || form.dataset.bound === "1") return;
+    const input = document.getElementById("ask-input");
+    const submitBtn = document.getElementById("ask-submit");
+    if (!form || !input || form.dataset.bound === "1") return;
     form.dataset.bound = "1";
-    form.addEventListener("submit", async (ev) => {
+
+    let submitting = false;
+    const doSubmit = async () => {
+      if (submitting) return;
+      const q = input.value;
+      if (!String(q || "").trim()) {
+        setStatus("請先輸入問題。");
+        return;
+      }
+      submitting = true;
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("正在即時抓取 OKX 模擬盤數據與行情並計算訊號...");
+      try {
+        const result = await handleAsk(q, window.OKX_ASK_TEST || {});
+        if (result.ok) {
+          renderAnswer(result);
+          input.value = "";
+          setStatus("回答完成（" + result.timestampTaipei + "）");
+        } else {
+          setStatus(result.error);
+        }
+      } catch (err) {
+        setStatus("提問失敗：" + (err && err.message ? err.message : err));
+      } finally {
+        submitting = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+
+    form.addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const input = document.getElementById("ask-input");
-      const q = input ? input.value : "";
-      setStatus("正在計算策略訊號並準備回答...");
-      const result = await handleAsk(q, window.OKX_ASK_TEST || {});
-      renderAnswer(result);
-      setStatus(result.ok ? "回答完成" : result.error);
+      doSubmit();
     });
+
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
+        ev.preventDefault();
+        doSubmit();
+      }
+    });
+
     document.querySelectorAll("[data-ask-example]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const input = document.getElementById("ask-input");
-        if (input) input.value = btn.getAttribute("data-ask-example") || "";
+        input.value = btn.getAttribute("data-ask-example") || "";
+        doSubmit();
       });
     });
+
+    const newChatBtn = document.getElementById("ask-new-chat");
+    if (newChatBtn) newChatBtn.addEventListener("click", clearConversation);
+
+    const refreshBtn = document.getElementById("ask-refresh-btn");
+    if (refreshBtn) refreshBtn.addEventListener("click", previewSignals);
+
+    renderConversationThread();
   }
 
   function mount() {
@@ -1092,6 +1474,10 @@
     checkAnswerNumbers,
     highlightMissingPrices,
     isUnrelatedQuestion,
+    detectIntentAndSymbols,
+    buildMessagesForTurn,
+    clearConversation,
+    getConversationHistory,
     buildFactPack,
     fallbackListing,
     loadSiteData,
