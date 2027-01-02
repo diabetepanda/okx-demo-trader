@@ -4,9 +4,9 @@
   "simulated_header": {
     "x-simulated-trading": "1"
   },
-  "fetched_at_ts": 1798868763365,
-  "fetched_at_utc": "2027-01-02T05:46:03Z",
-  "fetched_at_tpe": "2027-01-02 13:46:03 (台北時間)",
+  "fetched_at_ts": 1798868904168,
+  "fetched_at_utc": "2027-01-02T05:48:24Z",
+  "fetched_at_tpe": "2027-01-02 13:48:24 (台北時間)",
   "endpoints_called": [
     "GET /api/v5/account/balance",
     "GET /api/v5/account/config",
@@ -43,7 +43,7 @@
     "pending_algos": 15,
     "positions_history": 177,
     "orders_history": 1062,
-    "algo_history": 301,
+    "algo_history": 305,
     "fills": 5238,
     "bills": 11231,
     "instruments": 102
@@ -64,11 +64,11 @@
       "latest_tpe": "2027-01-02 13:44:56 (台北時間)"
     },
     "algo_history": {
-      "count": 301,
+      "count": 305,
       "earliest_ts": 1795597290663,
-      "latest_ts": 1798862631805,
+      "latest_ts": 1798868931764,
       "earliest_tpe": "2026-11-25 17:01:30 (台北時間)",
-      "latest_tpe": "2027-01-02 12:03:51 (台北時間)"
+      "latest_tpe": "2027-01-02 13:48:51 (台北時間)"
     },
     "fills": {
       "count": 5238,
