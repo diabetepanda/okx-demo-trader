@@ -77,8 +77,8 @@ const A = ctx.AskQA || ctx.OKXAsk || Object.values(ctx).find(v => v && v.MODEL_C
   assert.ok(stops.includes('價格漲到此價位停損'), stops);
   assert.ok(!stops.includes('低於進場價'), stops);
   const inds = facts['均線位置（已標明週期，不可改寫成別的週期）'].join('\n');
-  assert.ok(inds.includes('1 小時線：收盤 vs 20 根均線'), inds);
-  assert.ok(inds.includes('4 小時線：收盤 vs 20 根均線'), inds);
+  assert.ok(inds.includes('1 小時線：收盤 vs 1 小時線 20 根均線'), inds);
+  assert.ok(inds.includes('4 小時線：收盤 vs 4 小時線 20 根均線'), inds);
   const researchText = JSON.stringify(slim.research);
   for (const bad of ['V2X','v2x','ag_bt81','ag_bt82']) {
     assert.ok(!new RegExp('(^|[^A-Za-z0-9])' + bad + '([^A-Za-z0-9]|$)').test(researchText), bad + ' still in research');
