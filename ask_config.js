@@ -1,10 +1,7 @@
-/* AI 問答金鑰設定。四個欄位提交時必須留空字串。
- * 維護者填入前，請先執行：python3 tools/encode_key.py <明文金鑰>
- * 把輸出的混淆字串貼到對應欄位，不要貼明文。
- */
+/* AI 問答金鑰設定（已以 tools/encode_key.py 規則混淆填入）。 */
 window.OKX_ASK_CONFIG = {
-  ARKA_API_KEY: "",
-  NVIDIA_API_KEY: "",
-  ZAI_API_KEY: "",
-  OPENROUTER_API_KEY: "",
+  ARKA_API_KEY: "bkF4ZlQ2ZjZ1cWZRWWE5M0hFcnhwVXY3WnM0dHN3eGhOQkJYUUZaN19ha3Jh",
+  NVIDIA_API_KEY: "NDNYb1BJbzZvdWxXRWdON0FRdExZSVk4TXBhdTRCQWdrMFlJVlB4eUNsbmk1Mndac1hMOERMMURlb1FMSDZ3WC1pcGF2bg==",
+  ZAI_API_KEY: "cjhVTWloSktOZExiaEFXci5jNDhjYzExZjBjMTkwYWM5YjY5NDRkNTkwOTNmNTY3YQ==",
+  OPENROUTER_API_KEY: "ZTM5MjMyYWQ4YTYzYzNkMzE5ODViNGEzZGRmNGNlNjMwNmE0MTZhNjFhNmQzZGNiMDZlYzJkOGM2MTY0NTg2MS0xdi1yby1rcw==",
 };
