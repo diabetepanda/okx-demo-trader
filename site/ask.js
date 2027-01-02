@@ -795,29 +795,41 @@
       batchTickerMap = {};
     }
 
-    // Fetch funding rate ONLY for core + asked symbols (max 6) to avoid OKX 429 rate limit
-    const fundingTargets = Array.from(new Set(askedInsts.concat(coreInsts))).slice(0, 6);
+    // Fetch funding rate + open interest ONLY for core + asked symbols (max 6) to avoid OKX 429 rate limit
+    const derivTargets = Array.from(new Set(askedInsts.concat(coreInsts))).slice(0, 6);
     const fundingMap = {};
+    const oiMap = {};
     await Promise.all(
-      fundingTargets.map(async (inst) => {
-        try {
-          const fResp = await fetchJson(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(inst)}`, hooks);
-          if (fResp && fResp.data && fResp.data[0]) fundingMap[inst] = fResp.data[0];
-        } catch (_) {}
+      derivTargets.map(async (inst) => {
+        const [fResp, oResp] = await Promise.all([
+          fetchJson(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(inst)}`, hooks).catch(() => null),
+          fetchJson(`https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=${encodeURIComponent(inst)}`, hooks).catch(() => null),
+        ]);
+        if (fResp && fResp.data && fResp.data[0]) fundingMap[inst] = fResp.data[0];
+        if (oResp && oResp.data && oResp.data[0]) oiMap[inst] = oResp.data[0];
       })
     );
 
     uniq.forEach((inst) => {
       const t0 = batchTickerMap[inst];
       const f0 = fundingMap[inst] || {};
-      if (!t0 && !f0.fundingRate) return;
+      const o0 = oiMap[inst] || {};
+      if (!t0 && !f0.fundingRate && !o0.oi) return;
       okx[inst] = {
         last: t0 ? num(t0.last) : null,
-        funding_rate: f0.fundingRate != null ? num(f0.fundingRate) : null,
+        funding_rate: f0.fundingRate != null ? f0.fundingRate : null,
+        funding_time_taipei: f0.fundingTime ? taipeiStamp(Number(f0.fundingTime)) : null,
         next_funding_time: f0.nextFundingTime || null,
+        next_funding_time_taipei: f0.nextFundingTime ? taipeiStamp(Number(f0.nextFundingTime)) : null,
+        funding_ts_taipei: f0.ts ? taipeiStamp(Number(f0.ts)) : null,
+        open_interest_contracts: o0.oi != null ? o0.oi : null,
+        open_interest_ccy: o0.oiCcy != null ? o0.oiCcy : null,
+        open_interest_usd: o0.oiUsd != null ? o0.oiUsd : null,
+        open_interest_ts_taipei: o0.ts ? taipeiStamp(Number(o0.ts)) : null,
         data_time: taipeiStamp(now),
         source_ticker: "https://www.okx.com/api/v5/market/tickers?instType=SWAP",
         source_funding: f0.fundingRate != null ? `https://www.okx.com/api/v5/public/funding-rate?instId=${inst}` : null,
+        source_open_interest: o0.oi != null ? `https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=${inst}` : null,
       };
     });
 
@@ -930,6 +942,7 @@
         "https://data-api.binance.vision/api/v3/klines",
         "https://www.okx.com/api/v5/market/tickers?instType=SWAP",
         "https://www.okx.com/api/v5/public/funding-rate",
+        "https://www.okx.com/api/v5/public/open-interest",
       ],
     });
     pack.query_context = {
@@ -1139,13 +1152,18 @@
         const i1h = (m.intervals && m.intervals["1h"]) || {};
         const i4h = (m.intervals && m.intervals["4h"]) || {};
         const i1d = (m.intervals && m.intervals["1d"]) || {};
-        const fundingStr = okxM && okxM.funding_rate != null ? "｜OKX 資金費率 " + escapeHtml(okxM.funding_rate) : "";
+        const derivStr = okxM
+          ? "<br>OKX 資金費率 <strong>" + escapeHtml(okxM.funding_rate ?? "無") + "</strong>（下次結算 " + escapeHtml(okxM.funding_time_taipei || okxM.next_funding_time_taipei || "--") + "）" +
+            "<br>OKX 未平倉量（OI）：<strong>" + escapeHtml(okxM.open_interest_ccy ?? "無") + "</strong>（約 <strong>$" + escapeHtml(okxM.open_interest_usd ?? "無") + "</strong>）" +
+            '<br><span class="ask-src">來源：OKX public/funding-rate &amp; open-interest（' + escapeHtml(okxM.open_interest_ts_taipei || okxM.funding_ts_taipei || okxM.data_time || "--") + "）</span>"
+          : "";
         const sigStr = sig ? "15m 突破訊號：" + (sig.has_signal ? "有（" + sig.direction + "）" : "無") : "";
         cards.push(
           '<div class="ask-focus-card"><strong>' + escapeHtml(sym) + " 即時行情</strong>（" + escapeHtml(m.data_time) + "）<br>" +
-          "最新價 <strong>" + escapeHtml(m.last_price) + "</strong>｜24h 漲跌 <strong>" + escapeHtml(m.change_pct_24h) + "%</strong>" + fundingStr + "<br>" +
+          "最新價 <strong>" + escapeHtml(m.last_price) + "</strong>｜24h 漲跌 <strong>" + escapeHtml(m.change_pct_24h) + "%</strong><br>" +
           "趨勢：15m " + escapeHtml(i15.close_vs_sma20 || "--") + " · 1h " + escapeHtml(i1h.close_vs_sma20 || "--") + " · 4h " + escapeHtml(i4h.close_vs_sma20 || "--") + " · 日線 " + escapeHtml(i1d.close_vs_sma20 || "--") +
           (sigStr ? "<br>" + escapeHtml(sigStr) : "") +
+          derivStr +
           "</div>"
         );
       });
