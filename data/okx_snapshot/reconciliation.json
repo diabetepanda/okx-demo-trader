@@ -1,40 +1,40 @@
 {
   "schema_version": 1,
-  "checked_at_ts": 1798867105209,
-  "checked_at_utc": "2027-01-02T05:18:25Z",
-  "checked_at_tpe": "2027-01-02 13:18:25 (台北時間)",
-  "snapshot_fetched_at_tpe": "2027-01-02 13:18:25 (台北時間)",
+  "checked_at_ts": 1798868002486,
+  "checked_at_utc": "2027-01-02T05:33:22Z",
+  "checked_at_tpe": "2027-01-02 13:33:22 (台北時間)",
+  "snapshot_fetched_at_tpe": "2027-01-02 13:33:22 (台北時間)",
   "status": "discrepancies_found",
-  "status_label": "有 69 筆不一致",
-  "inconsistency_count": 69,
-  "total_items_count": 70,
+  "status_label": "有 70 筆不一致",
+  "inconsistency_count": 70,
+  "total_items_count": 71,
   "okx_summary": {
-    "balance_u_time": 1798867132051,
-    "balance_u_time_tpe": "2027-01-02 13:18:52",
-    "total_eq_usd": 68047.92254480014,
-    "total_eq_usd_raw": "68047.92254480014",
-    "usdt_eq": 36594.54397369559,
+    "balance_u_time": 1798868029646,
+    "balance_u_time_tpe": "2027-01-02 13:33:49",
+    "total_eq_usd": 68032.57045497022,
+    "total_eq_usd_raw": "68032.57045497022",
+    "usdt_eq": 36706.75856069559,
     "usdt_cash_bal": 35156.20064851473,
-    "usdt_avail_bal": 20315.85401069559,
-    "usdt_avail_eq": 20315.854010695584,
-    "usdt_frozen_bal": 16278.689963000003,
-    "usdt_upl": 1438.343325180863,
+    "usdt_avail_bal": 20511.27306482893,
+    "usdt_avail_eq": 20511.273064828925,
+    "usdt_frozen_bal": 16195.485495866666,
+    "usdt_upl": 1550.5579121808637,
     "open_positions_count": 37,
-    "open_positions_upl_sum": 1437.958654,
-    "open_positions_notional_usd": 50014.13,
+    "open_positions_upl_sum": 1550.865604,
+    "open_positions_notional_usd": 49759.07,
     "currencies": [
       {
         "ccy": "USDT",
-        "eq": 36594.54397369559,
-        "eq_raw": "36594.54397369559",
+        "eq": 36706.75856069559,
+        "eq_raw": "36706.75856069559",
         "cash_bal": 35156.20064851473,
         "cash_bal_raw": "35156.20064851473",
-        "avail_bal": 20315.85401069559,
-        "avail_bal_raw": "20315.85401069559",
-        "avail_eq": 20315.854010695584,
-        "frozen_bal": 16278.689963000003,
-        "eq_usd": 36548.068902848994,
-        "upl": 1438.343325180863
+        "avail_bal": 20511.27306482893,
+        "avail_bal_raw": "20511.27306482893",
+        "avail_eq": 20511.273064828925,
+        "frozen_bal": 16195.485495866666,
+        "eq_usd": 36660.50804490911,
+        "upl": 1550.5579121808637
       },
       {
         "ccy": "OKB",
@@ -46,7 +46,7 @@
         "avail_bal_raw": "100",
         "avail_eq": 100.0,
         "frozen_bal": 0.0,
-        "eq_usd": 8728.5,
+        "eq_usd": 8684.699999999999,
         "upl": 0.0
       },
       {
@@ -72,7 +72,7 @@
         "avail_bal_raw": "41497.000000377",
         "avail_eq": 41497.000000377,
         "frozen_bal": 0.0,
-        "eq_usd": 4276.680820038853,
+        "eq_usd": 4257.1772300386765,
         "upl": 0.0
       },
       {
@@ -85,7 +85,7 @@
         "avail_bal_raw": "6333.68653",
         "avail_eq": 6333.68653,
         "frozen_bal": 0.0,
-        "eq_usd": 4256.23734816,
+        "eq_usd": 4224.56891551,
         "upl": 0.0
       },
       {
@@ -98,7 +98,7 @@
         "avail_bal_raw": "102559.999999438",
         "avail_eq": 102559.999999438,
         "frozen_bal": 0.0,
-        "eq_usd": 4251.111999976705,
+        "eq_usd": 4218.292799976885,
         "upl": 0.0
       },
       {
@@ -124,7 +124,7 @@
         "avail_bal_raw": "0.000000638",
         "avail_eq": 6.38e-07,
         "frozen_bal": 0.0,
-        "eq_usd": 0.00097695664,
+        "eq_usd": 0.00097009814,
         "upl": 0.0
       },
       {
@@ -137,7 +137,7 @@
         "avail_bal_raw": "0.000001839",
         "avail_eq": 1.839e-06,
         "frozen_bal": 0.0,
-        "eq_usd": 0.00032721327,
+        "eq_usd": 0.00032487774,
         "upl": 0.0
       },
       {
@@ -150,7 +150,7 @@
         "avail_bal_raw": "2.037",
         "avail_eq": 2.037,
         "frozen_bal": 0.0,
-        "eq_usd": 7.0129836e-06,
+        "eq_usd": 6.9679659e-06,
         "upl": 0.0
       },
       {
@@ -163,7 +163,7 @@
         "avail_bal_raw": "0.099",
         "avail_eq": 0.099,
         "frozen_bal": 0.0,
-        "eq_usd": 1.0989e-07,
+        "eq_usd": 1.089e-07,
         "upl": 0.0
       }
     ],
@@ -239,7 +239,7 @@
     "swap_fills_count": 4385,
     "spot_fills_count": 824,
     "spot_realized_pnl_from_fills_usdt": -1446.252366,
-    "spot_unrealized_pnl_from_fills_usdt": -2117.767025,
+    "spot_unrealized_pnl_from_fills_usdt": -2268.140817,
     "combined_realized_swap_plus_spot_fills_usdt": -5113.912437,
     "spot_holdings_analysis": {
       "ACT": {
@@ -248,9 +248,9 @@
         "remaining_bought_qty": 1165597.337684,
         "avg_cost_usdt": 0.007514998768861914,
         "remaining_cost_usdt": 8759.462558,
-        "last_px": 0.00683,
-        "market_value_usdt": 7961.029816,
-        "unrealized_pnl_usdt": -798.432741,
+        "last_px": 0.00678,
+        "market_value_usdt": 7902.749949,
+        "unrealized_pnl_usdt": -856.712608,
         "realized_pnl_usdt": -135.634605,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -261,9 +261,9 @@
         "remaining_bought_qty": 1.84e-06,
         "avg_cost_usdt": 177.44272539796168,
         "remaining_cost_usdt": 0.000326,
-        "last_px": 182.56,
+        "last_px": 182.91,
         "market_value_usdt": 0.000336,
-        "unrealized_pnl_usdt": 9e-06,
+        "unrealized_pnl_usdt": 1e-05,
         "realized_pnl_usdt": -300.714237,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -274,7 +274,7 @@
         "remaining_bought_qty": 0.0,
         "avg_cost_usdt": null,
         "remaining_cost_usdt": 0.0,
-        "last_px": 47002.4,
+        "last_px": 46832.4,
         "market_value_usdt": 0.0,
         "unrealized_pnl_usdt": null,
         "realized_pnl_usdt": 0.0,
@@ -287,7 +287,7 @@
         "remaining_bought_qty": 0.09899998,
         "avg_cost_usdt": 1.127566987543586e-06,
         "remaining_cost_usdt": 0.0,
-        "last_px": 1.115e-06,
+        "last_px": 1.102e-06,
         "market_value_usdt": 0.0,
         "unrealized_pnl_usdt": -0.0,
         "realized_pnl_usdt": 117.530446,
@@ -300,8 +300,8 @@
         "remaining_bought_qty": 6.4e-07,
         "avg_cost_usdt": 1649.5150678592718,
         "remaining_cost_usdt": 0.001052,
-        "last_px": 1533.07,
-        "market_value_usdt": 0.000978,
+        "last_px": 1522.78,
+        "market_value_usdt": 0.000972,
         "unrealized_pnl_usdt": null,
         "realized_pnl_usdt": -152.010593,
         "grant_sold_qty": 1.0,
@@ -313,9 +313,9 @@
         "remaining_bought_qty": 6333.68653,
         "avg_cost_usdt": 0.7236737763813472,
         "remaining_cost_usdt": 4583.52285,
-        "last_px": 0.674,
-        "market_value_usdt": 4268.904721,
-        "unrealized_pnl_usdt": -314.618128,
+        "last_px": 0.667,
+        "market_value_usdt": 4224.568916,
+        "unrealized_pnl_usdt": -358.953934,
         "realized_pnl_usdt": -6.310977,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -326,9 +326,9 @@
         "remaining_bought_qty": 102559.99999944,
         "avg_cost_usdt": 0.0458449543701001,
         "remaining_cost_usdt": 4701.85852,
-        "last_px": 0.04151,
-        "market_value_usdt": 4257.2656,
-        "unrealized_pnl_usdt": -444.59292,
+        "last_px": 0.04119,
+        "market_value_usdt": 4224.4464,
+        "unrealized_pnl_usdt": -477.41212,
         "realized_pnl_usdt": -81.160599,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -352,7 +352,7 @@
         "remaining_bought_qty": 2.03700006,
         "avg_cost_usdt": 3.8114720644544147e-06,
         "remaining_cost_usdt": 8e-06,
-        "last_px": 3.446e-06,
+        "last_px": 3.428e-06,
         "market_value_usdt": 7e-06,
         "unrealized_pnl_usdt": -1e-06,
         "realized_pnl_usdt": -804.028285,
@@ -365,9 +365,9 @@
         "remaining_bought_qty": 41497.00000038,
         "avg_cost_usdt": 0.11315544988827127,
         "remaining_cost_usdt": 4695.611704,
-        "last_px": 0.10318,
-        "market_value_usdt": 4281.66046,
-        "unrealized_pnl_usdt": -413.951244,
+        "last_px": 0.10282,
+        "market_value_usdt": 4266.72154,
+        "unrealized_pnl_usdt": -428.890164,
         "realized_pnl_usdt": -83.923517,
         "grant_sold_qty": 0.0,
         "grant_sold_usdt": 0.0
@@ -451,7 +451,7 @@
     "usdt_bills_identity_diff": 0.0
   },
   "ledger_reference": {
-    "last_equity_usdt": 68047.335993,
+    "last_equity_usdt": 68038.529399,
     "v1_archived_realized_pnl_usdt": -1331.119518,
     "engine1_realized_pnl_usdt": -633.649892,
     "engine2_realized_pnl_usdt": -2929.164928,
@@ -461,7 +461,7 @@
     "v1_closed_trades_pnl_sum_usdt": -1446.755076,
     "v2_closed_trades_pnl_sum_usdt": -3198.752487,
     "closed_trades_fee_sum_usdt": -129.73662,
-    "last_unrealized_pnl_usdt": -93.621023,
+    "last_unrealized_pnl_usdt": -103.035544,
     "ledger_swap_positions_count": 36
   },
   "okx_limitations": [
@@ -473,10 +473,20 @@
   "discrepancies": [
     {
       "category": "帳戶餘額",
+      "item": "帳戶總權益 (totalEq)",
+      "field": "total_equity_usdt",
+      "ledger_value": 68038.5294,
+      "okx_value": 68032.5705,
+      "diff": 5.9589,
+      "severity": "warning",
+      "reason": "帳本最新快照時間與 OKX 抓取時間之間有市價波動或未同步變動"
+    },
+    {
+      "category": "帳戶餘額",
       "item": "USDT 可用餘額 (availBal)",
       "field": "avail_bal_usdt",
       "ledger_value": "無資料（帳本未記錄）",
-      "okx_value": 20315.854011,
+      "okx_value": 20511.273065,
       "diff": "帳本缺欄位",
       "severity": "info",
       "reason": "舊帳本與網站未記錄交易所可用餘額，已改直接取用 OKX details[USDT].availBal 原值"
@@ -485,11 +495,11 @@
       "category": "帳戶餘額",
       "item": "未實現損益 (UPL)",
       "field": "unrealized_pnl_usdt",
-      "ledger_value": -93.621023,
-      "okx_value": 1438.343325,
-      "diff": -1531.964348,
+      "ledger_value": -103.035544,
+      "okx_value": 1550.557912,
+      "diff": -1653.593456,
       "severity": "error",
-      "reason": "OKX 原生未實現損益 (+1438.34 USDT) 僅含永續合約持倉；帳本將合約浮動與現貨估算混合計算 (-93.62 USDT)，且漏算孤兒合約倉與未追蹤現貨"
+      "reason": "OKX 原生未實現損益 (+1550.56 USDT) 僅含永續合約持倉；帳本將合約浮動與現貨估算混合計算 (-103.04 USDT)，且漏算孤兒合約倉與未追蹤現貨"
     },
     {
       "category": "目前持倉",
